@@ -16,7 +16,7 @@
 </head>
 <body class="text-slate-100 min-h-screen select-none">
 
-  <!-- ۱. صفحه اول (ورود): لوگوی دوزبانه بدون کادر و بزرگ‌تر -->
+  <!-- ۱. صفحه ورود یکپارچه نوبل میت (لوگوی دوزبانه بزرگ و بدون کادر) -->
   <div id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950/40 via-[#0b0e17] to-[#0b0e17]">
     <div class="w-full max-w-md bg-[#111625]/95 backdrop-blur border border-slate-800/80 rounded-3xl p-8 shadow-2xl">
       
@@ -82,7 +82,7 @@
     </div>
   </div>
 
-  <!-- ۲. صفحه عادی (داشبورد اصلی): لوگوی انگلیسی بزرگ‌تر و کاملاً بدون کادر -->
+  <!-- ۲. داشبورد اصلی -->
   <div id="dashboardView" class="hidden min-h-screen flex flex-col">
     <header class="bg-[#111625]/95 backdrop-blur border-b border-slate-800/80 px-6 py-2 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30">
       <div class="flex items-center gap-4">
@@ -123,6 +123,7 @@
     </header>
 
     <main class="max-w-7xl w-full mx-auto p-6 space-y-6 flex-1">
+      <!-- پنل مدیریت (مدیر و معاون) -->
       <div id="adminPanel" class="hidden space-y-6">
         <div class="grid lg:grid-cols-3 gap-5">
           <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
@@ -218,26 +219,82 @@
         </div>
       </div>
 
+      <!-- کلاس‌های درسی فعال -->
       <div>
         <h2 class="font-bold text-lg mb-4">کلاس‌های درسی فعال</h2>
         <div id="coursesGrid" class="grid md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
       </div>
+
+      <!-- بخش جدید ۱: گزارش حضور و غیاب و درصد دقیق حضور دانش‌آموزان (مخصوص دبیر و مدیر) -->
+      <div id="attendanceReportSection" class="hidden bg-[#111625] border border-slate-800 rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-bold text-base text-cyan-400">گزارش حضور و غیاب هوشمند و درصد حضور در کلاس</h2>
+            <p class="text-xs text-slate-400 mt-0.5">زمان ورود، خروج و درصد حضور هر دانش‌آموز نسبت به کل زمان کلاس به‌طور خودکار محاسبه می‌شود.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="attendanceCourseFilter" onchange="renderAttendanceTable()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs">
+              <option value="ALL">همه کلاس‌ها</option>
+            </select>
+            <button onclick="exportAttendanceExcel()" class="bg-emerald-600 hover:bg-emerald-500 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+              دانلود اکسل حضور و غیاب
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs">
+            <thead class="bg-slate-900 text-slate-300">
+              <tr>
+                <th class="p-3 rounded-r-xl">نام دانش‌آموز</th>
+                <th class="p-3">کد ملی</th>
+                <th class="p-3">کلاس</th>
+                <th class="p-3">وضعیت</th>
+                <th class="p-3">زمان ورود / خروج</th>
+                <th class="p-3">مدت حضور</th>
+                <th class="p-3 rounded-l-xl">درصد حضور در کلاس</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- بخش جدید ۲: آرشیو ویدیوهای ضبط‌شده و جزوه‌های بعد از کلاس (قابل مشاهده برای دانش‌آموز، دبیر و مدیر) -->
+      <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-bold text-base text-amber-400">آرشیو ویدیوهای ضبط‌شده و جزوه‌های جلسات برگزارشده</h2>
+            <p class="text-xs text-slate-400 mt-0.5">پس از پایان هر کلاس، ویدیوی ضبط‌شده و جزوه همان جلسه به‌صورت خودکار در این بخش برای دانش‌آموزان قرار می‌گیرد.</p>
+          </div>
+        </div>
+        <div id="archivesGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
     </main>
   </div>
 
-  <!-- ۳. اتاق کلاس زنده -->
+  <!-- ۳. اتاق کلاس زنده (با ضبط ویدیو، حضور و غیاب زنده و تولید جزوه) -->
   <div id="liveRoomView" class="hidden min-h-screen flex flex-col bg-[#0b0e17]">
     <header class="bg-[#111625] border-b border-slate-800 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
-        <h2 id="liveRoomTitle" class="font-bold text-sm md:text-base">اتاق کلاس زنده</h2>
+        <div>
+          <h2 id="liveRoomTitle" class="font-bold text-sm md:text-base">اتاق کلاس زنده</h2>
+          <p id="liveTimerDisplay" class="text-[11px] text-emerald-400">زمان حضور شما در این جلسه: ۰۰:۰۰ (۱۰۰٪ حضور)</p>
+        </div>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="toggleScreenRecording()" id="recordBtn" class="bg-rose-600 hover:bg-rose-500 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+          ⏺ شروع ضبط ویدیوی کلاس
+        </button>
         <button onclick="toggleVideoConference()" id="videoToggleBtn" class="bg-emerald-600 hover:bg-emerald-500 text-xs font-bold px-3.5 py-2 rounded-xl transition">
           اتصال به ویدیو و صدای زنده واقعی
         </button>
-        <button onclick="leaveLiveRoom()" class="bg-red-600 hover:bg-red-500 text-xs font-bold px-3.5 py-2 rounded-xl transition">
-          خروج از کلاس
+        <button onclick="endAndSaveClassSession()" class="bg-amber-600 hover:bg-amber-500 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+          پایان کلاس و انتشار جزوه و ویدیو
+        </button>
+        <button onclick="leaveLiveRoom()" class="bg-slate-800 hover:bg-red-950 text-slate-300 hover:text-red-300 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+          خروج
         </button>
       </div>
     </header>
@@ -246,39 +303,61 @@
       <div class="lg:col-span-3 flex flex-col gap-3">
         <div id="videoContainer" class="hidden h-72 bg-[#111625] border border-slate-800 rounded-2xl overflow-hidden"></div>
 
+        <!-- تخته سفید تعاملی -->
         <div class="flex-1 bg-[#111625] border border-slate-800 rounded-2xl p-3 flex flex-col">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-800 text-xs">
             <div class="flex items-center gap-2">
-              <span class="font-bold text-cyan-400">تخته سفید تعاملی:</span>
+              <span class="font-bold text-cyan-400">تخته سفید تعاملی (ذخیره خودکار در جزوه):</span>
               <button onclick="setPenColor('#ffffff')" class="w-5 h-5 rounded-full bg-white border border-slate-600"></button>
               <button onclick="setPenColor('#38bdf8')" class="w-5 h-5 rounded-full bg-sky-400"></button>
               <button onclick="setPenColor('#f59e0b')" class="w-5 h-5 rounded-full bg-amber-400"></button>
               <button onclick="setPenColor('#4ade80')" class="w-5 h-5 rounded-full bg-green-400"></button>
             </div>
-            <button onclick="clearCanvas()" class="bg-slate-800 hover:bg-slate-700 px-3 py-1 rounded-lg">پاک کردن تخته</button>
+            <div class="flex items-center gap-2">
+              <button onclick="downloadWhiteboardImage()" class="bg-cyan-700 hover:bg-cyan-600 px-3 py-1 rounded-lg">دانلود تصویر تخته</button>
+              <button onclick="clearCanvas()" class="bg-slate-800 hover:bg-slate-700 px-3 py-1 rounded-lg">پاک کردن تخته</button>
+            </div>
           </div>
-          <canvas id="whiteboardCanvas" class="w-full flex-1 bg-[#0b0e17] rounded-xl cursor-crosshair touch-none min-h-[340px]"></canvas>
+          <canvas id="whiteboardCanvas" class="w-full flex-1 bg-[#0b0e17] rounded-xl cursor-crosshair touch-none min-h-[280px]"></canvas>
+        </div>
+
+        <!-- باکس جزوه‌نویسی جلسه -->
+        <div class="bg-[#111625] border border-slate-800 rounded-2xl p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-amber-400">جزوه و نکات کلیدی این جلسه (پس از پایان کلاس در اختیار دانش‌آموزان قرار می‌گیرد):</span>
+            <button onclick="downloadTextHandout()" class="text-[11px] bg-slate-800 hover:bg-slate-700 px-3 py-1 rounded-lg">دانلود فوری فایل جزوه</button>
+          </div>
+          <textarea id="sessionNotesInput" rows="3" placeholder="فرمول‌ها، خلاصه درس و تکالیف جلسه را اینجا بنویسید تا همراه تصویر تخته سفید به عنوان جزوه ذخیره شود..."
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs focus:outline-none focus:border-amber-400"></textarea>
         </div>
       </div>
 
-      <div class="bg-[#111625] border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+      <!-- ستون سمت چپ: لیست حاضران آنلاین + گفتگو -->
+      <div class="bg-[#111625] border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-4">
         <div>
-          <h3 class="font-bold text-sm border-b border-slate-800 pb-2.5 mb-3">گفتگوی کلاسی و پرسش‌وپاسخ</h3>
-          <div id="chatMessages" class="space-y-2 max-h-96 overflow-y-auto text-xs">
-            <div class="bg-slate-900 p-2.5 rounded-xl text-slate-300">به کلاس خوش آمدید. حضور شما به‌طور خودکار ثبت شد.</div>
-          </div>
+          <h3 class="font-bold text-xs text-emerald-400 border-b border-slate-800 pb-2 mb-2">حاضران آنلاین و درصد حضور لحظه‌ای</h3>
+          <div id="liveParticipantsList" class="space-y-1.5 max-h-36 overflow-y-auto text-[11px]"></div>
         </div>
-        <form onsubmit="sendChatMessage(event)" class="mt-3 flex gap-2">
-          <input id="chatInput" type="text" placeholder="پیام یا سوال خود را بنویسید..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
-          <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 px-3.5 py-2 rounded-xl text-xs font-bold">ارسال</button>
-        </form>
+
+        <div class="flex-1 flex flex-col justify-between border-t border-slate-800 pt-3">
+          <div>
+            <h3 class="font-bold text-sm border-b border-slate-800 pb-2 mb-2.5">گفتگوی کلاسی و پرسش‌وپاسخ</h3>
+            <div id="chatMessages" class="space-y-2 max-h-56 overflow-y-auto text-xs">
+              <div class="bg-slate-900 p-2.5 rounded-xl text-slate-300">به کلاس خوش آمدید. حضور و زمان ماندن شما در کلاس به‌طور خودکار ثبت می‌شود.</div>
+            </div>
+          </div>
+          <form onsubmit="sendChatMessage(event)" class="mt-3 flex gap-2">
+            <input id="chatInput" type="text" placeholder="پیام یا سوال خود را بنویسید..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 px-3.5 py-2 rounded-xl text-xs font-bold">ارسال</button>
+          </form>
+        </div>
       </div>
     </div>
   </div>
 
 <script>
   const DB_NAME = 'NobelMeetEnterpriseDB';
-  const DB_VERSION = 1;
+  const DB_VERSION = 2;
   let db = null;
 
   const studentByNationalCode = new Map();
@@ -290,10 +369,32 @@
   const PAGE_SIZE = 25;
   let currentUser = null;
 
+  // حافظه حضور و غیاب و آرشیو ویدیو و جزوه
+  let attendanceRecords = [];
+  let sessionArchives = [];
+  let classDurationSeconds = new Map(); // کل زمان برگزاری هر کلاس به ثانیه
+
   function loadFallbackMemory() {
     staffByPhone.set('09120000001', { phoneNumber: '09120000001', fullName: 'مدیر / معاون مدرسه', role: 'ADMIN', password: '123456' });
     staffByPhone.set('09120000002', { phoneNumber: '09120000002', fullName: 'دبیر ریاضی', role: 'TEACHER', password: '123456' });
     coursesMemory = [{ id: 'c-math-8', title: 'ریاضی پایه هشتم', gradeLevel: 'هشتم', className: 'همه کلاس‌های هشتم', teacherName: 'دبیر ریاضی' }];
+
+    try {
+      const savedAtt = localStorage.getItem('nobel_attendance');
+      if (savedAtt) attendanceRecords = JSON.parse(savedAtt);
+      const savedArc = localStorage.getItem('nobel_archives');
+      if (savedArc) sessionArchives = JSON.parse(savedArc);
+      const savedDur = localStorage.getItem('nobel_class_durations');
+      if (savedDur) classDurationSeconds = new Map(JSON.parse(savedDur));
+    } catch (e) {}
+  }
+
+  function saveAttendanceAndArchives() {
+    try {
+      localStorage.setItem('nobel_attendance', JSON.stringify(attendanceRecords));
+      localStorage.setItem('nobel_archives', JSON.stringify(sessionArchives.map(a => ({ ...a, videoUrl: null }))));
+      localStorage.setItem('nobel_class_durations', JSON.stringify(Array.from(classDurationSeconds.entries())));
+    } catch (e) {}
   }
 
   function initDB() {
@@ -404,8 +505,18 @@
     } else {
       document.getElementById('adminPanel').classList.add('hidden');
     }
+
+    if (user.role === 'ADMIN' || user.role === 'TEACHER') {
+      document.getElementById('attendanceReportSection').classList.remove('hidden');
+      populateAttendanceCourseFilter();
+      renderAttendanceTable();
+    } else {
+      document.getElementById('attendanceReportSection').classList.add('hidden');
+    }
+
     updateStatsHeader();
     await renderCoursesGrid();
+    renderArchivesGrid();
   }
 
   function logout() {
@@ -503,6 +614,8 @@
 
     updateStatsHeader();
     renderStudentsTable();
+    populateAttendanceCourseFilter();
+    renderAttendanceTable();
     await renderCoursesGrid();
     statusText.textContent = `✅ با موفقیت ${extractedStudents.length.toLocaleString('fa-IR')} دانش‌آموز و ${discoveredClasses.size} کلاس ثبت شد.`;
   }
@@ -541,6 +654,13 @@
     studentByNationalCode.clear();
     allStudentsCache = [];
     filteredStudentsCache = [];
+    attendanceRecords = [];
+    sessionArchives = [];
+    classDurationSeconds.clear();
+    localStorage.removeItem('nobel_attendance');
+    localStorage.removeItem('nobel_archives');
+    localStorage.removeItem('nobel_class_durations');
+
     if (db) {
       const tx = db.transaction(['students', 'courses'], 'readwrite');
       tx.objectStore('students').clear();
@@ -551,6 +671,8 @@
     await hydrateMemoryIndexes();
     updateStatsHeader();
     renderStudentsTable();
+    renderAttendanceTable();
+    renderArchivesGrid();
     await renderCoursesGrid();
     document.getElementById('benchmarkResult').textContent = 'دیتابیس به حالت اولیه بازگشت.';
   }
@@ -632,6 +754,7 @@
       await new Promise((r) => { tx.oncomplete = r; tx.onerror = r; });
     }
     updateStatsHeader();
+    populateAttendanceCourseFilter();
     await renderCoursesGrid();
     alert(`دبیر ${name} با شماره ${phone} و رمز اولیه 123456 ثبت شد.`);
   }
@@ -650,30 +773,320 @@
           <h3 class="font-bold text-base mt-3">${c.title}</h3>
           <p class="text-xs text-slate-400 mt-1">دبیر: ${c.teacherName}</p>
         </div>
-        <button onclick="enterLiveRoom('${c.id}', '${c.title}')" class="mt-5 w-full bg-gradient-to-l from-indigo-600 to-cyan-600 hover:opacity-95 py-2.5 rounded-xl text-xs font-bold transition">
+        <button onclick="enterLiveRoom('${c.id}', '${c.title}', '${c.className}')" class="mt-5 w-full bg-gradient-to-l from-indigo-600 to-cyan-600 hover:opacity-95 py-2.5 rounded-xl text-xs font-bold transition">
           ورود به کلاس زنده
         </button>
       </div>
     `).join('');
   }
 
+  // --- سیستم حضور و غیاب، درصد حضور، ضبط ویدیو و جزوه ---
   let currentRoomId = '';
+  let currentRoomTitle = '';
+  let currentRoomClass = '';
   let videoActive = false;
+  let roomInterval = null;
+  let userSecondsInSession = 0;
+  let activeRecord = null;
 
-  function enterLiveRoom(roomId, title) {
+  // متغیرهای ضبط ویدیو
+  let mediaRecorder = null;
+  let recordedChunks = [];
+  let lastRecordedVideoUrl = null;
+  let isRecording = false;
+
+  function formatDuration(sec) {
+    const m = Math.floor(sec / 60).toString().padStart(2, '0');
+    const s = (sec % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function enterLiveRoom(roomId, title, className) {
     currentRoomId = roomId;
+    currentRoomTitle = title;
+    currentRoomClass = className || 'عمومی';
+    userSecondsInSession = 0;
+
     document.getElementById('dashboardView').classList.add('hidden');
     document.getElementById('liveRoomView').classList.remove('hidden');
     document.getElementById('liveRoomTitle').textContent = `کلاس زنده: ${title} (${currentUser.fullName})`;
+
+    const nowTime = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+    const userId = currentUser.nationalCode || currentUser.phoneNumber;
+
+    // ثبت رکورد حضور و غیاب
+    activeRecord = attendanceRecords.find(r => r.roomId === roomId && r.userId === userId);
+    if (!activeRecord) {
+      activeRecord = {
+        roomId,
+        courseTitle: title,
+        className: currentRoomClass,
+        userId,
+        fullName: currentUser.fullName,
+        role: currentUser.role,
+        joinTime: nowTime,
+        leaveTime: 'در حال حضور',
+        secondsPresent: 0
+      };
+      attendanceRecords.push(activeRecord);
+    } else {
+      activeRecord.leaveTime = 'در حال حضور';
+    }
+
+    if (!classDurationSeconds.has(roomId)) {
+      classDurationSeconds.set(roomId, 1);
+    }
+
     initWhiteboard();
+    updateLiveParticipantsUI();
+
+    clearInterval(roomInterval);
+    roomInterval = setInterval(() => {
+      userSecondsInSession++;
+      activeRecord.secondsPresent = (activeRecord.secondsPresent || 0) + 1;
+
+      const totalClassSec = Math.max(classDurationSeconds.get(roomId) || 1, activeRecord.secondsPresent);
+      classDurationSeconds.set(roomId, totalClassSec);
+
+      const pct = Math.min(100, Math.round((activeRecord.secondsPresent / totalClassSec) * 100));
+      document.getElementById('liveTimerDisplay').textContent =
+        `زمان حضور شما در این جلسه: ${formatDuration(activeRecord.secondsPresent)} (${pct.toLocaleString('fa-IR')}٪ حضور)`;
+
+      if (userSecondsInSession % 5 === 0) {
+        saveAttendanceAndArchives();
+        updateLiveParticipantsUI();
+      }
+    }, 1000);
+  }
+
+  function updateLiveParticipantsUI() {
+    const listEl = document.getElementById('liveParticipantsList');
+    const totalClassSec = Math.max(1, classDurationSeconds.get(currentRoomId) || 1);
+    const roomRecs = attendanceRecords.filter(r => r.roomId === currentRoomId);
+
+    listEl.innerHTML = roomRecs.map(r => {
+      const pct = Math.min(100, Math.round((r.secondsPresent / totalClassSec) * 100));
+      return `
+        <div class="bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 rounded-lg flex items-center justify-between">
+          <span class="text-slate-200 truncate max-w-[130px]">${r.fullName}</span>
+          <span class="text-emerald-400 font-bold">${pct.toLocaleString('fa-IR')}٪</span>
+        </div>
+      `;
+    }).join('');
   }
 
   function leaveLiveRoom() {
+    clearInterval(roomInterval);
+    if (activeRecord) {
+      activeRecord.leaveTime = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+      saveAttendanceAndArchives();
+    }
+    if (isRecording && mediaRecorder) {
+      mediaRecorder.stop();
+    }
     videoActive = false;
     document.getElementById('videoContainer').innerHTML = '';
     document.getElementById('videoContainer').classList.add('hidden');
     document.getElementById('liveRoomView').classList.add('hidden');
     document.getElementById('dashboardView').classList.remove('hidden');
+
+    if (currentUser.role === 'ADMIN' || currentUser.role === 'TEACHER') {
+      renderAttendanceTable();
+    }
+    renderArchivesGrid();
+  }
+
+  // ضبط ویدیوی کلاس (صفحه و صدا)
+  async function toggleScreenRecording() {
+    const btn = document.getElementById('recordBtn');
+    if (!isRecording) {
+      try {
+        const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: 'video/webm' });
+          lastRecordedVideoUrl = URL.createObjectURL(blob);
+          isRecording = false;
+          btn.textContent = '⏺ شروع ضبط ویدیوی کلاس';
+          btn.classList.replace('bg-slate-700', 'bg-rose-600');
+          stream.getTracks().forEach(t => t.stop());
+          alert('✅ ویدیوی کلاس ضبط شد! با زدن «پایان کلاس و انتشار جزوه و ویدیو» در آرشیو قرار می‌گیرد و اکنون نیز می‌توانید دانلودش کنید.');
+        };
+        mediaRecorder.start();
+        isRecording = true;
+        btn.textContent = '⏹ توقف ضبط (در حال ضبط...)';
+        btn.classList.replace('bg-rose-600', 'bg-slate-700');
+      } catch (err) {
+        alert('برای ضبط ویدیوی کلاس، دسترسی اشتراک‌گذاری صفحه را تایید کنید.');
+      }
+    } else {
+      mediaRecorder.stop();
+    }
+  }
+
+  // پایان کلاس و انتشار خودکار ویدیو و جزوه برای دانش‌آموزان
+  function endAndSaveClassSession() {
+    if (isRecording && mediaRecorder) {
+      mediaRecorder.stop();
+    }
+    setTimeout(() => {
+      const canvas = document.getElementById('whiteboardCanvas');
+      const boardImage = canvas.toDataURL('image/png');
+      const notesText = document.getElementById('sessionNotesInput').value.trim() || 'خلاصه و نکات تخته سفید این جلسه ثبت شد.';
+      const dateStr = new Date().toLocaleDateString('fa-IR');
+
+      sessionArchives.unshift({
+        id: 'arc-' + Date.now(),
+        roomId: currentRoomId,
+        courseTitle: currentRoomTitle,
+        className: currentRoomClass,
+        date: dateStr,
+        notes: notesText,
+        boardImage,
+        videoUrl: lastRecordedVideoUrl
+      });
+
+      lastRecordedVideoUrl = null;
+      saveAttendanceAndArchives();
+      alert('✅ ویدیوی ضبط‌شده و جزوه (شامل تخته سفید و نکات جلسه) منتشر شد و در داشبورد دانش‌آموزان قرار گرفت.');
+      leaveLiveRoom();
+    }, 300);
+  }
+
+  function renderArchivesGrid() {
+    const grid = document.getElementById('archivesGrid');
+    let list = sessionArchives;
+    if (currentUser && currentUser.role === 'STUDENT') {
+      list = list.filter(a => a.className === currentUser.className || a.className.includes('همه') || a.className === 'عمومی');
+    }
+
+    if (!list.length) {
+      grid.innerHTML = `<div class="col-span-full text-xs text-slate-400 bg-slate-900/60 border border-slate-800 rounded-xl p-4">هنوز جلسه‌ای پایان نیافته است. پس از برگزاری کلاس و زدن دکمه «پایان کلاس و انتشار جزوه و ویدیو»، فایل‌ها اینجا ظاهر می‌شوند.</div>`;
+      return;
+    }
+
+    grid.innerHTML = list.map((a, idx) => `
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+        <div>
+          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2">
+            <span class="bg-indigo-950 text-cyan-300 px-2 py-0.5 rounded-full">کلاس ${a.className}</span>
+            <span>${a.date}</span>
+          </div>
+          <h3 class="font-bold text-sm text-slate-100">${a.courseTitle}</h3>
+          <p class="text-xs text-slate-300 mt-2 line-clamp-3 leading-relaxed">${a.notes}</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800 text-[11px]">
+          <button onclick="downloadArchiveHandout(${idx})" class="bg-amber-600 hover:bg-amber-500 text-white py-2 rounded-xl font-bold transition">
+            📄 دانلود جزوه
+          </button>
+          ${a.videoUrl
+            ? `<a href="${a.videoUrl}" download="${a.courseTitle}.webm" class="bg-rose-600 hover:bg-rose-500 text-white py-2 rounded-xl font-bold text-center transition">🎬 دانلود ویدیو</a>`
+            : `<button onclick="alert('برای این جلسه ویدیو ضبط نشده یا از نشست قبلی است؛ جزوه جلسه آماده دانلود است.')" class="bg-slate-800 text-slate-400 py-2 rounded-xl">ویدیو ضبط نشده</button>`
+          }
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function downloadArchiveHandout(index) {
+    const a = sessionArchives[index];
+    if (!a) return;
+    const htmlContent = `
+      <html lang="fa" dir="rtl"><head><meta charset="UTF-8"><title>جزوه ${a.courseTitle}</title></head>
+      <body style="font-family:Tahoma,sans-serif;padding:24px;line-height:1.8;">
+        <h2>جزوه درسی: ${a.courseTitle} (کلاس ${a.className})</h2>
+        <p><b>تاریخ جلسه:</b> ${a.date}</p><hr/>
+        <h3>نکات و خلاصه درس:</h3><p style="white-space:pre-wrap;">${a.notes}</p>
+        <h3>تصویر تخته سفید کلاس:</h3><img src="${a.boardImage}" style="max-width:100%;border:1px solid #ccc;background:#0b0e17;"/>
+      </body></html>`;
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `جزوه-${a.courseTitle}.html`;
+    link.click();
+  }
+
+  function populateAttendanceCourseFilter() {
+    const sel = document.getElementById('attendanceCourseFilter');
+    sel.innerHTML = `<option value="ALL">همه کلاس‌ها</option>` +
+      coursesMemory.map(c => `<option value="${c.id}">${c.title} (${c.className})</option>`).join('');
+  }
+
+  function renderAttendanceTable() {
+    const tbody = document.getElementById('attendanceTableBody');
+    const filter = document.getElementById('attendanceCourseFilter').value;
+
+    // ترکیب لیست دانش‌آموزان ثبت‌شده با وضعیت حضورشان (تا غایبین هم با ۰٪ مشخص شوند)
+    const rows = [];
+    const targetCourses = filter === 'ALL' ? coursesMemory : coursesMemory.filter(c => c.id === filter);
+
+    for (const crs of targetCourses) {
+      const totalSec = Math.max(1, classDurationSeconds.get(crs.id) || 1);
+      const classStudents = allStudentsCache.filter(s => crs.className.includes('همه') || crs.className === 'عمومی' || s.className === crs.className);
+
+      // افراد حاضر ثبت‌شده در این کلاس
+      const recs = attendanceRecords.filter(r => r.roomId === crs.id && r.role === 'STUDENT');
+      const presentMap = new Map(recs.map(r => [r.userId, r]));
+
+      for (const stu of classStudents.slice(0, 100)) {
+        const rec = presentMap.get(stu.nationalCode);
+        if (rec) {
+          const pct = Math.min(100, Math.round((rec.secondsPresent / totalSec) * 100));
+          rows.push({
+            fullName: stu.fullName,
+            nationalCode: stu.nationalCode,
+            className: stu.className,
+            present: true,
+            timeRange: `${rec.joinTime} تا ${rec.leaveTime}`,
+            duration: formatDuration(rec.secondsPresent),
+            percent: pct
+          });
+        } else {
+          rows.push({
+            fullName: stu.fullName,
+            nationalCode: stu.nationalCode,
+            className: stu.className,
+            present: false,
+            timeRange: '-',
+            duration: '۰۰:۰۰',
+            percent: 0
+          });
+        }
+      }
+    }
+
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">ابتدا فایل اکسل دانش‌آموزان را بارگذاری کنید تا لیست حضور و غیاب و درصد حضور نمایش داده شود.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.map(r => `
+      <tr class="hover:bg-slate-800/40">
+        <td class="p-3 font-medium text-slate-200">${r.fullName}</td>
+        <td class="p-3 font-mono text-cyan-300" dir="ltr">${r.nationalCode}</td>
+        <td class="p-3">${r.className}</td>
+        <td class="p-3">
+          ${r.present
+            ? `<span class="bg-emerald-950 text-emerald-300 border border-emerald-800/60 px-2.5 py-0.5 rounded-full">حاضر</span>`
+            : `<span class="bg-red-950 text-red-300 border border-red-800/60 px-2.5 py-0.5 rounded-full">غایب</span>`}
+        </td>
+        <td class="p-3 text-slate-400">${r.timeRange}</td>
+        <td class="p-3 text-slate-300">${r.duration}</td>
+        <td class="p-3 font-bold ${r.percent >= 75 ? 'text-emerald-400' : r.percent > 0 ? 'text-amber-400' : 'text-red-400'}">
+          ${r.percent.toLocaleString('fa-IR')}٪
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function exportAttendanceExcel() {
+    if (typeof XLSX === 'undefined') return alert('کتابخانه اکسل بارگذاری نشده است.');
+    const table = document.getElementById('attendanceTableBody').closest('table');
+    const wb = XLSX.utils.table_to_book(table, { sheet: 'حضور و غیاب' });
+    XLSX.writeFile(wb, 'گزارش-حضور-و-غیاب-نوبل-میت.xlsx');
   }
 
   function toggleVideoConference() {
@@ -731,6 +1144,26 @@
   function clearCanvas() {
     const canvas = document.getElementById('whiteboardCanvas');
     canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function downloadWhiteboardImage() {
+    const canvas = document.getElementById('whiteboardCanvas');
+    const link = document.createElement('a');
+    link.download = `تخته-سفید-${currentRoomTitle}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }
+
+  function downloadTextHandout() {
+    const notes = document.getElementById('sessionNotesInput').value.trim() || 'جزوه جلسه';
+    const canvas = document.getElementById('whiteboardCanvas');
+    const boardImg = canvas.toDataURL('image/png');
+    const html = `<html lang="fa" dir="rtl"><head><meta charset="UTF-8"><title>جزوه ${currentRoomTitle}</title></head><body style="font-family:Tahoma;padding:20px;"><h2>جزوه ${currentRoomTitle}</h2><p style="white-space:pre-wrap;">${notes}</p><img src="${boardImg}" style="max-width:100%;background:#0b0e17;"/></body></html>`;
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `جزوه-${currentRoomTitle}.html`;
+    link.click();
   }
 
   function sendChatMessage(e) {
