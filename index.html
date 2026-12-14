@@ -17,17 +17,20 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .toast-enter { animation: slideInToast 0.25s ease-out forwards; }
+    @keyframes popupScale {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .popup-enter { animation: popupScale 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
   </style>
 </head>
 <body class="text-slate-100 min-h-screen select-none">
 
-  <!-- کانتینر اعلان‌های غیرمزاحم (Toast) -->
-  <div id="toastContainer" class="fixed bottom-20 left-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+  <div id="toastContainer" class="fixed bottom-20 left-5 z-[70] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
   <!-- ۱. صفحه ورود یکپارچه نوبل میت -->
   <div id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950/40 via-[#0b0e17] to-[#0b0e17]">
     <div class="w-full max-w-md bg-[#111625]/95 backdrop-blur border border-slate-800/80 rounded-3xl p-8 shadow-2xl">
-      
       <div class="flex flex-col items-center justify-center mb-6">
         <div class="w-80 h-44 overflow-hidden flex items-center justify-center">
           <img src="logo.jpg" alt="نوبل میت"
@@ -35,7 +38,6 @@
                onerror="const exts=['logo.jpeg','logo.png','logo.jpg.jpg','Logo.jpg']; let i=Number(this.dataset.try); if(i<exts.length){this.dataset.try=i+1; this.src=exts[i];} else {this.parentElement.style.display='none'; document.getElementById('fallbackSvgLogo').classList.remove('hidden');}"
                class="w-full h-full object-contain scale-[1.68] mix-blend-lighten" />
         </div>
-        
         <div id="fallbackSvgLogo" class="hidden flex flex-col items-center py-2">
           <svg width="280" height="92" viewBox="0 0 320 105" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
@@ -126,13 +128,18 @@
         </div>
       </div>
 
-      <!-- ناحیه پروفایل و خروج در گوشه بالا سمت چپ هدر (مطابق استاندارد RTL پلتفرم‌های آموزشی) -->
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2.5">
+        <button onclick="openNotificationsPopup()" class="relative bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-amber-300 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5" title="مرکز اعلان‌ها">
+          <span>🔔</span>
+          <span class="hidden sm:inline">اعلان‌ها</span>
+          <span id="unreadNotifBadge" class="bg-rose-600 text-white text-[10px] px-1.5 py-0.5 rounded-full font-extrabold">۰</span>
+        </button>
+
         <button id="studentProfileHeaderBtn" onclick="openMyStudentProfile()" class="hidden bg-indigo-600 hover:bg-indigo-500 border border-cyan-400/40 text-white text-xs px-4 py-2 rounded-xl font-bold transition flex items-center gap-2 shadow-lg shadow-indigo-500/20">
           <span>👤</span>
           <span>پروفایل من</span>
         </button>
-        <span id="userNameDisplay" class="text-sm font-medium text-slate-200"></span>
+        <span id="userNameDisplay" class="text-sm font-medium text-slate-200 hidden md:inline"></span>
         <button onclick="logout()" class="bg-slate-800 hover:bg-red-950 text-slate-300 hover:text-red-300 text-xs px-3.5 py-2 rounded-xl transition">
           خروج
         </button>
@@ -140,7 +147,6 @@
     </header>
 
     <div class="flex flex-1 relative">
-      <!-- سایدبار سمت راست (مخصوص مدیر و معاونین) -->
       <aside id="managementSidebar" class="hidden w-64 bg-[#111625] border-l border-slate-800/80 p-4 flex-col justify-between shrink-0 transition-all z-20">
         <div class="space-y-4">
           <div>
@@ -187,10 +193,7 @@
         </div>
       </aside>
 
-      <!-- محتوای اصلی -->
       <main class="flex-1 max-w-7xl w-full mx-auto p-6 space-y-6 overflow-x-hidden">
-        
-        <!-- تب ۱: پیشخوان مدیر/معاون/دبیر و داشبورد دانش‌آموز -->
         <div id="adminTab-overview" class="space-y-6">
           <div id="adminToolsSection" class="hidden">
             <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
@@ -216,63 +219,50 @@
             </div>
           </div>
 
-          <!-- بخش اختصاصی دانش‌آموز: ۳ دکمه بزرگ (کلاس زنده، منابع، آزمون) -->
           <div id="studentHomeHub" class="hidden space-y-6">
             <div class="bg-gradient-to-l from-indigo-950/80 via-slate-900 to-cyan-950/60 border border-cyan-800/40 rounded-3xl p-6">
               <h2 id="studentWelcomeBanner" class="font-extrabold text-xl text-white">خوش آمدید</h2>
-              <p class="text-xs text-slate-300 mt-1">یکی از بخش‌های زیر را برای ورود به کلاس، دریافت جزوات یا شرکت در آزمون انتخاب کنید (برای دیدن کارنامه و تقویم حضور، روی «پروفایل من» در بالا سمت چپ بزنید).</p>
+              <p class="text-xs text-slate-300 mt-1">یکی از بخش‌های زیر را انتخاب کنید تا به صورت پاپ‌آپ باز شود.</p>
             </div>
 
-            <div class="grid md:grid-cols-3 gap-6">
-              <button onclick="studentEnterLiveClass()" class="group bg-[#111625] hover:bg-indigo-950/50 border-2 border-slate-800 hover:border-cyan-500 rounded-3xl p-7 text-right transition flex flex-col justify-between gap-4 shadow-xl">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <button onclick="studentEnterLiveClass()" class="group bg-[#111625] hover:bg-indigo-950/50 border-2 border-slate-800 hover:border-cyan-500 rounded-3xl p-6 text-right transition flex flex-col justify-between gap-4 shadow-xl">
                 <div class="w-14 h-14 rounded-2xl bg-cyan-950 border border-cyan-700/50 flex items-center justify-center text-3xl">🎥</div>
                 <div>
-                  <h3 class="font-extrabold text-xl text-cyan-300 group-hover:text-white">کلاس زنده</h3>
-                  <p class="text-xs text-slate-400 mt-2 leading-relaxed">ورود مستقیم به کلاس درسی که معلم در آن تدریس می‌کند و تخته سفید آنلاین.</p>
+                  <h3 class="font-extrabold text-lg text-cyan-300 group-hover:text-white">کلاس زنده</h3>
+                  <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">ورود مستقیم به کلاس درسی که معلم در آن تدریس می‌کند.</p>
                 </div>
               </button>
 
-              <button onclick="openStudentSection('resources')" class="group bg-[#111625] hover:bg-emerald-950/40 border-2 border-slate-800 hover:border-emerald-500 rounded-3xl p-7 text-right transition flex flex-col justify-between gap-4 shadow-xl">
+              <button onclick="openStudentPopup('resources')" class="group bg-[#111625] hover:bg-emerald-950/40 border-2 border-slate-800 hover:border-emerald-500 rounded-3xl p-6 text-right transition flex flex-col justify-between gap-4 shadow-xl">
                 <div class="w-14 h-14 rounded-2xl bg-emerald-950 border border-emerald-700/50 flex items-center justify-center text-3xl">📚</div>
                 <div>
-                  <h3 class="font-extrabold text-xl text-emerald-300 group-hover:text-white">منابع و جزوات</h3>
-                  <p class="text-xs text-slate-400 mt-2 leading-relaxed">مشاهده و دانلود فایل‌های PDF، اسلایدها و جزوه‌های آپلودشده توسط معلمان.</p>
+                  <h3 class="font-extrabold text-lg text-emerald-300 group-hover:text-white">منابع و جزوات</h3>
+                  <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">مشاهده و دانلود فایل‌های PDF و جزوه‌های کلاس.</p>
                 </div>
               </button>
 
-              <button onclick="openStudentSection('exams')" class="group bg-[#111625] hover:bg-amber-950/40 border-2 border-slate-800 hover:border-amber-500 rounded-3xl p-7 text-right transition flex flex-col justify-between gap-4 shadow-xl">
+              <button onclick="openStudentPopup('exams')" class="group bg-[#111625] hover:bg-amber-950/40 border-2 border-slate-800 hover:border-amber-500 rounded-3xl p-6 text-right transition flex flex-col justify-between gap-4 shadow-xl">
                 <div class="w-14 h-14 rounded-2xl bg-amber-950 border border-amber-700/50 flex items-center justify-center text-3xl">📝</div>
                 <div>
-                  <h3 class="font-extrabold text-xl text-amber-300 group-hover:text-white">آزمون‌ها</h3>
-                  <p class="text-xs text-slate-400 mt-2 leading-relaxed">شرکت در آزمون‌های فعال کلاس و مشاهده پاسخ‌نامه و نمره آزمون‌های پایان‌یافته.</p>
+                  <h3 class="font-extrabold text-lg text-amber-300 group-hover:text-white">آزمون‌ها</h3>
+                  <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">شرکت در آزمون‌های فعال و دیدن نمره آزمون‌های غیرفعال.</p>
                 </div>
               </button>
-            </div>
 
-            <!-- زیربخش منابع دانش‌آموز -->
-            <div id="studentResourcesPanel" class="hidden bg-[#111625] border border-slate-800 rounded-3xl p-6 space-y-4">
-              <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 class="font-bold text-base text-emerald-400">📚 منابع درسی و جزوه‌های آپلودشده کلاس شما</h3>
-                <button onclick="document.getElementById('studentResourcesPanel').classList.add('hidden')" class="text-xs bg-slate-800 px-3 py-1.5 rounded-xl">بستن</button>
-              </div>
-              <div id="studentResourcesList" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-            </div>
-
-            <!-- زیربخش آزمون‌های دانش‌آموز -->
-            <div id="studentExamsPanel" class="hidden bg-[#111625] border border-slate-800 rounded-3xl p-6 space-y-4">
-              <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 class="font-bold text-base text-amber-400">📝 آزمون‌های کلاس شما (فعال و غیرفعال)</h3>
-                <button onclick="document.getElementById('studentExamsPanel').classList.add('hidden')" class="text-xs bg-slate-800 px-3 py-1.5 rounded-xl">بستن</button>
-              </div>
-              <div id="studentExamsList" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+              <button onclick="openStudentPopup('schedule')" class="group bg-[#111625] hover:bg-purple-950/40 border-2 border-slate-800 hover:border-purple-500 rounded-3xl p-6 text-right transition flex flex-col justify-between gap-4 shadow-xl">
+                <div class="w-14 h-14 rounded-2xl bg-purple-950 border border-purple-700/50 flex items-center justify-center text-3xl">📅</div>
+                <div>
+                  <h3 class="font-extrabold text-lg text-purple-300 group-hover:text-white">برنامه هفتگی</h3>
+                  <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">مشاهده برنامه زمانی دروس از شنبه تا چهارشنبه.</p>
+                </div>
+              </button>
             </div>
           </div>
 
-          <!-- لیست کلاس‌ها برای مدیر، معاون و دبیر -->
           <div id="staffCoursesContainer">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <h2 class="font-bold text-lg" id="coursesSectionTitle">کلاس‌های درسی</h2>
-              <!-- تب‌های فیلتر سریع پایه‌ها -->
               <div id="gradeFilterTabs" class="hidden flex items-center gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs">
                 <button onclick="setGradeFilter('ALL')" id="gTab-ALL" class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-bold">همه (۱۵)</button>
                 <button onclick="setGradeFilter('هفتم')" id="gTab-هفتم" class="px-3 py-1 rounded-lg text-slate-400 hover:text-white">هفتم</button>
@@ -284,27 +274,24 @@
           </div>
         </div>
 
-        <!-- تب ۲: مدیریت پرسنل -->
         <div id="adminTab-staff" class="hidden space-y-6">
           <div class="grid lg:grid-cols-2 gap-5">
             <form onsubmit="event.preventDefault(); addTeacherFromPersonnel();" class="bg-[#111625] border border-slate-800 rounded-2xl p-5 space-y-4">
               <div>
                 <h2 class="font-bold text-base text-cyan-400">۱. افزودن دبیر جدید و تخصیص کلاس‌ها</h2>
-                <p class="text-xs text-slate-400 mt-1">دبیر ثبت‌شده فقط به کلاس‌های انتخاب‌شده دسترسی دارد و به پنل مدیریت یا سایر کلاس‌ها دسترسی نخواهد داشت.</p>
+                <p class="text-xs text-slate-400 mt-1">دبیر ثبت‌شده فقط به کلاس‌های انتخاب‌شده دسترسی دارد.</p>
               </div>
               <div class="space-y-3">
                 <div class="grid sm:grid-cols-2 gap-3">
                   <input id="staffTeacherName" type="text" placeholder="نام و نام خانوادگی دبیر" class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs" />
                   <input id="staffTeacherPhone" type="text" dir="ltr" placeholder="شماره موبایل (0912...)" class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-left" />
                 </div>
-                <input id="staffTeacherSubject" type="text" placeholder="عنوان درس (مثلاً: ریاضی، علوم تجربی، ادبیات)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs" />
+                <input id="staffTeacherSubject" type="text" placeholder="عنوان درس (مثلاً: ریاضی، علوم تجربی)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs" />
                 <div>
-                  <p class="text-[11px] text-slate-300 mb-2">انتخاب کلاس‌هایی که این دبیر در آن‌ها تدریس می‌کند:</p>
+                  <p class="text-[11px] text-slate-300 mb-2">انتخاب کلاس‌ها:</p>
                   <div id="staffClassCheckboxes" class="flex flex-wrap gap-2 bg-slate-950 border border-slate-800 rounded-xl p-3 max-h-36 overflow-y-auto"></div>
                 </div>
-                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 py-2.5 rounded-xl text-xs font-bold transition">
-                  + ثبت دبیر و تخصیص به کلاس‌های انتخاب‌شده
-                </button>
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 py-2.5 rounded-xl text-xs font-bold transition">+ ثبت دبیر</button>
               </div>
             </form>
 
@@ -312,32 +299,29 @@
               <div class="space-y-3">
                 <div>
                   <h2 class="font-bold text-base text-emerald-400">۲. افزودن معاون مدرسه (کادر اجرایی)</h2>
-                  <p class="text-xs text-slate-400 mt-1">معاونین مدرسه مانند مدیر به گزارش حضور و غیاب، حذف آرشیو و مدیریت تمام کلاس‌ها دسترسی کامل دارند.</p>
+                  <p class="text-xs text-slate-400 mt-1">معاونین مدرسه مانند مدیر به گزارش‌ها و مدیریت تمام کلاس‌ها دسترسی دارند.</p>
                 </div>
                 <input id="newViceName" type="text" placeholder="نام و نام خانوادگی معاون" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs" />
                 <input id="newVicePhone" type="text" dir="ltr" placeholder="شماره موبایل معاون (0912...)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-left" />
                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] text-slate-400">
-                  رمز عبور اولیه تمام پرسنل جدید به‌صورت پیش‌فرض <b class="text-slate-200">123456</b> تنظیم می‌شود.
+                  رمز عبور اولیه پرسنل جدید: <b class="text-slate-200">123456</b>
                 </div>
               </div>
-              <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 py-2.5 rounded-xl text-xs font-bold transition">
-                + ثبت معاون جدید در کادر مدرسه
-              </button>
+              <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 py-2.5 rounded-xl text-xs font-bold transition">+ ثبت معاون جدید</button>
             </form>
           </div>
 
           <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5">
-            <h3 class="font-bold text-base mb-3">فهرست کل پرسنل مدرسه (مدیر، معاونین و دبیران)</h3>
+            <h3 class="font-bold text-base mb-3">فهرست کل پرسنل مدرسه</h3>
             <div id="allStaffList" class="grid md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
           </div>
         </div>
 
-        <!-- تب ۳: حضور و غیاب و درصدها -->
         <div id="adminTab-attendance" class="hidden bg-[#111625] border border-slate-800 rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-bold text-base text-cyan-400">گزارش حضور و غیاب و درصد حضور دانش‌آموزان</h2>
-              <p class="text-xs text-slate-400 mt-0.5">فهرست دانش‌آموزان، وضعیت حضور و درصد حضور دقیق آن‌ها در کلاس‌های مدرسه.</p>
+              <p class="text-xs text-slate-400 mt-0.5">فهرست دانش‌آموزان، وضعیت حضور و درصد حضور دقیق آن‌ها.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <select id="attendanceCourseFilter" onchange="renderAttendanceTable()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs">
@@ -371,24 +355,17 @@
           </div>
         </div>
 
-        <!-- تب ۴: آرشیو ویدیوهای ضبط‌شده و جزوات هوشمند -->
         <div id="adminTab-archives" class="hidden bg-[#111625] border border-slate-800 rounded-2xl p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="font-bold text-base text-amber-400">آرشیو ویدیوهای ضبط‌شده و جزوه‌های هوش مصنوعی</h2>
-              <p class="text-xs text-slate-400 mt-0.5">جزوه‌های استخراج‌شده منحصراً از مطالب گفته‌شده توسط دبیر و ویدیوهای ضبط‌شده جلسات.</p>
-            </div>
-          </div>
+          <h2 class="font-bold text-base text-amber-400">آرشیو ویدیوهای ضبط‌شده و جزوه‌های هوش مصنوعی</h2>
           <div id="archivesGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
-
       </main>
     </div>
   </div>
 
-  <!-- ۳. مودال هاب مدیریتی کلاس (۵ دکمه بزرگ: کلاس زنده، منابع، آزمون‌ها، دفتر نمره، اعضای کلاس) -->
-  <div id="classHubModal" class="hidden fixed inset-0 z-40 bg-[#0b0e17]/95 backdrop-blur-md overflow-y-auto p-4 md:p-6">
-    <div class="max-w-6xl mx-auto space-y-6">
+  <!-- ۳. مودال هاب مدیریتی کلاس -->
+  <div id="classHubModal" onclick="if(event.target===this) closeClassHub()" class="hidden fixed inset-0 z-40 bg-[#0b0e17]/95 backdrop-blur-md overflow-y-auto p-4 md:p-6">
+    <div class="popup-enter max-w-6xl mx-auto space-y-6">
       <div class="bg-[#111625] border border-slate-800 rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
           <span id="hubClassGradeBadge" class="text-[11px] bg-indigo-950 text-cyan-300 px-3 py-1 rounded-full">پایه</span>
@@ -400,8 +377,7 @@
         </button>
       </div>
 
-      <!-- ۵ دکمه بزرگ با راهنمای عملکرد زیر هر دکمه -->
-      <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <button onclick="enterLiveFromHub()" class="bg-[#111625] hover:bg-cyan-950/40 border-2 border-slate-800 hover:border-cyan-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
           <span class="text-3xl">🎥</span>
           <div>
@@ -410,73 +386,94 @@
           </div>
         </button>
 
-        <button onclick="switchHubSection('resources')" id="hubBtn-resources" class="hub-nav-btn bg-[#111625] hover:bg-emerald-950/40 border-2 border-emerald-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
+        <button onclick="openHubSectionPopup('resources')" class="bg-[#111625] hover:bg-emerald-950/40 border-2 border-slate-800 hover:border-emerald-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
           <span class="text-3xl">📚</span>
           <div>
             <h3 class="font-extrabold text-base text-emerald-300">منابع</h3>
-            <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">آپلود جزوه‌ها و فایل‌های PDF درسی برای دانش‌آموزان و مشاهده جزوات کلاس.</p>
+            <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">پاپ‌آپ آپلود و مشاهده جزوه‌ها و فایل‌های PDF درسی این کلاس.</p>
           </div>
         </button>
 
-        <button onclick="switchHubSection('exams')" id="hubBtn-exams" class="hub-nav-btn bg-[#111625] hover:bg-amber-950/40 border-2 border-slate-800 hover:border-amber-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
+        <button onclick="openHubSectionPopup('exams')" class="bg-[#111625] hover:bg-amber-950/40 border-2 border-slate-800 hover:border-amber-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
           <span class="text-3xl">📝</span>
           <div>
             <h3 class="font-extrabold text-base text-amber-300">آزمون‌ها</h3>
-            <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">طراحی آزمون با تعیین ساعت شروع و پایان، سوالات تستی و تصحیح خودکار.</p>
+            <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">پاپ‌آپ طراحی آزمون با تعیین تاریخ و ساعت شروع و پایان و سوالات تستی.</p>
           </div>
         </button>
 
-        <button onclick="switchHubSection('gradebook')" id="hubBtn-gradebook" class="hub-nav-btn bg-[#111625] hover:bg-purple-950/40 border-2 border-slate-800 hover:border-purple-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
+        <button onclick="openHubSectionPopup('gradebook')" class="bg-[#111625] hover:bg-purple-950/40 border-2 border-slate-800 hover:border-purple-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
           <span class="text-3xl">📒</span>
           <div>
             <h3 class="font-extrabold text-base text-purple-300">دفتر نمره</h3>
-            <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">جدول الفبایی دانش‌آموزان و ثبت/مشاهده نمرات تمام دروس همراه با تاریخ.</p>
+            <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">پاپ‌آپ جدول الفبایی دانش‌آموزان و ثبت/مشاهده نمرات با تاریخ و درس.</p>
           </div>
         </button>
 
-        <button onclick="switchHubSection('members')" id="hubBtn-members" class="hub-nav-btn bg-[#111625] hover:bg-sky-950/40 border-2 border-slate-800 hover:border-sky-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
+        <button onclick="openHubSectionPopup('members')" class="bg-[#111625] hover:bg-sky-950/40 border-2 border-slate-800 hover:border-sky-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
           <span class="text-3xl">👥</span>
           <div>
             <h3 class="font-extrabold text-base text-sky-300">اعضای کلاس</h3>
-            <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">لیست الفبایی دانش‌آموزان، تقویم حضور شنبه تا چهارشنبه، نمرات و میزان مشارکت.</p>
+            <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">پاپ‌آپ لیست الفبایی اعضا و دسترسی به پروفایل هر دانش‌آموز.</p>
+          </div>
+        </button>
+
+        <button onclick="openHubSectionPopup('schedule')" class="bg-[#111625] hover:bg-rose-950/40 border-2 border-slate-800 hover:border-rose-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
+          <span class="text-3xl">📅</span>
+          <div>
+            <h3 class="font-extrabold text-base text-rose-300">برنامه هفتگی</h3>
+            <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">پاپ‌آپ تنظیم و مشاهده برنامه هفتگی کلاس از شنبه تا چهارشنبه.</p>
           </div>
         </button>
       </div>
+    </div>
+  </div>
 
-      <!-- بخش ۱ هاب: منابع -->
-      <div id="hubSec-resources" class="bg-[#111625] border border-slate-800 rounded-3xl p-6 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
-          <div>
-            <h3 class="font-bold text-base text-emerald-400">📚 منابع و جزوات آپلودشده این کلاس</h3>
-            <p class="text-xs text-slate-400 mt-0.5">فایل‌های PDF، جزوات و تصاویر آموزشی را اینجا آپلود کنید تا در بخش «منابع» دانش‌آموزان نمایش داده شود.</p>
-          </div>
-          <form onsubmit="event.preventDefault(); uploadClassResource();" class="flex flex-wrap items-center gap-2.5">
-            <input id="resTitleInput" type="text" placeholder="عنوان جزوه یا فایل..." class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs" />
-            <input id="resFileInput" type="file" accept=".pdf,image/*,.doc,.docx" class="text-xs text-slate-300 file:ml-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-600 file:text-white bg-slate-900 rounded-xl p-1.5 border border-slate-700" />
-            <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 px-4 py-2 rounded-xl text-xs font-bold transition">+ آپلود فایل</button>
-          </form>
+  <!-- ۳.ب پاپ‌آپ بخش‌های داخلی کلاس -->
+  <div id="hubSectionPopupModal" onclick="if(event.target===this) closeHubSectionPopup()" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="popup-enter bg-[#111625] border border-slate-700 rounded-3xl max-w-5xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+        <div>
+          <h3 id="hubPopupTitle" class="font-extrabold text-lg text-cyan-400">بخش کلاس</h3>
+          <p id="hubPopupSubtitle" class="text-xs text-slate-400 mt-0.5">مدیریت اطلاعات کلاس</p>
         </div>
+        <button onclick="closeHubSectionPopup()" class="bg-slate-800 hover:bg-red-950 text-slate-200 hover:text-red-300 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+          بستن پاپ‌آپ ✕
+        </button>
+      </div>
+
+      <div id="hubSec-resources" class="hidden space-y-5">
+        <form onsubmit="event.preventDefault(); uploadClassResource();" class="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center gap-2.5">
+          <input id="resTitleInput" type="text" placeholder="عنوان جزوه یا فایل..." class="flex-1 min-w-[180px] bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs" />
+          <input id="resFileInput" type="file" accept=".pdf,image/*,.doc,.docx" class="text-xs text-slate-300 file:ml-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-600 file:text-white bg-slate-900 rounded-xl p-1.5 border border-slate-700" />
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 px-4 py-2 rounded-xl text-xs font-bold transition">+ آپلود فایل (Enter)</button>
+        </form>
         <div id="hubResourcesGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
 
-      <!-- بخش ۲ هاب: آزمون‌ها -->
       <div id="hubSec-exams" class="hidden space-y-6">
-        <div class="bg-[#111625] border border-slate-800 rounded-3xl p-6 space-y-4">
-          <h3 class="font-bold text-base text-amber-400">📝 طراحی و انتشار آزمون جدید</h3>
-          <div class="grid md:grid-cols-4 gap-3">
-            <input id="examTitleInput" type="text" placeholder="نام آزمون (مثلاً: آزمون میان‌ترم ریاضی)" class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs" />
-            <select id="examTargetClassSelect" class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs"></select>
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <h4 class="font-bold text-sm text-amber-400">طراحی و انتشار آزمون جدید (با تاریخ و ساعت دقیق)</h4>
+          <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
-              <label class="block text-[10px] text-slate-400 mb-1">ساعت شروع آزمون:</label>
-              <input id="examStartTimeInput" type="time" value="08:00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+              <label class="block text-[10px] text-slate-400 mb-1">نام آزمون:</label>
+              <input id="examTitleInput" type="text" placeholder="مثلاً: آزمون میان‌ترم ریاضی" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs" />
             </div>
             <div>
-              <label class="block text-[10px] text-slate-400 mb-1">ساعت پایان آزمون:</label>
-              <input id="examEndTimeInput" type="time" value="09:00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+              <label class="block text-[10px] text-slate-400 mb-1">کلاس هدف:</label>
+              <select id="examTargetClassSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">تاریخ و ساعت شروع:</label>
+              <input id="examStartDateTimeInput" type="datetime-local" dir="ltr" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-left" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">تاریخ و ساعت پایان:</label>
+              <input id="examEndDateTimeInput" type="datetime-local" dir="ltr" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-left" />
             </div>
           </div>
 
-          <form onsubmit="event.preventDefault(); addDraftQuestion();" class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <form onsubmit="event.preventDefault(); addDraftQuestion();" class="bg-[#111625] border border-slate-800 rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-cyan-400">افزودن سوال (تعداد سوالات فعلی: <span id="draftQuestionCountBadge">۰</span> سوال)</span>
             </div>
@@ -507,19 +504,15 @@
           </button>
         </div>
 
-        <div class="bg-[#111625] border border-slate-800 rounded-3xl p-6 space-y-4">
-          <h3 class="font-bold text-base text-cyan-400">آزمون‌های ثبت‌شده این کلاس</h3>
+        <div class="space-y-3">
+          <h4 class="font-bold text-sm text-cyan-400">آزمون‌های ثبت‌شده این کلاس</h4>
           <div id="hubExamsListGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
       </div>
 
-      <!-- بخش ۳ هاب: دفتر نمره -->
-      <div id="hubSec-gradebook" class="hidden bg-[#111625] border border-slate-800 rounded-3xl p-6 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
-          <div>
-            <h3 class="font-bold text-base text-purple-400">📒 دفتر نمره کلاس (به ترتیب حروف الفبا)</h3>
-            <p class="text-xs text-slate-400 mt-0.5">تمام نمراتی که مدیر، معاونین و معلمان ثبت کرده‌اند همراه با نام درس و تاریخ.</p>
-          </div>
+      <div id="hubSec-gradebook" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="text-xs text-slate-400">تمام نمرات ثبت‌شده توسط مدیر، معاونین و معلمان به ترتیب حروف الفبا همراه با نام درس و تاریخ.</p>
           <button onclick="exportTableToExcel('hubGradebookTable', 'دفتر-نمره-کلاس.xlsx')" class="bg-emerald-600 hover:bg-emerald-500 px-3.5 py-2 rounded-xl text-xs font-bold">دانلود اکسل دفتر نمره</button>
         </div>
 
@@ -546,20 +539,67 @@
         </div>
       </div>
 
-      <!-- بخش ۴ هاب: اعضای کلاس -->
-      <div id="hubSec-members" class="hidden bg-[#111625] border border-slate-800 rounded-3xl p-6 space-y-4">
-        <div class="border-b border-slate-800 pb-3">
-          <h3 class="font-bold text-base text-sky-400">👥 اعضای کلاس (مرتب‌شده به ترتیب حروف الفبا)</h3>
-          <p class="text-xs text-slate-400 mt-0.5">برای مشاهده تقویم حضور و غیاب (شنبه تا چهارشنبه)، ریز نمرات با تاریخ و میزان مشارکت، روی نام هر دانش‌آموز کلیک کنید.</p>
-        </div>
+      <div id="hubSec-members" class="hidden space-y-4">
+        <p class="text-xs text-slate-400">روی نام هر دانش‌آموز کلیک کنید تا پروفایل اختصاصی او باز شود:</p>
         <div id="hubMembersGrid" class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <div id="hubSec-schedule" class="hidden space-y-5">
+        <form id="hubScheduleForm" onsubmit="event.preventDefault(); addClassScheduleSlot();" class="bg-slate-950 border border-slate-800 rounded-2xl p-4 grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5 items-center">
+          <select id="schDaySelect" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs">
+            <option value="شنبه">شنبه</option>
+            <option value="یکشنبه">یکشنبه</option>
+            <option value="دوشنبه">دوشنبه</option>
+            <option value="سه‌شنبه">سه‌شنبه</option>
+            <option value="چهارشنبه">چهارشنبه</option>
+          </select>
+          <input id="schSubjectInput" type="text" placeholder="نام درس (مثلاً: ریاضی)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs" />
+          <input id="schStartInput" type="time" value="08:00" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs" />
+          <input id="schEndInput" type="time" value="09:15" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs" />
+          <button type="submit" class="bg-rose-600 hover:bg-rose-500 py-2.5 rounded-xl text-xs font-bold transition">+ افزودن زنگ (Enter)</button>
+        </form>
+        <div id="hubScheduleGrid" class="grid md:grid-cols-5 gap-3 text-xs"></div>
       </div>
     </div>
   </div>
 
+  <!-- ۳.ج پاپ‌آپ داشبورد دانش‌آموز -->
+  <div id="studentSectionPopupModal" onclick="if(event.target===this) closeStudentPopup()" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="popup-enter bg-[#111625] border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[88vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
+        <h3 id="studentPopupTitle" class="font-extrabold text-lg text-cyan-400">بخش دانش‌آموز</h3>
+        <button onclick="closeStudentPopup()" class="bg-slate-800 hover:bg-red-950 text-slate-200 hover:text-red-300 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+          بستن پاپ‌آپ ✕
+        </button>
+      </div>
+      <div id="studentResourcesPanel" class="hidden grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="studentExamsPanel" class="hidden grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="studentSchedulePanel" class="hidden grid md:grid-cols-5 gap-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- ۳.د پاپ‌آپ مرکز نوتیفیکیشن -->
+  <div id="notificationsPopupModal" onclick="if(event.target===this) closeNotificationsPopup()" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="popup-enter bg-[#111625] border border-slate-700 rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3.5">
+        <div class="flex items-center gap-2">
+          <h3 class="font-extrabold text-lg text-amber-400">🔔 مرکز اعلان‌ها و نوتیفیکیشن</h3>
+          <button onclick="requestBrowserNotificationPermission()" class="bg-indigo-950 hover:bg-indigo-900 border border-indigo-700/60 text-cyan-300 px-2.5 py-1 rounded-lg text-[11px] font-bold">
+            فعال‌سازی اعلان مرورگر
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="clearAllNotifications()" class="bg-red-950/80 hover:bg-red-900 text-red-300 px-3 py-1.5 rounded-xl text-xs font-bold">پاک کردن همه</button>
+          <button onclick="closeNotificationsPopup()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold">بستن ✕</button>
+        </div>
+      </div>
+      <div id="notificationsListContainer" class="space-y-2.5 text-xs"></div>
+    </div>
+  </div>
+
   <!-- ۴. مودال پروفایل جامع دانش‌آموز -->
-  <div id="studentProfileModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#111625] border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6 shadow-2xl">
+  <div id="studentProfileModal" onclick="if(event.target===this) this.classList.add('hidden')" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="popup-enter bg-[#111625] border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-4">
         <div class="flex items-center gap-3">
           <div class="w-12 h-12 rounded-2xl bg-indigo-950 border border-cyan-500/40 flex items-center justify-center text-2xl">🎓</div>
@@ -583,15 +623,26 @@
           <p class="text-[11px] text-slate-400 mt-1">میانگین تمام دروس</p>
         </div>
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <p class="text-xs text-slate-400">تعداد روزهای غیبت</p>
+          <p class="text-xs text-slate-400">تعداد روزهای غیبت در این ماه</p>
           <p id="profAbsentDaysCount" class="text-2xl font-extrabold text-rose-400 mt-1">۰ روز</p>
-          <p class="text-[11px] text-slate-400 mt-1">در روزهای آموزشی هفته</p>
+          <p class="text-[11px] text-slate-400 mt-1">در روزهای آموزشی ماه</p>
         </div>
       </div>
 
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <h3 class="font-bold text-sm text-emerald-400">📅 تقویم حضور و غیاب هفتگی (شنبه تا چهارشنبه)</h3>
-        <div id="profWeeklyCalendar" class="grid grid-cols-5 gap-2.5 text-center text-xs"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 id="profMonthlyCalendarTitle" class="font-bold text-sm text-emerald-400">📅 تقویم حضور و غیاب ماهانه</h3>
+          <div class="flex items-center gap-3 text-[11px]">
+            <span class="text-emerald-400">✅ حاضر</span>
+            <span class="text-rose-400">❌ غایب</span>
+            <span class="text-slate-500">⚪ تعطیل / پیش‌رو</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-slate-400 pb-1">
+          <div>شنبه</div><div>یکشنبه</div><div>دوشنبه</div><div>سه‌شنبه</div><div>چهارشنبه</div>
+          <div class="text-amber-400/80">پنج‌شنبه</div><div class="text-rose-400/80">جمعه</div>
+        </div>
+        <div id="profMonthlyCalendar" class="grid grid-cols-7 gap-1.5 text-center text-xs"></div>
       </div>
 
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
@@ -613,9 +664,9 @@
     </div>
   </div>
 
-  <!-- ۵. مودال شرکت در آزمون یا مشاهده نمره آزمون غیرفعال -->
-  <div id="takeExamModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#111625] border border-slate-700 rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+  <!-- ۵. مودال آزمون -->
+  <div id="takeExamModal" onclick="if(event.target===this) closeExamModalSafe()" class="hidden fixed inset-0 z-[60] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="popup-enter bg-[#111625] border border-slate-700 rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-4">
         <div>
           <h2 id="activeExamTitle" class="font-bold text-lg text-cyan-400">آزمون آنلاین</h2>
@@ -626,14 +677,11 @@
           <button onclick="closeExamModalSafe()" class="bg-slate-800 px-3 py-1.5 rounded-xl text-xs font-bold">بستن ✕</button>
         </div>
       </div>
-
       <div id="activeExamQuestionsContainer" class="space-y-4"></div>
-
       <div id="examFinalScoreFooter" class="hidden bg-emerald-950/60 border border-emerald-700/60 rounded-2xl p-4 text-center space-y-1">
         <p class="text-xs text-emerald-300">نتیجه نهایی شما در این آزمون:</p>
         <p id="examFinalScoreText" class="text-2xl font-extrabold text-white"></p>
       </div>
-
       <div id="examSubmitBar" class="flex justify-end gap-3 pt-4 border-t border-slate-800">
         <button onclick="submitActiveExam()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-2.5 rounded-xl text-xs font-bold transition">
           ثبت نهایی پاسخ‌ها و دریافت کارنامه
@@ -653,15 +701,9 @@
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <button onclick="toggleRecording()" id="recordBtn" class="bg-slate-800 hover:bg-rose-950 border border-slate-700 text-rose-300 text-xs font-bold px-3.5 py-2 rounded-xl transition">
-          ⏺ ضبط کلاس
-        </button>
-        <button onclick="endAndSaveClassSession()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
-          پایان و انتشار جزوه + ویدیو
-        </button>
-        <button onclick="leaveLiveRoom()" class="bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
-          خروج
-        </button>
+        <button onclick="toggleRecording()" id="recordBtn" class="bg-slate-800 hover:bg-rose-950 border border-slate-700 text-rose-300 text-xs font-bold px-3.5 py-2 rounded-xl transition">⏺ ضبط کلاس</button>
+        <button onclick="endAndSaveClassSession()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">پایان و انتشار جزوه + ویدیو</button>
+        <button onclick="leaveLiveRoom()" class="bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">خروج</button>
       </div>
     </header>
 
@@ -670,9 +712,7 @@
         <div id="mediaStageWrapper" class="hidden grid md:grid-cols-2 gap-3">
           <div id="localVideoBox" class="hidden relative bg-[#111625] border border-cyan-700/60 rounded-2xl overflow-hidden h-64">
             <video id="localVideoElement" autoplay playsinline muted class="w-full h-full object-cover"></video>
-            <div class="absolute bottom-2 right-2 bg-black/75 backdrop-blur px-3 py-1 rounded-lg text-[11px] text-cyan-300 font-bold" id="localVideoBadge">
-              تصویر زنده شما
-            </div>
+            <div class="absolute bottom-2 right-2 bg-black/75 backdrop-blur px-3 py-1 rounded-lg text-[11px] text-cyan-300 font-bold" id="localVideoBadge">تصویر زنده شما</div>
           </div>
           <div id="remoteGroupVideoBox" class="hidden bg-[#111625] border border-slate-800 rounded-2xl overflow-hidden h-64"></div>
         </div>
@@ -726,12 +766,8 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-bold text-amber-400">🤖 جزوه هوشمند (استخراج خودکار فقط از مطالب تدریس‌شده توسط معلم):</span>
             <div class="flex items-center gap-2">
-              <button onclick="generateAiHandoutFromChat(true)" class="text-[11px] bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded-lg font-bold transition">
-                ✨ استخراج جزوه از مطالب معلم
-              </button>
-              <button onclick="downloadTextHandout()" class="text-[11px] bg-slate-800 hover:bg-slate-700 px-3 py-1 rounded-lg">
-                دانلود فایل جزوه
-              </button>
+              <button onclick="generateAiHandoutFromChat(true)" class="text-[11px] bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded-lg font-bold transition">✨ استخراج جزوه از مطالب معلم</button>
+              <button onclick="downloadTextHandout()" class="text-[11px] bg-slate-800 hover:bg-slate-700 px-3 py-1 rounded-lg">دانلود فایل جزوه</button>
             </div>
           </div>
           <textarea id="sessionNotesInput" rows="2" placeholder="مطالبی که معلم از ابتدای کلاس در چت تدریس می‌کند به‌صورت خودکار به جزوه تبدیل می‌شود..."
@@ -760,7 +796,6 @@
       </div>
     </div>
 
-    <!-- داک شناور کنترل رسانه در پایین صفحه -->
     <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-[#111625]/95 backdrop-blur-xl border border-slate-700/80 rounded-2xl px-4 py-2.5 shadow-2xl flex flex-wrap items-center justify-center gap-2 text-xs">
       <button onclick="toggleMyMic()" id="btnMyMic" title="میانبر: Alt+M" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3.5 py-2 rounded-xl font-bold transition flex items-center gap-1.5">
         <span>🎙️</span> <span id="lblMyMic">میکروفون</span>
@@ -785,7 +820,7 @@
 
 <script>
   const DB_NAME = 'NobelMeetEnterpriseDB';
-  const DB_VERSION = 12;
+  const DB_VERSION = 18;
   let db = null;
 
   const studentByNationalCode = new Map();
@@ -798,6 +833,8 @@
   let sessionArchives = [];
   let classResources = [];
   let gradebookEntries = [];
+  let weeklyScheduleEntries = [];
+  let notificationsList = [];
   let classDurationSeconds = new Map();
   let activeHubClassObj = null;
   let sidebarVisible = true;
@@ -807,6 +844,59 @@
   let examSubmissions = [];
   let draftExamQuestions = [];
   let roomChatHistory = [];
+
+  // آدرس بک‌اند خود را اینجا قرار بده (در صورت اجرا روی همان سرور، window.location.origin استفاده می‌شود)
+  const BACKEND_API_URL = window.location.origin.startsWith('http') ? window.location.origin : '';
+
+  async function syncToCloudBackend() {
+    if (!BACKEND_API_URL || BACKEND_API_URL.includes('YOUR-BACKEND-DOMAIN')) return;
+    try {
+      await fetch(`${BACKEND_API_URL}/api/state`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          students: Array.from(studentByNationalCode.values()),
+          staff: Array.from(staffByPhone.values()),
+          courses: coursesMemory,
+          attendanceRecords,
+          examsList,
+          examSubmissions,
+          gradebookEntries,
+          weeklyScheduleEntries,
+          notificationsList
+        })
+      });
+    } catch (e) {}
+  }
+
+  async function loadFromCloudBackend() {
+    if (!BACKEND_API_URL || BACKEND_API_URL.includes('YOUR-BACKEND-DOMAIN')) return;
+    try {
+      const res = await fetch(`${BACKEND_API_URL}/api/state`, { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+
+      if (Array.isArray(data.staff) && data.staff.length) {
+        staffByPhone.clear();
+        data.staff.forEach(st => staffByPhone.set(st.phoneNumber, st));
+      }
+      if (Array.isArray(data.students) && data.students.length) {
+        studentByNationalCode.clear();
+        allStudentsCache = [];
+        data.students.forEach(stu => {
+          studentByNationalCode.set(stu.nationalCode, stu);
+          allStudentsCache.push(stu);
+        });
+      }
+      if (Array.isArray(data.courses) && data.courses.length) coursesMemory = data.courses;
+      if (Array.isArray(data.attendanceRecords)) attendanceRecords = data.attendanceRecords;
+      if (Array.isArray(data.examsList)) examsList = data.examsList;
+      if (Array.isArray(data.examSubmissions)) examSubmissions = data.examSubmissions;
+      if (Array.isArray(data.gradebookEntries)) gradebookEntries = data.gradebookEntries;
+      if (Array.isArray(data.weeklyScheduleEntries)) weeklyScheduleEntries = data.weeklyScheduleEntries;
+      if (Array.isArray(data.notificationsList) && data.notificationsList.length) notificationsList = data.notificationsList;
+    } catch (e) {}
+  }
 
   function showToast(message, type = 'success') {
     const container = document.getElementById('toastContainer');
@@ -826,13 +916,81 @@
     }, 3500);
   }
 
+  function pushNotification(title, body, targetClass = 'ALL') {
+    const notif = {
+      id: 'ntf-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      title, body, targetClass,
+      time: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }),
+      date: new Date().toLocaleDateString('fa-IR'),
+      read: false
+    };
+    notificationsList.unshift(notif);
+    saveAllMetadata();
+    updateUnreadNotifBadge();
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try { new Notification(title, { body }); } catch (e) {}
+    }
+  }
+
+  function updateUnreadNotifBadge() {
+    const badge = document.getElementById('unreadNotifBadge');
+    if (!badge) return;
+    badge.textContent = notificationsList.filter(n => !n.read).length.toLocaleString('fa-IR');
+  }
+
+  function requestBrowserNotificationPermission() {
+    if (!('Notification' in window)) return showToast('مرورگر از اعلان سیستمی پشتیبانی نمی‌کند.', 'info');
+    Notification.requestPermission().then(perm => {
+      if (perm === 'granted') showToast('اعلان‌های مرورگر فعال شد.', 'success');
+      else showToast('اعلان‌های داخل سامانه فعال هستند.', 'info');
+    });
+  }
+
+  function openNotificationsPopup() {
+    notificationsList.forEach(n => n.read = true);
+    saveAllMetadata();
+    updateUnreadNotifBadge();
+    const box = document.getElementById('notificationsListContainer');
+    box.innerHTML = notificationsList.length
+      ? notificationsList.map(n => `
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-cyan-300">${n.title}</span>
+                ${n.targetClass !== 'ALL' ? `<span class="text-[10px] bg-indigo-950 text-indigo-300 px-2 py-0.5 rounded-full">کلاس ${n.targetClass}</span>` : ''}
+              </div>
+              <p class="text-slate-300 leading-relaxed">${n.body}</p>
+            </div>
+            <span class="text-[10px] text-slate-500 shrink-0">${n.time}</span>
+          </div>`).join('')
+      : `<div class="text-center text-slate-400 py-8 bg-slate-950 rounded-2xl border border-slate-800">هیچ اعلانی ثبت نشده است.</div>`;
+    document.getElementById('notificationsPopupModal').classList.remove('hidden');
+  }
+
+  function closeNotificationsPopup() { document.getElementById('notificationsPopupModal').classList.add('hidden'); }
+
+  function clearAllNotifications() {
+    notificationsList = [];
+    saveAllMetadata();
+    updateUnreadNotifBadge();
+    openNotificationsPopup();
+    showToast('همه اعلان‌ها پاک شدند.', 'info');
+  }
+
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      for (const id of ['studentProfileModal', 'takeExamModal', 'notificationsPopupModal', 'hubSectionPopupModal', 'studentSectionPopupModal', 'classHubModal']) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) {
+          if (id === 'takeExamModal') closeExamModalSafe();
+          else el.classList.add('hidden');
+          return;
+        }
+      }
+    }
     if (e.key === 'Enter' && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) {
       const form = e.target.closest('form');
-      if (form) {
-        e.preventDefault();
-        form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-      }
+      if (form) { e.preventDefault(); form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); }
     }
     if (!document.getElementById('liveRoomView').classList.contains('hidden')) {
       if (e.altKey && e.key.toLowerCase() === 'm') { e.preventDefault(); toggleMyMic(); }
@@ -840,24 +998,30 @@
     }
   });
 
+  function formatDateTimeFa(isoStr) {
+    if (!isoStr) return '-';
+    try {
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return isoStr;
+      return d.toLocaleDateString('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' }) +
+             ' ساعت ' + d.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return isoStr; }
+  }
+
+  function toLocalInputDateTime(dateObj) {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
+  }
+
   function buildDefaultFifteenClasses() {
-    const grades = [
-      { prefix: '7', label: 'هفتم' },
-      { prefix: '8', label: 'هشتم' },
-      { prefix: '9', label: 'نهم' }
-    ];
+    const grades = [{ prefix: '7', label: 'هفتم' }, { prefix: '8', label: 'هشتم' }, { prefix: '9', label: 'نهم' }];
     const list = [];
     for (const g of grades) {
       for (let num = 1; num <= 5; num++) {
         const clsCode = `${g.prefix}0${num}`;
         list.push({
-          id: `cls-${clsCode}`,
-          title: `کلاس ${clsCode} (پایه ${g.label})`,
-          gradeLevel: g.label,
-          className: clsCode,
-          teachers: clsCode === '805'
-            ? [{ phoneNumber: '09120000002', fullName: 'دبیر ریاضی', subject: 'ریاضی' }]
-            : []
+          id: `cls-${clsCode}`, title: `کلاس ${clsCode} (پایه ${g.label})`, gradeLevel: g.label, className: clsCode,
+          teachers: clsCode === '805' ? [{ phoneNumber: '09120000002', fullName: 'دبیر ریاضی', subject: 'ریاضی' }] : []
         });
       }
     }
@@ -868,19 +1032,23 @@
     staffByPhone.set('09120000001', { phoneNumber: '09120000001', fullName: 'مدیر / معاون مدرسه', role: 'ADMIN', password: '123456' });
     staffByPhone.set('09120000002', { phoneNumber: '09120000002', fullName: 'دبیر ریاضی', role: 'TEACHER', password: '123456' });
     coursesMemory = buildDefaultFifteenClasses();
-
     try {
-      const savedAtt = localStorage.getItem('nobel_attendance');
-      if (savedAtt) attendanceRecords = JSON.parse(savedAtt);
-      const savedDur = localStorage.getItem('nobel_class_durations');
-      if (savedDur) classDurationSeconds = new Map(JSON.parse(savedDur));
-      const savedExams = localStorage.getItem('nobel_exams');
-      if (savedExams) examsList = JSON.parse(savedExams);
-      const savedSubs = localStorage.getItem('nobel_exam_subs');
-      if (savedSubs) examSubmissions = JSON.parse(savedSubs);
-      const savedGrades = localStorage.getItem('nobel_gradebook');
-      if (savedGrades) gradebookEntries = JSON.parse(savedGrades);
+      const sAtt = localStorage.getItem('nobel_attendance'); if (sAtt) attendanceRecords = JSON.parse(sAtt);
+      const sDur = localStorage.getItem('nobel_class_durations'); if (sDur) classDurationSeconds = new Map(JSON.parse(sDur));
+      const sEx = localStorage.getItem('nobel_exams'); if (sEx) examsList = JSON.parse(sEx);
+      const sSub = localStorage.getItem('nobel_exam_subs'); if (sSub) examSubmissions = JSON.parse(sSub);
+      const sGr = localStorage.getItem('nobel_gradebook'); if (sGr) gradebookEntries = JSON.parse(sGr);
+      const sSch = localStorage.getItem('nobel_weekly_schedule'); if (sSch) weeklyScheduleEntries = JSON.parse(sSch);
+      const sNtf = localStorage.getItem('nobel_notifications'); if (sNtf) notificationsList = JSON.parse(sNtf);
     } catch (e) {}
+    if (!notificationsList.length) {
+      notificationsList = [{
+        id: 'ntf-welcome', title: 'خوش‌آمدگویی به نوبل میت',
+        body: 'سامانه یکپارچه نوبل میت آماده بهره‌برداری است.', targetClass: 'ALL',
+        time: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }),
+        date: new Date().toLocaleDateString('fa-IR'), read: false
+      }];
+    }
   }
 
   function saveAllMetadata() {
@@ -890,7 +1058,10 @@
       localStorage.setItem('nobel_exams', JSON.stringify(examsList));
       localStorage.setItem('nobel_exam_subs', JSON.stringify(examSubmissions));
       localStorage.setItem('nobel_gradebook', JSON.stringify(gradebookEntries));
+      localStorage.setItem('nobel_weekly_schedule', JSON.stringify(weeklyScheduleEntries));
+      localStorage.setItem('nobel_notifications', JSON.stringify(notificationsList));
     } catch (e) {}
+    syncToCloudBackend();
   }
 
   function initDB() {
@@ -900,35 +1071,25 @@
         const req = indexedDB.open(DB_NAME, DB_VERSION);
         req.onupgradeneeded = (e) => {
           const database = e.target.result;
-          if (!database.objectStoreNames.contains('students')) database.createObjectStore('students', { keyPath: 'nationalCode' });
-          if (!database.objectStoreNames.contains('staff')) database.createObjectStore('staff', { keyPath: 'phoneNumber' });
-          if (!database.objectStoreNames.contains('courses')) database.createObjectStore('courses', { keyPath: 'id' });
-          if (!database.objectStoreNames.contains('archives')) database.createObjectStore('archives', { keyPath: 'id' });
-          if (!database.objectStoreNames.contains('resources')) database.createObjectStore('resources', { keyPath: 'id' });
+          for (const [name, kp] of [['students','nationalCode'],['staff','phoneNumber'],['courses','id'],['archives','id'],['resources','id']]) {
+            if (!database.objectStoreNames.contains(name)) database.createObjectStore(name, { keyPath: kp });
+          }
         };
         req.onsuccess = (e) => { db = e.target.result; resolve(db); };
         req.onerror = () => resolve(null);
-      } catch (err) {
-        resolve(null);
-      }
+      } catch (err) { resolve(null); }
     });
   }
 
   async function seedDefaultData() {
     loadFallbackMemory();
+    await loadFromCloudBackend();
     if (!db) return;
     try {
       const tx = db.transaction(['staff', 'courses'], 'readwrite');
-      tx.objectStore('staff').put({ phoneNumber: '09120000001', fullName: 'مدیر / معاون مدرسه', role: 'ADMIN', password: '123456' });
-      tx.objectStore('staff').put({ phoneNumber: '09120000002', fullName: 'دبیر ریاضی', role: 'TEACHER', password: '123456' });
-
+      for (const st of staffByPhone.values()) tx.objectStore('staff').put(st);
       const cStore = tx.objectStore('courses');
-      for (const defaultCls of coursesMemory) {
-        const cCheck = cStore.get(defaultCls.id);
-        cCheck.onsuccess = () => {
-          if (!cCheck.result) cStore.put(defaultCls);
-        };
-      }
+      for (const cls of coursesMemory) cStore.put(cls);
       await new Promise((res) => { tx.oncomplete = res; tx.onerror = res; });
     } catch (e) {}
   }
@@ -945,30 +1106,19 @@
 
       await new Promise((resolve) => {
         tx.oncomplete = () => {
-          studentByNationalCode.clear();
-          staffByPhone.clear();
-          allStudentsCache = [];
-          for (const st of stReq.result) staffByPhone.set(st.phoneNumber, st);
-          for (const stu of sReq.result) {
-            studentByNationalCode.set(stu.nationalCode, stu);
-            allStudentsCache.push(stu);
+          if (stReq.result.length) { staffByPhone.clear(); for (const st of stReq.result) staffByPhone.set(st.phoneNumber, st); }
+          if (sReq.result.length) {
+            studentByNationalCode.clear(); allStudentsCache = [];
+            for (const stu of sReq.result) { studentByNationalCode.set(stu.nationalCode, stu); allStudentsCache.push(stu); }
           }
-          if (cReq.result && cReq.result.length) {
-            coursesMemory = cReq.result
-              .map(c => ({ ...c, teachers: c.teachers || [] }))
-              .sort((a, b) => String(a.className).localeCompare(String(b.className), 'fa'));
+          if (cReq.result.length) {
+            coursesMemory = cReq.result.map(c => ({ ...c, teachers: c.teachers || [] })).sort((a, b) => String(a.className).localeCompare(String(b.className), 'fa'));
           }
-          if (aReq.result && aReq.result.length) {
-            sessionArchives = aReq.result.sort((a, b) => b.createdAt - a.createdAt).map(item => ({
-              ...item,
-              videoUrl: item.videoBlob ? URL.createObjectURL(item.videoBlob) : null
-            }));
+          if (aReq.result.length) {
+            sessionArchives = aReq.result.sort((a, b) => b.createdAt - a.createdAt).map(item => ({ ...item, videoUrl: item.videoBlob ? URL.createObjectURL(item.videoBlob) : null }));
           }
-          if (rReq.result && rReq.result.length) {
-            classResources = rReq.result.map(item => ({
-              ...item,
-              fileUrl: item.fileBlob ? URL.createObjectURL(item.fileBlob) : null
-            }));
+          if (rReq.result.length) {
+            classResources = rReq.result.map(item => ({ ...item, fileUrl: item.fileBlob ? URL.createObjectURL(item.fileBlob) : null }));
           }
           resolve();
         };
@@ -977,11 +1127,7 @@
     } catch (e) {}
   }
 
-  function quickFill(id, pass, autoSubmit = false) {
-    document.getElementById('loginId').value = id;
-    document.getElementById('loginPass').value = pass;
-    if (autoSubmit) handleLoginSubmit();
-  }
+  function quickFill(id, pass) { document.getElementById('loginId').value = id; document.getElementById('loginPass').value = pass; }
 
   function handleLoginSubmit() {
     const id = document.getElementById('loginId').value.trim();
@@ -991,31 +1137,19 @@
 
     if (/^09\d{9}$/.test(id)) {
       const staff = staffByPhone.get(id);
-      if (!staff || staff.password !== pass) {
-        errBox.textContent = 'شماره موبایل در لیست پرسنل ثبت نشده یا رمز عبور اشتباه است.';
-        errBox.classList.remove('hidden');
-        return;
-      }
+      if (!staff || staff.password !== pass) { errBox.textContent = 'شماره موبایل یا رمز عبور اشتباه است.'; errBox.classList.remove('hidden'); return; }
       loginSuccess(staff);
     } else if (/^\d{9,10}$/.test(id)) {
       const normCode = id.padStart(10, '0');
       const student = studentByNationalCode.get(normCode);
-      if (!student || student.password !== pass) {
-        errBox.textContent = 'کد ملی دانش‌آموز یافت نشد یا رمز عبور (کد ملی) اشتباه است.';
-        errBox.classList.remove('hidden');
-        return;
-      }
+      if (!student || student.password !== pass) { errBox.textContent = 'کد ملی یافت نشد یا رمز عبور اشتباه است.'; errBox.classList.remove('hidden'); return; }
       loginSuccess(student);
     } else {
-      errBox.textContent = 'شناسه باید کد ملی ۱۰ رقمی (دانش‌آموز) یا شماره موبایل ۱۱ رقمی (پرسنل) باشد.';
-      errBox.classList.remove('hidden');
+      errBox.textContent = 'شناسه باید کد ملی ۱۰ رقمی یا شماره موبایل ۱۱ رقمی باشد.'; errBox.classList.remove('hidden');
     }
   }
 
-  document.getElementById('loginForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    handleLoginSubmit();
-  });
+  document.getElementById('loginForm').addEventListener('submit', (e) => { e.preventDefault(); handleLoginSubmit(); });
 
   async function loginSuccess(user) {
     currentUser = user;
@@ -1025,13 +1159,7 @@
 
     const isManager = (user.role === 'ADMIN' || user.role === 'VICE');
     const isStaff = (isManager || user.role === 'TEACHER');
-
-    const roleNames = {
-      ADMIN: 'مدیر مدرسه',
-      VICE: 'معاون مدرسه',
-      TEACHER: 'دبیر',
-      STUDENT: `دانش‌آموز (${user.gradeLevel} - کلاس ${user.className})`
-    };
+    const roleNames = { ADMIN: 'مدیر مدرسه', VICE: 'معاون مدرسه', TEACHER: 'دبیر', STUDENT: `دانش‌آموز (${user.gradeLevel} - کلاس ${user.className})` };
     document.getElementById('roleBadge').textContent = roleNames[user.role] || 'دانش‌آموز';
 
     document.getElementById('studentProfileHeaderBtn').classList.toggle('hidden', user.role !== 'STUDENT');
@@ -1047,65 +1175,46 @@
       document.getElementById('adminToolsSection').classList.remove('hidden');
       document.getElementById('coursesSectionTitle').textContent = 'مدیریت ۱۵ کلاس مدرسه';
       switchAdminTab('overview');
-      populateFilters();
-      refreshAllReports();
-      renderStaffClassCheckboxes();
-      renderAllStaffList();
+      populateFilters(); refreshAllReports(); renderStaffClassCheckboxes(); renderAllStaffList();
     } else {
       document.getElementById('sidebarToggleBtn').classList.add('hidden');
       document.getElementById('managementSidebar').classList.add('hidden');
       document.getElementById('managementSidebar').classList.remove('flex');
       document.getElementById('adminToolsSection').classList.add('hidden');
       switchAdminTab('overview');
-      if (user.role === 'TEACHER') {
-        document.getElementById('coursesSectionTitle').textContent = 'کلاس‌های اختصاص‌داده‌شده به شما';
-      } else {
-        document.getElementById('studentWelcomeBanner').textContent = `سلام ${user.fullName} 👋 (کلاس ${user.className})`;
-      }
+      if (user.role === 'TEACHER') document.getElementById('coursesSectionTitle').textContent = 'کلاس‌های اختصاص‌داده‌شده به شما';
+      else document.getElementById('studentWelcomeBanner').textContent = `سلام ${user.fullName} 👋 (کلاس ${user.className})`;
     }
 
-    updateStatsHeader();
-    await renderCoursesGrid();
-    renderArchivesGrid();
+    updateStatsHeader(); updateUnreadNotifBadge(); await renderCoursesGrid(); renderArchivesGrid();
     showToast(`خوش آمدید، ${user.fullName}`, 'info');
   }
 
   function toggleSidebar() {
     const sb = document.getElementById('managementSidebar');
     sidebarVisible = !sidebarVisible;
-    if (sidebarVisible) {
-      sb.classList.remove('hidden');
-      sb.classList.add('flex');
-    } else {
-      sb.classList.add('hidden');
-      sb.classList.remove('flex');
-    }
+    sb.classList.toggle('hidden', !sidebarVisible);
+    sb.classList.toggle('flex', sidebarVisible);
   }
 
   function logout() {
     currentUser = null;
-    document.getElementById('dashboardView').classList.add('hidden');
-    document.getElementById('liveRoomView').classList.add('hidden');
-    document.getElementById('classHubModal').classList.add('hidden');
+    ['dashboardView', 'liveRoomView', 'classHubModal', 'hubSectionPopupModal', 'studentSectionPopupModal', 'notificationsPopupModal']
+      .forEach(id => document.getElementById(id).classList.add('hidden'));
     document.getElementById('loginView').classList.remove('hidden');
   }
 
   function switchAdminTab(tabName) {
-    const tabs = ['overview', 'staff', 'attendance', 'archives'];
-    for (const t of tabs) {
+    ['overview', 'staff', 'attendance', 'archives'].forEach(t => {
       const el = document.getElementById(`adminTab-${t}`);
       const btn = document.getElementById(`tabBtn-${t}`);
       if (el) el.classList.toggle('hidden', t !== tabName);
       if (btn) {
-        if (t === tabName) {
-          btn.classList.add('bg-indigo-600', 'text-white', 'font-bold');
-          btn.classList.remove('text-slate-300', 'hover:bg-slate-800/70');
-        } else {
-          btn.classList.remove('bg-indigo-600', 'text-white', 'font-bold');
-          btn.classList.add('text-slate-300', 'hover:bg-slate-800/70');
-        }
+        btn.classList.toggle('bg-indigo-600', t === tabName);
+        btn.classList.toggle('text-white', t === tabName);
+        btn.classList.toggle('font-bold', t === tabName);
       }
-    }
+    });
     if (tabName === 'staff') { renderStaffClassCheckboxes(); renderAllStaffList(); }
     if (tabName === 'attendance') renderAttendanceTable();
     if (tabName === 'archives') renderArchivesGrid();
@@ -1116,21 +1225,14 @@
     ['ALL', 'هفتم', 'هشتم', 'نهم'].forEach(g => {
       const btn = document.getElementById(`gTab-${g}`);
       if (!btn) return;
-      if (g === grade) {
-        btn.classList.add('bg-indigo-600', 'text-white', 'font-bold');
-        btn.classList.remove('text-slate-400');
-      } else {
-        btn.classList.remove('bg-indigo-600', 'text-white', 'font-bold');
-        btn.classList.add('text-slate-400');
-      }
+      btn.classList.toggle('bg-indigo-600', g === grade);
+      btn.classList.toggle('text-white', g === grade);
+      btn.classList.toggle('font-bold', g === grade);
     });
     renderCoursesGrid();
   }
 
-  function quickFilterCoursesFromSidebar() {
-    switchAdminTab('overview');
-    renderCoursesGrid();
-  }
+  function quickFilterCoursesFromSidebar() { switchAdminTab('overview'); renderCoursesGrid(); }
 
   function updateStatsHeader() {
     document.getElementById('statsHeader').textContent =
@@ -1141,22 +1243,29 @@
     document.getElementById('sidebarArchivesBadge').textContent = sessionArchives.length.toLocaleString('fa-IR');
   }
 
-  // --- داشبورد دانش‌آموز ---
   function studentEnterLiveClass() {
     const cls = coursesMemory.find(c => c.className === currentUser.className) || coursesMemory[0];
     if (!cls) return showToast('کلاسی برای شما یافت نشد.', 'error');
     enterLiveRoom(cls.id, cls.title, cls.className);
   }
 
-  function openStudentSection(sec) {
-    document.getElementById('studentResourcesPanel').classList.toggle('hidden', sec !== 'resources');
-    document.getElementById('studentExamsPanel').classList.toggle('hidden', sec !== 'exams');
+  function closeStudentPopup() { document.getElementById('studentSectionPopupModal').classList.add('hidden'); }
+
+  function openStudentPopup(sec) {
+    const modal = document.getElementById('studentSectionPopupModal');
+    const titleEl = document.getElementById('studentPopupTitle');
+    const resPanel = document.getElementById('studentResourcesPanel');
+    const exPanel = document.getElementById('studentExamsPanel');
+    const schPanel = document.getElementById('studentSchedulePanel');
+
+    resPanel.classList.toggle('hidden', sec !== 'resources');
+    exPanel.classList.toggle('hidden', sec !== 'exams');
+    schPanel.classList.toggle('hidden', sec !== 'schedule');
 
     if (sec === 'resources') {
-      const resBox = document.getElementById('studentResourcesList');
+      titleEl.textContent = `📚 منابع درسی و جزوه‌های کلاس ${currentUser.className}`;
       const myRes = classResources.filter(r => r.className === currentUser.className);
       const myArcs = sessionArchives.filter(a => a.className === currentUser.className);
-
       let html = myRes.map(r => `
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
           <div>
@@ -1164,12 +1273,8 @@
             <h4 class="font-bold text-sm text-white mt-2">${r.title}</h4>
             <p class="text-[11px] text-slate-400 mt-1">آپلود توسط: ${r.uploader}</p>
           </div>
-          ${r.fileUrl
-            ? `<a href="${r.fileUrl}" download="${r.fileName}" class="bg-emerald-600 hover:bg-emerald-500 text-white text-center py-2.5 rounded-xl text-xs font-bold">📥 دانلود فایل / PDF</a>`
-            : `<span class="text-[11px] text-slate-500">فایل در دسترس است</span>`}
-        </div>
-      `).join('');
-
+          ${r.fileUrl ? `<a href="${r.fileUrl}" download="${r.fileName}" class="bg-emerald-600 hover:bg-emerald-500 text-white text-center py-2.5 rounded-xl text-xs font-bold">📥 دانلود فایل / PDF</a>` : `<span class="text-[11px] text-slate-500">فایل در دسترس است</span>`}
+        </div>`).join('');
       html += myArcs.map((a) => {
         const idx = sessionArchives.findIndex(item => item.id === a.id);
         return `
@@ -1180,63 +1285,58 @@
               <p class="text-[11px] text-slate-300 mt-1 line-clamp-3">${a.notes}</p>
             </div>
             <button onclick="downloadArchiveHandout(${idx})" class="bg-amber-600 hover:bg-amber-500 text-white py-2.5 rounded-xl text-xs font-bold">📄 دانلود جزوه</button>
-          </div>
-        `;
+          </div>`;
       }).join('');
-
-      resBox.innerHTML = html || `<div class="col-span-full text-xs text-slate-400 p-6 text-center bg-slate-950 rounded-2xl">هنوز جزوه یا فایل PDF توسط معلم آپلود نشده است.</div>`;
+      resPanel.innerHTML = html || `<div class="col-span-full text-xs text-slate-400 p-6 text-center bg-slate-950 rounded-2xl">هنوز جزوه یا فایل PDF توسط معلم آپلود نشده است.</div>`;
     }
 
     if (sec === 'exams') {
-      const exBox = document.getElementById('studentExamsList');
+      titleEl.textContent = `📝 آزمون‌های کلاس ${currentUser.className} (فعال و غیرفعال)`;
       const myExams = examsList.filter(e => e.className === currentUser.className);
-      if (!myExams.length) {
-        exBox.innerHTML = `<div class="col-span-full text-xs text-slate-400 p-6 text-center bg-slate-950 rounded-2xl">هنوز آزمونی برای کلاس شما ثبت نشده است.</div>`;
-        return;
-      }
-
-      exBox.innerHTML = myExams.map(ex => {
-        const isActive = isExamCurrentlyActive(ex);
-        const sub = examSubmissions.find(s => s.examId === ex.id && s.studentCode === currentUser.nationalCode);
-
-        return `
-          <div class="bg-slate-900 border ${isActive ? 'border-emerald-500/60' : 'border-slate-800'} rounded-2xl p-4 flex flex-col justify-between gap-3">
-            <div>
-              <div class="flex items-center justify-between text-[11px] mb-2">
-                ${isActive
-                  ? `<span class="bg-emerald-950 text-emerald-300 border border-emerald-700/60 px-2.5 py-0.5 rounded-full font-bold">🟢 فعال</span>`
-                  : `<span class="bg-slate-800 text-slate-400 px-2.5 py-0.5 rounded-full font-bold">🔒 غیرفعال</span>`}
-                <span class="text-slate-400">ساعت ${ex.startTime} تا ${ex.endTime}</span>
-              </div>
-              <h4 class="font-bold text-sm text-white">${ex.title}</h4>
-              <p class="text-xs text-slate-400 mt-1">تعداد سوالات: ${ex.questions.length.toLocaleString('fa-IR')} سوال</p>
-            </div>
-            <div>
-              ${(isActive && !sub)
-                ? `<button onclick="openExamModal('${ex.id}')" class="w-full bg-gradient-to-l from-indigo-600 to-cyan-600 text-white py-2.5 rounded-xl text-xs font-bold">شروع آزمون فعال</button>`
-                : `<button onclick="openExamModal('${ex.id}')" class="w-full bg-slate-800 hover:bg-slate-700 text-cyan-300 py-2.5 rounded-xl text-xs font-bold">مشاهده آزمون و نمره نهایی</button>`}
-            </div>
-          </div>
-        `;
-      }).join('');
+      exPanel.innerHTML = myExams.length
+        ? myExams.map(ex => {
+            const isActive = isExamCurrentlyActive(ex);
+            const sub = examSubmissions.find(s => s.examId === ex.id && s.studentCode === currentUser.nationalCode);
+            return `
+              <div class="bg-slate-900 border ${isActive ? 'border-emerald-500/60' : 'border-slate-800'} rounded-2xl p-4 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="flex items-center justify-between text-[11px] mb-2">
+                    ${isActive ? `<span class="bg-emerald-950 text-emerald-300 border border-emerald-700/60 px-2.5 py-0.5 rounded-full font-bold">🟢 فعال</span>` : `<span class="bg-slate-800 text-slate-400 px-2.5 py-0.5 rounded-full font-bold">🔒 غیرفعال</span>`}
+                    <span class="text-slate-400 text-[10px]">${ex.questions.length.toLocaleString('fa-IR')} سوال</span>
+                  </div>
+                  <h4 class="font-bold text-sm text-white">${ex.title}</h4>
+                  <div class="text-[11px] text-slate-400 mt-2 space-y-0.5">
+                    <p>شروع: <span class="text-slate-200">${formatDateTimeFa(ex.startDateTime)}</span></p>
+                    <p>پایان: <span class="text-slate-200">${formatDateTimeFa(ex.endDateTime)}</span></p>
+                  </div>
+                </div>
+                <div>
+                  ${(isActive && !sub)
+                    ? `<button onclick="openExamModal('${ex.id}')" class="w-full bg-gradient-to-l from-indigo-600 to-cyan-600 text-white py-2.5 rounded-xl text-xs font-bold">شروع آزمون فعال</button>`
+                    : `<button onclick="openExamModal('${ex.id}')" class="w-full bg-slate-800 hover:bg-slate-700 text-cyan-300 py-2.5 rounded-xl text-xs font-bold">مشاهده آزمون و نمره نهایی</button>`}
+                </div>
+              </div>`;
+          }).join('')
+        : `<div class="col-span-full text-xs text-slate-400 p-6 text-center bg-slate-950 rounded-2xl">هنوز آزمونی برای کلاس شما ثبت نشده است.</div>`;
     }
+
+    if (sec === 'schedule') {
+      titleEl.textContent = `📅 برنامه هفتگی کلاس ${currentUser.className}`;
+      renderScheduleCardsInto(schPanel, currentUser.className, false);
+    }
+
+    modal.classList.remove('hidden');
   }
 
   function isExamCurrentlyActive(ex) {
     if (ex.forceClosed) return false;
-    const now = new Date();
-    const curMin = now.getHours() * 60 + now.getMinutes();
-    const [sh, sm] = (ex.startTime || '00:00').split(':').map(Number);
-    const [eh, em] = (ex.endTime || '23:59').split(':').map(Number);
-    const startMin = sh * 60 + sm;
-    const endMin = eh * 60 + em;
-    return curMin >= startMin && curMin <= endMin;
+    const nowMs = Date.now();
+    const startMs = ex.startDateTime ? new Date(ex.startDateTime).getTime() : 0;
+    const endMs = ex.endDateTime ? new Date(ex.endDateTime).getTime() : Infinity;
+    return nowMs >= startMs && nowMs <= endMs;
   }
 
-  function openMyStudentProfile() {
-    if (!currentUser || currentUser.role !== 'STUDENT') return;
-    openStudentProfileByCode(currentUser.nationalCode);
-  }
+  function openMyStudentProfile() { if (currentUser && currentUser.role === 'STUDENT') openStudentProfileByCode(currentUser.nationalCode); }
 
   function openStudentProfileByCode(nationalCode) {
     const stu = studentByNationalCode.get(nationalCode);
@@ -1255,82 +1355,63 @@
     document.getElementById('profParticipationDetail').textContent = `مدت حضور ثبت‌شده: ${formatDuration(totalSec)} | آزمون‌های شرکت‌کرده: ${stuSubs.length.toLocaleString('fa-IR')}`;
 
     const manualGrades = gradebookEntries.filter(g => g.studentCode === stu.nationalCode);
-    const examGrades = stuSubs.map(s => ({
-      subject: `آزمون: ${s.examTitle}`,
-      score: s.score,
-      date: s.date || new Date().toLocaleDateString('fa-IR'),
-      teacherName: 'سیستم آزمون آنلاین'
-    }));
+    const examGrades = stuSubs.map(s => ({ subject: `آزمون: ${s.examTitle}`, score: s.score, date: s.date || new Date().toLocaleDateString('fa-IR'), teacherName: 'سیستم آزمون آنلاین' }));
     const allGrades = [...manualGrades, ...examGrades];
 
-    const avg = allGrades.length
-      ? (allGrades.reduce((sum, g) => sum + Number(g.score), 0) / allGrades.length).toFixed(2)
-      : '-';
+    const avg = allGrades.length ? (allGrades.reduce((sum, g) => sum + Number(g.score), 0) / allGrades.length).toFixed(2) : '-';
     document.getElementById('profAvgGrade').textContent = avg === '-' ? 'ثبت نشده' : `${Number(avg).toLocaleString('fa-IR')} از ۲۰`;
 
-    const weekDays = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه'];
-    const todayJsDay = new Date().getDay();
-    const jsToWeekIndex = { 6: 0, 0: 1, 1: 2, 2: 3, 3: 4 };
-    const currentDayIdx = jsToWeekIndex[todayJsDay] !== undefined ? jsToWeekIndex[todayJsDay] : 2;
-    const hasEverAttended = stuAtt.length > 0;
+    const now = new Date();
+    const persianMonthName = now.toLocaleDateString('fa-IR', { month: 'long', year: 'numeric' });
+    const persianDayNumStr = now.toLocaleDateString('en-US-u-ca-persian', { day: 'numeric' });
+    const todayDayOfMonth = Math.min(30, Math.max(1, Number(persianDayNumStr) || 15));
+    document.getElementById('profMonthlyCalendarTitle').textContent = `📅 تقویم حضور و غیاب ماهانه (${persianMonthName})`;
 
-    let absentDays = 0;
-    document.getElementById('profWeeklyCalendar').innerHTML = weekDays.map((dayName, idx) => {
-      let statusHtml = '';
-      if (idx > currentDayIdx) {
-        statusHtml = `<span class="text-slate-500 text-[11px]">در پیش رو</span>`;
-      } else if (hasEverAttended && idx === currentDayIdx) {
-        statusHtml = `<span class="bg-emerald-950 text-emerald-300 border border-emerald-700/60 px-2 py-0.5 rounded-full text-[11px] font-bold">✅ حاضر</span>`;
-      } else {
-        absentDays++;
-        statusHtml = `<span class="bg-red-950 text-red-300 border border-red-700/60 px-2 py-0.5 rounded-full text-[11px] font-bold">❌ غایب</span>`;
-      }
-      return `
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col items-center gap-2">
-          <span class="font-bold text-slate-200">${dayName}</span>
-          ${statusHtml}
-        </div>
-      `;
-    }).join('');
+    const todayFaWeekday = (now.getDay() + 1) % 7;
+    const firstDayWeekday = ((todayFaWeekday - ((todayDayOfMonth - 1) % 7)) + 7) % 7;
+    const attendedDaysSet = new Set(stuAtt.map(r => r.persianDayOfMonth).filter(Boolean));
+    if (stuAtt.length > 0) attendedDaysSet.add(todayDayOfMonth);
 
-    document.getElementById('profAbsentDaysCount').textContent = `${absentDays.toLocaleString('fa-IR')} روز`;
+    let cellsHtml = '';
+    for (let empty = 0; empty < firstDayWeekday; empty++) cellsHtml += `<div class="p-2 rounded-xl bg-slate-950/30 border border-transparent"></div>`;
+    let monthlyAbsentDays = 0;
+    for (let day = 1; day <= 30; day++) {
+      const weekday = (firstDayWeekday + day - 1) % 7;
+      const isWeekend = (weekday === 5 || weekday === 6);
+      const isToday = (day === todayDayOfMonth);
+      let badgeHtml = '';
+      if (isWeekend) badgeHtml = `<span class="text-[10px] text-slate-500">تعطیل</span>`;
+      else if (day > todayDayOfMonth) badgeHtml = `<span class="text-[10px] text-slate-600">-</span>`;
+      else if (attendedDaysSet.has(day)) badgeHtml = `<span class="text-[11px] font-bold text-emerald-400">✅ حاضر</span>`;
+      else { monthlyAbsentDays++; badgeHtml = `<span class="text-[11px] font-bold text-rose-400">❌ غایب</span>`; }
+
+      cellsHtml += `<div class="border ${isToday ? 'border-cyan-500 bg-indigo-950/40' : 'border-slate-800 bg-slate-950'} rounded-xl p-2 flex flex-col items-center justify-center gap-1"><span class="text-xs font-bold ${isToday ? 'text-cyan-300' : 'text-slate-300'}">${day.toLocaleString('fa-IR')}</span>${badgeHtml}</div>`;
+    }
+    document.getElementById('profMonthlyCalendar').innerHTML = cellsHtml;
+    document.getElementById('profAbsentDaysCount').textContent = `${monthlyAbsentDays.toLocaleString('fa-IR')} روز`;
 
     const gBody = document.getElementById('profGradesTableBody');
-    if (!allGrades.length) {
-      gBody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400">هنوز نمره‌ای برای این دانش‌آموز ثبت نشده است.</td></tr>`;
-    } else {
-      gBody.innerHTML = allGrades.map(g => `
-        <tr>
-          <td class="p-3 font-bold text-slate-200">${g.subject}</td>
-          <td class="p-3 font-extrabold ${Number(g.score) >= 10 ? 'text-emerald-400' : 'text-rose-400'}">${Number(g.score).toLocaleString('fa-IR')}</td>
-          <td class="p-3 text-slate-300">${g.date}</td>
-          <td class="p-3 text-slate-400">${g.teacherName}</td>
-        </tr>
-      `).join('');
-    }
+    gBody.innerHTML = allGrades.length
+      ? allGrades.map(g => `<tr><td class="p-3 font-bold text-slate-200">${g.subject}</td><td class="p-3 font-extrabold ${Number(g.score) >= 10 ? 'text-emerald-400' : 'text-rose-400'}">${Number(g.score).toLocaleString('fa-IR')}</td><td class="p-3 text-slate-300">${g.date}</td><td class="p-3 text-slate-400">${g.teacherName}</td></tr>`).join('')
+      : `<tr><td colspan="4" class="p-4 text-center text-slate-400">هنوز نمره‌ای ثبت نشده است.</td></tr>`;
 
     document.getElementById('studentProfileModal').classList.remove('hidden');
   }
 
-  // --- هاب مدیریتی کلاس ---
   function openClassHub(courseId) {
     const crs = coursesMemory.find(c => c.id === courseId);
     if (!crs) return;
     activeHubClassObj = crs;
-
     document.getElementById('hubClassGradeBadge').textContent = `پایه ${crs.gradeLevel} | کلاس ${crs.className}`;
     document.getElementById('hubClassTitle').textContent = `پنل مدیریت ${crs.title}`;
-    const tList = (crs.teachers && crs.teachers.length)
-      ? crs.teachers.map(t => `${t.fullName} (${t.subject})`).join('، ')
-      : 'بدون دبیر ثبت‌شده';
+    const tList = (crs.teachers && crs.teachers.length) ? crs.teachers.map(t => `${t.fullName} (${t.subject})`).join('، ') : 'بدون دبیر ثبت‌شده';
     document.getElementById('hubClassTeachers').textContent = `دبیران کلاس: ${tList}`;
-
     document.getElementById('classHubModal').classList.remove('hidden');
-    switchHubSection('resources');
   }
 
   function closeClassHub() {
     activeHubClassObj = null;
+    document.getElementById('hubSectionPopupModal').classList.add('hidden');
     document.getElementById('classHubModal').classList.add('hidden');
   }
 
@@ -1341,138 +1422,135 @@
     enterLiveRoom(c.id, c.title, c.className);
   }
 
-  function switchHubSection(sec) {
-    const sections = ['resources', 'exams', 'gradebook', 'members'];
-    for (const s of sections) {
+  function openHubSectionPopup(sec) {
+    if (!activeHubClassObj) return;
+    for (const s of ['resources', 'exams', 'gradebook', 'members', 'schedule']) {
       document.getElementById(`hubSec-${s}`).classList.toggle('hidden', s !== sec);
-      const btn = document.getElementById(`hubBtn-${s}`);
-      if (btn) {
-        btn.classList.toggle('border-emerald-500', s === sec);
-        btn.classList.toggle('border-slate-800', s !== sec);
-      }
     }
-
+    const titles = {
+      resources: `📚 منابع و جزوات درسی - ${activeHubClassObj.title}`,
+      exams: `📝 مدیریت و طراحی آزمون‌ها - ${activeHubClassObj.title}`,
+      gradebook: `📒 دفتر نمره الفبایی - ${activeHubClassObj.title}`,
+      members: `👥 اعضای کلاس (به ترتیب حروف الفبا) - ${activeHubClassObj.title}`,
+      schedule: `📅 برنامه هفتگی کلاس - ${activeHubClassObj.title}`
+    };
+    document.getElementById('hubPopupTitle').textContent = titles[sec] || activeHubClassObj.title;
+    document.getElementById('hubPopupSubtitle').textContent = `پایه ${activeHubClassObj.gradeLevel} | کد کلاس: ${activeHubClassObj.className}`;
     if (sec === 'resources') renderHubResources();
     if (sec === 'exams') renderHubExams();
     if (sec === 'gradebook') renderHubGradebook();
     if (sec === 'members') renderHubMembers();
+    if (sec === 'schedule') renderHubSchedule();
+    document.getElementById('hubSectionPopupModal').classList.remove('hidden');
   }
+
+  function closeHubSectionPopup() { document.getElementById('hubSectionPopupModal').classList.add('hidden'); }
+
+  function addClassScheduleSlot() {
+    if (!activeHubClassObj) return;
+    const day = document.getElementById('schDaySelect').value;
+    const subject = document.getElementById('schSubjectInput').value.trim();
+    const startTime = document.getElementById('schStartInput').value || '08:00';
+    const endTime = document.getElementById('schEndInput').value || '09:15';
+    if (!subject) return showToast('نام درس را وارد کنید.', 'error');
+    weeklyScheduleEntries.push({ id: 'sch-' + Date.now(), className: activeHubClassObj.className, day, subject, startTime, endTime });
+    document.getElementById('schSubjectInput').value = '';
+    saveAllMetadata();
+    renderHubSchedule();
+    pushNotification('به‌روزرسانی برنامه هفتگی', `زنگ ${subject} (${day} ساعت ${startTime} تا ${endTime}) اضافه شد.`, activeHubClassObj.className);
+    showToast('زنگ جدید به برنامه هفتگی اضافه شد.', 'success');
+  }
+
+  function deleteScheduleSlot(slotId) {
+    weeklyScheduleEntries = weeklyScheduleEntries.filter(s => s.id !== slotId);
+    saveAllMetadata();
+    renderHubSchedule();
+    showToast('زنگ حذف شد.', 'info');
+  }
+
+  function renderScheduleCardsInto(containerEl, className, allowDelete = false) {
+    const days = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه'];
+    containerEl.innerHTML = days.map(d => {
+      const slots = weeklyScheduleEntries.filter(s => s.className === className && s.day === d).sort((a, b) => a.startTime.localeCompare(b.startTime));
+      return `
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-2">
+          <div class="font-bold text-center text-cyan-300 border-b border-slate-800 pb-2">${d}</div>
+          ${slots.length ? slots.map(sl => `
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5 space-y-1">
+              <div class="flex items-center justify-between">
+                <b class="text-white">${sl.subject}</b>
+                ${allowDelete ? `<button type="button" onclick="deleteScheduleSlot('${sl.id}')" class="text-red-400 font-bold text-[10px]">✕</button>` : ''}
+              </div>
+              <p class="text-[10px] text-emerald-400" dir="ltr">${sl.startTime} - ${sl.endTime}</p>
+            </div>`).join('') : `<p class="text-[11px] text-slate-500 text-center py-4">زنگ ثبت‌نشده</p>`}
+        </div>`;
+    }).join('');
+  }
+
+  function renderHubSchedule() { if (activeHubClassObj) renderScheduleCardsInto(document.getElementById('hubScheduleGrid'), activeHubClassObj.className, true); }
 
   async function uploadClassResource() {
     if (!activeHubClassObj) return;
     const title = document.getElementById('resTitleInput').value.trim();
-    const fileInput = document.getElementById('resFileInput');
-    const file = fileInput.files[0];
-
-    if (!title || !file) return showToast('عنوان فایل و خود فایل را انتخاب کنید.', 'error');
-
-    const resObj = {
-      id: 'res-' + Date.now(),
-      className: activeHubClassObj.className,
-      title,
-      fileName: file.name,
-      uploader: currentUser.fullName,
-      date: new Date().toLocaleDateString('fa-IR'),
-      fileBlob: file,
-      fileUrl: URL.createObjectURL(file)
-    };
-
+    const file = document.getElementById('resFileInput').files[0];
+    if (!title || !file) return showToast('عنوان فایل و فایل را انتخاب کنید.', 'error');
+    const resObj = { id: 'res-' + Date.now(), className: activeHubClassObj.className, title, fileName: file.name, uploader: currentUser.fullName, date: new Date().toLocaleDateString('fa-IR'), fileBlob: file, fileUrl: URL.createObjectURL(file) };
     classResources.unshift(resObj);
     if (db) {
-      try {
-        const tx = db.transaction('resources', 'readwrite');
-        const toStore = { ...resObj };
-        delete toStore.fileUrl;
-        tx.objectStore('resources').put(toStore);
-      } catch (e) {}
+      try { const tx = db.transaction('resources', 'readwrite'); const s = { ...resObj }; delete s.fileUrl; tx.objectStore('resources').put(s); } catch (e) {}
     }
-
     document.getElementById('resTitleInput').value = '';
-    fileInput.value = '';
+    document.getElementById('resFileInput').value = '';
     renderHubResources();
-    showToast('فایل درسی با موفقیت در بخش منابع کلاس آپلود شد.', 'success');
+    pushNotification('منبع جدید آپلود شد', `فایل «${title}» در منابع کلاس قرار گرفت.`, activeHubClassObj.className);
+    showToast('فایل آپلود شد.', 'success');
   }
 
   function renderHubResources() {
     if (!activeHubClassObj) return;
-    const grid = document.getElementById('hubResourcesGrid');
     const list = classResources.filter(r => r.className === activeHubClassObj.className);
-    if (!list.length) {
-      grid.innerHTML = `<div class="col-span-full text-xs text-slate-400 p-6 text-center bg-slate-950 rounded-2xl">هنوز فایلی در این کلاس آپلود نشده است.</div>`;
-      return;
-    }
-    grid.innerHTML = list.map(r => `
-      <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-2">
-        <div>
-          <span class="text-[10px] text-emerald-400">${r.date} | توسط ${r.uploader}</span>
-          <h4 class="font-bold text-sm text-white mt-1">${r.title}</h4>
-          <p class="text-[11px] text-slate-400 mt-0.5">${r.fileName}</p>
-        </div>
-        ${r.fileUrl ? `<a href="${r.fileUrl}" download="${r.fileName}" class="bg-emerald-600 hover:bg-emerald-500 text-white text-center py-2 rounded-xl text-xs font-bold mt-2">دانلود فایل</a>` : ''}
-      </div>
-    `).join('');
+    document.getElementById('hubResourcesGrid').innerHTML = list.length
+      ? list.map(r => `<div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-2"><div><span class="text-[10px] text-emerald-400">${r.date} | ${r.uploader}</span><h4 class="font-bold text-sm text-white mt-1">${r.title}</h4><p class="text-[11px] text-slate-400 mt-0.5">${r.fileName}</p></div>${r.fileUrl ? `<a href="${r.fileUrl}" download="${r.fileName}" class="bg-emerald-600 hover:bg-emerald-500 text-white text-center py-2 rounded-xl text-xs font-bold mt-2">دانلود فایل</a>` : ''}</div>`).join('')
+      : `<div class="col-span-full text-xs text-slate-400 p-6 text-center bg-slate-950 rounded-2xl">هنوز فایلی آپلود نشده است.</div>`;
   }
 
   function addDraftQuestion() {
     const qText = document.getElementById('qTextInput').value.trim();
-    const opts = [
-      document.getElementById('qOpt1').value.trim(),
-      document.getElementById('qOpt2').value.trim(),
-      document.getElementById('qOpt3').value.trim(),
-      document.getElementById('qOpt4').value.trim()
-    ];
+    const opts = [1,2,3,4].map(n => document.getElementById(`qOpt${n}`).value.trim());
     const correctIdx = Number(document.getElementById('qCorrectSelect').value);
-
-    if (!qText || opts.some(o => !o)) return showToast('صورت سوال و هر ۴ گزینه را کامل وارد کنید.', 'error');
-
+    if (!qText || opts.some(o => !o)) return showToast('صورت سوال و هر ۴ گزینه را کامل کنید.', 'error');
     draftExamQuestions.push({ qText, opts, correctIdx });
     document.getElementById('qTextInput').value = '';
-    document.getElementById('qOpt1').value = '';
-    document.getElementById('qOpt2').value = '';
-    document.getElementById('qOpt3').value = '';
-    document.getElementById('qOpt4').value = '';
+    [1,2,3,4].forEach(n => document.getElementById(`qOpt${n}`).value = '');
     renderDraftQuestionsList();
-    showToast('سوال به لیست آزمون اضافه شد.', 'info');
+    showToast('سوال اضافه شد.', 'info');
   }
 
   function renderDraftQuestionsList() {
     document.getElementById('draftQuestionCountBadge').textContent = draftExamQuestions.length.toLocaleString('fa-IR');
-    const box = document.getElementById('draftQuestionsList');
-    box.innerHTML = draftExamQuestions.map((q, i) => `
+    document.getElementById('draftQuestionsList').innerHTML = draftExamQuestions.map((q, i) => `
       <div class="bg-slate-900 border border-slate-800 px-3 py-2 rounded-xl flex items-center justify-between">
         <span><b>${(i + 1).toLocaleString('fa-IR')}.</b> ${q.qText} <span class="text-emerald-400">(گزینه درست: ${(q.correctIdx + 1).toLocaleString('fa-IR')})</span></span>
         <button type="button" onclick="draftExamQuestions.splice(${i},1); renderDraftQuestionsList();" class="text-red-400 font-bold">✕</button>
-      </div>
-    `).join('');
+      </div>`).join('');
   }
 
   function publishNewExam() {
     const title = document.getElementById('examTitleInput').value.trim();
     const className = document.getElementById('examTargetClassSelect').value;
-    const startTime = document.getElementById('examStartTimeInput').value || '08:00';
-    const endTime = document.getElementById('examEndTimeInput').value || '09:00';
+    const startDateTime = document.getElementById('examStartDateTimeInput').value;
+    const endDateTime = document.getElementById('examEndDateTimeInput').value;
+    if (!title || !startDateTime || !endDateTime || !draftExamQuestions.length) return showToast('عنوان، بازه زمانی و حداقل یک سوال لازم است.', 'error');
+    if (new Date(endDateTime) <= new Date(startDateTime)) return showToast('زمان پایان باید بعد از شروع باشد.', 'error');
 
-    if (!title) return showToast('نام آزمون را وارد کنید.', 'error');
-    if (!draftExamQuestions.length) return showToast('حداقل یک سوال به آزمون اضافه کنید.', 'error');
-
-    examsList.unshift({
-      id: 'exam-' + Date.now(),
-      title,
-      className,
-      startTime,
-      endTime,
-      forceClosed: false,
-      creatorName: currentUser.fullName,
-      date: new Date().toLocaleDateString('fa-IR'),
-      questions: [...draftExamQuestions]
-    });
-
+    examsList.unshift({ id: 'exam-' + Date.now(), title, className, startDateTime, endDateTime, forceClosed: false, creatorName: currentUser.fullName, date: new Date().toLocaleDateString('fa-IR'), questions: [...draftExamQuestions] });
     draftExamQuestions = [];
     document.getElementById('examTitleInput').value = '';
     renderDraftQuestionsList();
     saveAllMetadata();
     renderHubExams();
-    showToast('آزمون با موفقیت منتشر شد.', 'success');
+    pushNotification('آزمون آنلاین جدید', `آزمون «${title}» برای کلاس ${className} ثبت شد.`, className);
+    showToast('آزمون منتشر شد.', 'success');
   }
 
   function toggleExamForceState(examId) {
@@ -1481,85 +1559,38 @@
     ex.forceClosed = !ex.forceClosed;
     saveAllMetadata();
     renderHubExams();
-    showToast(ex.forceClosed ? 'آزمون غیرفعال شد.' : 'آزمون مجدداً فعال شد.', 'info');
   }
 
   function renderHubExams() {
     if (!activeHubClassObj) return;
-    const sel = document.getElementById('examTargetClassSelect');
-    sel.innerHTML = coursesMemory.map(c =>
-      `<option value="${c.className}" ${c.className === activeHubClassObj.className ? 'selected' : ''}>${c.title}</option>`
-    ).join('');
+    document.getElementById('examTargetClassSelect').innerHTML = coursesMemory.map(c => `<option value="${c.className}" ${c.className === activeHubClassObj.className ? 'selected' : ''}>${c.title}</option>`).join('');
+    const now = new Date();
+    if (!document.getElementById('examStartDateTimeInput').value) document.getElementById('examStartDateTimeInput').value = toLocalInputDateTime(now);
+    if (!document.getElementById('examEndDateTimeInput').value) document.getElementById('examEndDateTimeInput').value = toLocalInputDateTime(new Date(now.getTime() + 3600000));
 
-    const grid = document.getElementById('hubExamsListGrid');
     const list = examsList.filter(e => e.className === activeHubClassObj.className);
-    if (!list.length) {
-      grid.innerHTML = `<div class="col-span-full text-xs text-slate-400 p-6 text-center bg-slate-950 rounded-2xl">هنوز آزمونی برای این کلاس طراحی نشده است.</div>`;
-      return;
-    }
-
-    grid.innerHTML = list.map(ex => {
-      const isAct = isExamCurrentlyActive(ex);
-      return `
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
-          <div>
-            <div class="flex items-center justify-between text-[11px] mb-2">
-              <span class="${isAct ? 'text-emerald-400' : 'text-slate-400'} font-bold">${isAct ? '🟢 فعال' : '🔒 غیرفعال'}</span>
-              <span class="text-slate-400">${ex.startTime} تا ${ex.endTime}</span>
-            </div>
-            <h4 class="font-bold text-sm text-white">${ex.title}</h4>
-            <p class="text-xs text-slate-400 mt-1">${ex.questions.length.toLocaleString('fa-IR')} سوال | طراح: ${ex.creatorName}</p>
-          </div>
-          <button onclick="toggleExamForceState('${ex.id}')" class="bg-slate-800 hover:bg-slate-700 text-amber-300 py-2 rounded-xl text-xs font-bold">
-            ${ex.forceClosed ? 'فعال کردن مجدد آزمون' : 'پایان دادن و غیرفعال کردن آزمون'}
-          </button>
-        </div>
-      `;
-    }).join('');
+    document.getElementById('hubExamsListGrid').innerHTML = list.length
+      ? list.map(ex => {
+          const isAct = isExamCurrentlyActive(ex);
+          return `<div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3"><div><div class="flex items-center justify-between text-[11px] mb-2"><span class="${isAct ? 'text-emerald-400' : 'text-slate-400'} font-bold">${isAct ? '🟢 فعال' : '🔒 غیرفعال'}</span><span>${ex.questions.length.toLocaleString('fa-IR')} سوال</span></div><h4 class="font-bold text-sm text-white">${ex.title}</h4><p class="text-[11px] text-slate-400 mt-1">شروع: ${formatDateTimeFa(ex.startDateTime)}</p><p class="text-[11px] text-slate-400">پایان: ${formatDateTimeFa(ex.endDateTime)}</p></div><button onclick="toggleExamForceState('${ex.id}')" class="bg-slate-800 hover:bg-slate-700 text-amber-300 py-2 rounded-xl text-xs font-bold">${ex.forceClosed ? 'فعال کردن مجدد' : 'غیرفعال کردن آزمون'}</button></div>`;
+        }).join('')
+      : `<div class="col-span-full text-xs text-slate-400 p-6 text-center bg-slate-950 rounded-2xl">آزمونی ثبت نشده است.</div>`;
   }
 
-  function getSortedClassStudents(className) {
-    return allStudentsCache
-      .filter(s => s.className === className)
-      .sort((a, b) => a.fullName.localeCompare(b.fullName, 'fa'));
-  }
+  function getSortedClassStudents(className) { return allStudentsCache.filter(s => s.className === className).sort((a, b) => a.fullName.localeCompare(b.fullName, 'fa')); }
 
   function renderHubGradebook() {
     if (!activeHubClassObj) return;
     const students = getSortedClassStudents(activeHubClassObj.className);
-    const sel = document.getElementById('gbStudentSelect');
-    sel.innerHTML = students.map(s => `<option value="${s.nationalCode}">${s.fullName}</option>`).join('');
+    document.getElementById('gbStudentSelect').innerHTML = students.map(s => `<option value="${s.nationalCode}">${s.fullName}</option>`).join('');
     document.getElementById('gbDateInput').value = new Date().toLocaleDateString('fa-IR');
-
-    const tbody = document.getElementById('hubGradebookBody');
-    if (!students.length) {
-      tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-slate-400">ابتدا فایل اکسل سیدا را در پیشخوان بارگذاری کنید تا دانش‌آموزان این کلاس نمایش داده شوند.</td></tr>`;
-      return;
-    }
-
-    tbody.innerHTML = students.map((stu, idx) => {
-      const mGrades = gradebookEntries.filter(g => g.studentCode === stu.nationalCode);
-      const eGrades = examSubmissions.filter(s => s.studentCode === stu.nationalCode).map(s => ({
-        subject: `آزمون ${s.examTitle}`,
-        score: s.score,
-        date: s.date || '-',
-        teacherName: 'آزمون آنلاین'
-      }));
-      const combined = [...mGrades, ...eGrades];
-
-      const badges = combined.length
-        ? combined.map(g => `<span class="inline-block bg-slate-900 border border-slate-700 px-2.5 py-1 rounded-lg ml-1.5 mb-1 text-[11px]"><b class="text-cyan-300">${g.subject}:</b> <b class="text-emerald-400">${Number(g.score).toLocaleString('fa-IR')}</b> <span class="text-slate-400">(${g.date} - ${g.teacherName})</span></span>`).join('')
-        : `<span class="text-slate-500">بدون نمره ثبت‌شده</span>`;
-
-      return `
-        <tr class="hover:bg-slate-900/60">
-          <td class="p-3 text-slate-400">${(idx + 1).toLocaleString('fa-IR')}</td>
-          <td class="p-3 font-bold text-slate-100">${stu.fullName}</td>
-          <td class="p-3 font-mono text-cyan-300" dir="ltr">${stu.nationalCode}</td>
-          <td class="p-3">${badges}</td>
-        </tr>
-      `;
-    }).join('');
+    document.getElementById('hubGradebookBody').innerHTML = students.length
+      ? students.map((stu, idx) => {
+          const combined = [...gradebookEntries.filter(g => g.studentCode === stu.nationalCode), ...examSubmissions.filter(s => s.studentCode === stu.nationalCode).map(s => ({ subject: `آزمون ${s.examTitle}`, score: s.score, date: s.date || '-', teacherName: 'آزمون آنلاین' }))];
+          const badges = combined.length ? combined.map(g => `<span class="inline-block bg-slate-900 border border-slate-700 px-2.5 py-1 rounded-lg ml-1.5 mb-1 text-[11px]"><b class="text-cyan-300">${g.subject}:</b> <b class="text-emerald-400">${Number(g.score).toLocaleString('fa-IR')}</b> <span class="text-slate-400">(${g.date} - ${g.teacherName})</span></span>`).join('') : `<span class="text-slate-500">بدون نمره</span>`;
+          return `<tr class="hover:bg-slate-900/60"><td class="p-3 text-slate-400">${(idx + 1).toLocaleString('fa-IR')}</td><td class="p-3 font-bold text-slate-100">${stu.fullName}</td><td class="p-3 font-mono text-cyan-300" dir="ltr">${stu.nationalCode}</td><td class="p-3">${badges}</td></tr>`;
+        }).join('')
+      : `<tr><td colspan="4" class="p-6 text-center text-slate-400">ابتدا اکسل سیدا را بارگذاری کنید.</td></tr>`;
   }
 
   function addGradeRecord() {
@@ -1568,599 +1599,239 @@
     const subject = document.getElementById('gbSubjectInput').value.trim();
     const score = document.getElementById('gbScoreInput').value;
     const date = document.getElementById('gbDateInput').value.trim() || new Date().toLocaleDateString('fa-IR');
-
-    if (!studentCode || !subject || score === '') {
-      return showToast('دانش‌آموز، نام درس و نمره را کامل وارد کنید.', 'error');
-    }
-
-    gradebookEntries.unshift({
-      id: 'gr-' + Date.now(),
-      className: activeHubClassObj.className,
-      studentCode,
-      subject,
-      score: Number(score),
-      date,
-      teacherName: currentUser.fullName
-    });
-
+    if (!studentCode || !subject || score === '') return showToast('دانش‌آموز، درس و نمره را کامل کنید.', 'error');
+    const stu = studentByNationalCode.get(studentCode);
+    gradebookEntries.unshift({ id: 'gr-' + Date.now(), className: activeHubClassObj.className, studentCode, subject, score: Number(score), date, teacherName: currentUser.fullName });
     document.getElementById('gbScoreInput').value = '';
-    saveAllMetadata();
-    renderHubGradebook();
-    showToast('نمره با موفقیت در دفتر نمره ثبت شد.', 'success');
+    saveAllMetadata(); renderHubGradebook();
+    pushNotification('ثبت نمره جدید', `نمره ${Number(score).toLocaleString('fa-IR')} درس ${subject} برای ${stu ? stu.fullName : ''} ثبت شد.`, activeHubClassObj.className);
+    showToast('نمره ثبت شد.', 'success');
   }
 
   function renderHubMembers() {
     if (!activeHubClassObj) return;
     const students = getSortedClassStudents(activeHubClassObj.className);
-    const grid = document.getElementById('hubMembersGrid');
-
-    if (!students.length) {
-      grid.innerHTML = `<div class="col-span-full text-xs text-slate-400 p-6 text-center bg-slate-950 rounded-2xl">دانش‌آموزی برای این کلاس ثبت نشده است.</div>`;
-      return;
-    }
-
-    grid.innerHTML = students.map((stu, idx) => `
-      <button onclick="openStudentProfileByCode('${stu.nationalCode}')" class="bg-slate-950 hover:bg-indigo-950/60 border border-slate-800 hover:border-cyan-500 rounded-2xl p-4 text-right transition flex items-center justify-between">
-        <div>
-          <span class="text-[11px] text-slate-400">${(idx + 1).toLocaleString('fa-IR')}.</span>
-          <span class="font-bold text-sm text-white mr-1">${stu.fullName}</span>
-          <p class="text-[11px] text-cyan-400 mt-1 font-mono" dir="ltr">${stu.nationalCode}</p>
-        </div>
-        <span class="text-xs text-cyan-300 font-bold">پروفایل ◀</span>
-      </button>
-    `).join('');
+    document.getElementById('hubMembersGrid').innerHTML = students.length
+      ? students.map((stu, idx) => `<button onclick="openStudentProfileByCode('${stu.nationalCode}')" class="bg-slate-950 hover:bg-indigo-950/60 border border-slate-800 hover:border-cyan-500 rounded-2xl p-4 text-right transition flex items-center justify-between"><div><span class="text-[11px] text-slate-400">${(idx + 1).toLocaleString('fa-IR')}.</span><span class="font-bold text-sm text-white mr-1">${stu.fullName}</span><p class="text-[11px] text-cyan-400 mt-1 font-mono" dir="ltr">${stu.nationalCode}</p></div><span class="text-xs text-cyan-300 font-bold">پروفایل ◀</span></button>`).join('')
+      : `<div class="col-span-full text-xs text-slate-400 p-6 text-center bg-slate-950 rounded-2xl">دانش‌آموزی ثبت نشده است.</div>`;
   }
 
-  // --- باز کردن آزمون ---
-  let activeExamObj = null;
-  let examTimerInterval = null;
-  let examRemainingSec = 0;
-  let examTabSwitchCount = 0;
+  let activeExamObj = null, examTimerInterval = null, examRemainingSec = 0, examTabSwitchCount = 0;
 
   function openExamModal(examId) {
-    const ex = examsList.find(e => e.id === examId);
-    if (!ex) return;
-
+    const ex = examsList.find(e => e.id === examId); if (!ex) return;
     const isAct = isExamCurrentlyActive(ex);
     const existingSub = examSubmissions.find(s => s.examId === ex.id && s.studentCode === currentUser.nationalCode);
     const isReadOnly = (!isAct || Boolean(existingSub));
-
-    activeExamObj = ex;
-    examTabSwitchCount = 0;
-
-    document.getElementById('activeExamTitle').textContent = `${ex.title} (${isAct && !existingSub ? 'در حال برگزاری' : 'آزمون پایان‌یافته / غیرفعال'})`;
-    document.getElementById('activeExamWarning').textContent = isReadOnly
-      ? 'این آزمون در حالت نمایش کارنامه و پاسخ‌نامه است.'
-      : '⚠️ هشدار ضدتقلب فعال است: خروج از این صفحه ثبت می‌شود.';
-
-    const container = document.getElementById('activeExamQuestionsContainer');
-    container.innerHTML = ex.questions.map((q, qIdx) => `
+    activeExamObj = ex; examTabSwitchCount = 0;
+    document.getElementById('activeExamTitle').textContent = `${ex.title} (${isAct && !existingSub ? 'در حال برگزاری' : 'غیرفعال / پایان‌یافته'})`;
+    document.getElementById('activeExamQuestionsContainer').innerHTML = ex.questions.map((q, qIdx) => `
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
         <p class="font-bold text-xs text-slate-100">${(qIdx + 1).toLocaleString('fa-IR')}. ${q.qText}</p>
         <div class="grid sm:grid-cols-2 gap-2 text-xs">
-          ${q.opts.map((opt, oIdx) => {
-            const isCorrectOpt = isReadOnly && (oIdx === q.correctIdx);
-            return `
-              <label class="flex items-center gap-2 bg-slate-950 border ${isCorrectOpt ? 'border-emerald-500 text-emerald-300' : 'border-slate-800'} px-3 py-2.5 rounded-xl ${isReadOnly ? '' : 'cursor-pointer hover:border-cyan-500/60'}">
-                <input type="radio" name="exam_q_${qIdx}" value="${oIdx}" ${isReadOnly ? 'disabled' : ''} class="accent-cyan-500" />
-                <span>${opt} ${isCorrectOpt ? '✅ (گزینه صحیح)' : ''}</span>
-              </label>
-            `;
-          }).join('')}
+          ${q.opts.map((opt, oIdx) => `<label class="flex items-center gap-2 bg-slate-950 border ${isReadOnly && oIdx === q.correctIdx ? 'border-emerald-500 text-emerald-300' : 'border-slate-800'} px-3 py-2.5 rounded-xl"><input type="radio" name="exam_q_${qIdx}" value="${oIdx}" ${isReadOnly ? 'disabled' : ''} class="accent-cyan-500" /><span>${opt} ${isReadOnly && oIdx === q.correctIdx ? '✅' : ''}</span></label>`).join('')}
         </div>
-      </div>
-    `).join('');
+      </div>`).join('');
 
     const scoreFooter = document.getElementById('examFinalScoreFooter');
     const submitBar = document.getElementById('examSubmitBar');
-
     if (isReadOnly) {
-      submitBar.classList.add('hidden');
-      scoreFooter.classList.remove('hidden');
+      submitBar.classList.add('hidden'); scoreFooter.classList.remove('hidden');
       document.getElementById('examCountdownBadge').textContent = 'پایان‌یافته';
-      document.getElementById('examFinalScoreText').textContent = existingSub
-        ? `${existingSub.score.toLocaleString('fa-IR')} از ۲۰ (پاسخ صحیح: ${existingSub.correctCount.toLocaleString('fa-IR')} از ${existingSub.totalCount.toLocaleString('fa-IR')})`
-        : '۰ از ۲۰ (در مهلت آزمون شرکت نکرده‌اید)';
+      document.getElementById('examFinalScoreText').textContent = existingSub ? `${existingSub.score.toLocaleString('fa-IR')} از ۲۰ (${existingSub.correctCount.toLocaleString('fa-IR')} از ${existingSub.totalCount.toLocaleString('fa-IR')})` : '۰ از ۲۰';
     } else {
-      submitBar.classList.remove('hidden');
-      scoreFooter.classList.add('hidden');
-
-      const [eh, em] = (ex.endTime || '23:59').split(':').map(Number);
-      const now = new Date();
-      const endSec = (eh * 3600) + (em * 60);
-      const nowSec = (now.getHours() * 3600) + (now.getMinutes() * 60) + now.getSeconds();
-      examRemainingSec = Math.max(60, endSec - nowSec);
-
+      submitBar.classList.remove('hidden'); scoreFooter.classList.add('hidden');
+      examRemainingSec = Math.max(30, Math.floor(((ex.endDateTime ? new Date(ex.endDateTime).getTime() : Date.now() + 900000) - Date.now()) / 1000));
       clearInterval(examTimerInterval);
       examTimerInterval = setInterval(() => {
         examRemainingSec--;
-        const m = Math.floor(Math.max(0, examRemainingSec) / 60).toString().padStart(2, '0');
-        const s = (Math.max(0, examRemainingSec) % 60).toString().padStart(2, '0');
-        document.getElementById('examCountdownBadge').textContent = `${m}:${s}`;
+        document.getElementById('examCountdownBadge').textContent = `${String(Math.floor(Math.max(0, examRemainingSec)/60)).padStart(2,'0')}:${String(Math.max(0, examRemainingSec)%60).padStart(2,'0')}`;
         if (examRemainingSec <= 0) submitActiveExam();
       }, 1000);
     }
-
     document.getElementById('takeExamModal').classList.remove('hidden');
   }
 
-  function closeExamModalSafe() {
-    clearInterval(examTimerInterval);
-    activeExamObj = null;
-    document.getElementById('takeExamModal').classList.add('hidden');
-  }
+  function closeExamModalSafe() { clearInterval(examTimerInterval); activeExamObj = null; document.getElementById('takeExamModal').classList.add('hidden'); }
 
   function submitActiveExam() {
     if (!activeExamObj) return;
     clearInterval(examTimerInterval);
-
     let correctCount = 0;
-    activeExamObj.questions.forEach((q, qIdx) => {
-      const checked = document.querySelector(`input[name="exam_q_${qIdx}"]:checked`);
-      if (checked && Number(checked.value) === q.correctIdx) correctCount++;
-    });
-
-    const totalCount = activeExamObj.questions.length;
-    const score = Number(((correctCount / totalCount) * 20).toFixed(2));
-
-    examSubmissions.unshift({
-      examId: activeExamObj.id,
-      examTitle: activeExamObj.title,
-      className: activeExamObj.className,
-      studentCode: currentUser.nationalCode,
-      studentName: currentUser.fullName,
-      score,
-      correctCount,
-      totalCount,
-      date: new Date().toLocaleDateString('fa-IR'),
-      tabSwitches: examTabSwitchCount
-    });
-
-    const finishedId = activeExamObj.id;
-    activeExamObj = null;
-    saveAllMetadata();
-    openStudentSection('exams');
-    openExamModal(finishedId);
-    showToast(`آزمون ثبت شد! نمره شما: ${score.toLocaleString('fa-IR')} از ۲۰`, 'success');
+    activeExamObj.questions.forEach((q, qIdx) => { const c = document.querySelector(`input[name="exam_q_${qIdx}"]:checked`); if (c && Number(c.value) === q.correctIdx) correctCount++; });
+    const score = Number(((correctCount / activeExamObj.questions.length) * 20).toFixed(2));
+    examSubmissions.unshift({ examId: activeExamObj.id, examTitle: activeExamObj.title, className: activeExamObj.className, studentCode: currentUser.nationalCode, studentName: currentUser.fullName, score, correctCount, totalCount: activeExamObj.questions.length, date: new Date().toLocaleDateString('fa-IR'), tabSwitches: examTabSwitchCount });
+    const finishedId = activeExamObj.id; activeExamObj = null;
+    saveAllMetadata(); openStudentPopup('exams'); openExamModal(finishedId);
+    showToast(`نمره شما: ${score.toLocaleString('fa-IR')} از ۲۰`, 'success');
   }
 
-  // --- اکسل سیدا ---
   async function processExcelFiles() {
     const input = document.getElementById('excelInput');
-    if (!input.files.length) return showToast('حداقل یک فایل اکسل سیدا انتخاب کنید.', 'error');
-    if (typeof XLSX === 'undefined') return showToast('کتابخانه اکسل بارگذاری نشده است.', 'error');
-
-    const wrap = document.getElementById('uploadProgressWrap');
-    const bar = document.getElementById('uploadProgressBar');
-    const statusText = document.getElementById('uploadStatusText');
+    if (!input.files.length || typeof XLSX === 'undefined') return showToast('فایل اکسل را انتخاب کنید.', 'error');
+    const wrap = document.getElementById('uploadProgressWrap'); const bar = document.getElementById('uploadProgressBar'); const statusText = document.getElementById('uploadStatusText');
     wrap.classList.remove('hidden');
-    statusText.textContent = 'در حال خواندن فایل‌های اکسل...';
-
     const extractedStudents = [];
     for (const file of input.files) {
-      const buffer = await file.arrayBuffer();
-      const workbook = XLSX.read(buffer, { type: 'array' });
-
-      for (const sheetName of workbook.SheetNames) {
+      const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+      for (const sheetName of wb.SheetNames) {
         const cleanSheet = String(sheetName).trim();
-        let gradeLevel = 'متوسطه اول';
-        if (cleanSheet.startsWith('7')) gradeLevel = 'هفتم';
-        else if (cleanSheet.startsWith('8')) gradeLevel = 'هشتم';
-        else if (cleanSheet.startsWith('9')) gradeLevel = 'نهم';
-
-        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
-        for (const row of rows) {
+        const gradeLevel = cleanSheet.startsWith('7') ? 'هفتم' : cleanSheet.startsWith('8') ? 'هشتم' : cleanSheet.startsWith('9') ? 'نهم' : 'متوسطه اول';
+        for (const row of XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1 })) {
           if (!row || row.length < 4) continue;
           const rawCode = String(row[1] || '').replace(/\.0$/, '').trim();
-          const firstName = String(row[2] || '').trim();
-          const lastName = String(row[3] || '').trim();
-
+          const firstName = String(row[2] || '').trim(); const lastName = String(row[3] || '').trim();
           if (!/^\d{9,10}$/.test(rawCode) || !firstName || !lastName) continue;
           const nationalCode = rawCode.padStart(10, '0');
-
-          const stuObj = {
-            nationalCode,
-            fullName: `${firstName} ${lastName}`,
-            role: 'STUDENT',
-            gradeLevel,
-            className: cleanSheet,
-            password: nationalCode
-          };
-          extractedStudents.push(stuObj);
-          studentByNationalCode.set(nationalCode, stuObj);
+          const stuObj = { nationalCode, fullName: `${firstName} ${lastName}`, role: 'STUDENT', gradeLevel, className: cleanSheet, password: nationalCode };
+          extractedStudents.push(stuObj); studentByNationalCode.set(nationalCode, stuObj);
         }
       }
     }
-
     if (db) {
-      const CHUNK_SIZE = 2000;
-      for (let i = 0; i < extractedStudents.length; i += CHUNK_SIZE) {
-        const chunk = extractedStudents.slice(i, i + CHUNK_SIZE);
+      for (let i = 0; i < extractedStudents.length; i += 2000) {
+        const chunk = extractedStudents.slice(i, i + 2000);
         const tx = db.transaction('students', 'readwrite');
-        const store = tx.objectStore('students');
-        for (const stu of chunk) store.put(stu);
+        for (const stu of chunk) tx.objectStore('students').put(stu);
         await new Promise((r) => { tx.oncomplete = r; tx.onerror = r; });
-
         const pct = Math.min(100, Math.round(((i + chunk.length) / extractedStudents.length) * 100));
         bar.style.width = `${pct}%`;
-        statusText.textContent = `ذخیره شد: ${(i + chunk.length).toLocaleString('fa-IR')} از ${extractedStudents.length.toLocaleString('fa-IR')} دانش‌آموز (${pct}%)`;
+        statusText.textContent = `ذخیره شد: ${(i + chunk.length).toLocaleString('fa-IR')} از ${extractedStudents.length.toLocaleString('fa-IR')} (${pct}%)`;
         await new Promise((r) => setTimeout(r, 0));
       }
       await hydrateMemoryIndexes();
-    } else {
-      allStudentsCache = Array.from(studentByNationalCode.values());
-      bar.style.width = '100%';
-    }
-
-    updateStatsHeader();
-    populateFilters();
-    refreshAllReports();
-    await renderCoursesGrid();
-    statusText.textContent = `✅ با موفقیت ${extractedStudents.length.toLocaleString('fa-IR')} دانش‌آموز ثبت شدند.`;
-    showToast(`${extractedStudents.length.toLocaleString('fa-IR')} دانش‌آموز با موفقیت ثبت شدند.`, 'success');
+    } else { allStudentsCache = Array.from(studentByNationalCode.values()); bar.style.width = '100%'; }
+    saveAllMetadata(); updateStatsHeader(); populateFilters(); refreshAllReports(); await renderCoursesGrid();
+    showToast(`${extractedStudents.length.toLocaleString('fa-IR')} دانش‌آموز ثبت شدند.`, 'success');
   }
 
-  // --- مدیریت پرسنل ---
   function renderStaffClassCheckboxes() {
-    const container = document.getElementById('staffClassCheckboxes');
-    container.innerHTML = coursesMemory.map(c => `
-      <label class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 px-2.5 py-1.5 rounded-lg text-[11px] cursor-pointer hover:border-cyan-500">
-        <input type="checkbox" value="${c.id}" class="staff-class-cb accent-cyan-500" />
-        <span>کلاس ${c.className}</span>
-      </label>
-    `).join('');
+    document.getElementById('staffClassCheckboxes').innerHTML = coursesMemory.map(c => `<label class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 px-2.5 py-1.5 rounded-lg text-[11px] cursor-pointer"><input type="checkbox" value="${c.id}" class="staff-class-cb accent-cyan-500" /><span>کلاس ${c.className}</span></label>`).join('');
   }
 
   async function addTeacherFromPersonnel() {
-    const name = document.getElementById('staffTeacherName').value.trim();
-    const phone = document.getElementById('staffTeacherPhone').value.trim();
+    const name = document.getElementById('staffTeacherName').value.trim(); const phone = document.getElementById('staffTeacherPhone').value.trim();
     const subject = document.getElementById('staffTeacherSubject').value.trim() || 'عمومی';
     const selectedClassIds = Array.from(document.querySelectorAll('.staff-class-cb:checked')).map(cb => cb.value);
-
-    if (!name || !/^09\d{9}$/.test(phone)) return showToast('نام دبیر و شماره موبایل ۱۱ رقمی معتبر وارد کنید.', 'error');
-    if (!selectedClassIds.length) return showToast('حداقل یک کلاس را برای این دبیر تیک بزنید.', 'error');
-
+    if (!name || !/^09\d{9}$/.test(phone) || !selectedClassIds.length) return showToast('اطلاعات دبیر و حداقل یک کلاس را وارد کنید.', 'error');
     const teacherUser = { phoneNumber: phone, fullName: name, role: 'TEACHER', password: '123456' };
     staffByPhone.set(phone, teacherUser);
-
+    for (const cid of selectedClassIds) {
+      const crs = coursesMemory.find(c => c.id === cid);
+      if (crs) { crs.teachers = crs.teachers || []; crs.teachers.push({ phoneNumber: phone, fullName: name, subject }); }
+    }
     if (db) {
       const tx = db.transaction(['staff', 'courses'], 'readwrite');
       tx.objectStore('staff').put(teacherUser);
-      for (const cid of selectedClassIds) {
-        const crs = coursesMemory.find(c => c.id === cid);
-        if (crs) {
-          if (!crs.teachers) crs.teachers = [];
-          crs.teachers.push({ phoneNumber: phone, fullName: name, subject });
-          tx.objectStore('courses').put(crs);
-        }
-      }
+      for (const cid of selectedClassIds) { const crs = coursesMemory.find(c => c.id === cid); if (crs) tx.objectStore('courses').put(crs); }
       await new Promise(r => { tx.oncomplete = r; tx.onerror = r; });
     }
-
-    document.getElementById('staffTeacherName').value = '';
-    document.getElementById('staffTeacherPhone').value = '';
-    document.getElementById('staffTeacherSubject').value = '';
+    ['staffTeacherName','staffTeacherPhone','staffTeacherSubject'].forEach(id => document.getElementById(id).value = '');
     document.querySelectorAll('.staff-class-cb').forEach(cb => cb.checked = false);
-
-    updateStatsHeader();
-    renderAllStaffList();
-    await renderCoursesGrid();
-    showToast(`دبیر ${name} ثبت و به ${selectedClassIds.length} کلاس اختصاص داده شد.`, 'success');
+    saveAllMetadata(); updateStatsHeader(); renderAllStaffList(); await renderCoursesGrid();
+    showToast(`دبیر ${name} ثبت شد.`, 'success');
   }
 
   async function addVicePrincipal() {
-    const name = document.getElementById('newViceName').value.trim();
-    const phone = document.getElementById('newVicePhone').value.trim();
-    if (!name || !/^09\d{9}$/.test(phone)) return showToast('نام معاون و شماره موبایل ۱۱ رقمی معتبر وارد کنید.', 'error');
-
+    const name = document.getElementById('newViceName').value.trim(); const phone = document.getElementById('newVicePhone').value.trim();
+    if (!name || !/^09\d{9}$/.test(phone)) return showToast('نام و شماره موبایل معاون را وارد کنید.', 'error');
     const viceObj = { phoneNumber: phone, fullName: name, role: 'VICE', password: '123456' };
     staffByPhone.set(phone, viceObj);
-    if (db) {
-      const tx = db.transaction('staff', 'readwrite');
-      tx.objectStore('staff').put(viceObj);
-    }
-    document.getElementById('newViceName').value = '';
-    document.getElementById('newVicePhone').value = '';
-    updateStatsHeader();
-    renderAllStaffList();
-    showToast(`معاون ${name} با رمز اولیه 123456 ثبت شد.`, 'success');
+    if (db) { try { db.transaction('staff', 'readwrite').objectStore('staff').put(viceObj); } catch (e) {} }
+    document.getElementById('newViceName').value = ''; document.getElementById('newVicePhone').value = '';
+    saveAllMetadata(); updateStatsHeader(); renderAllStaffList();
+    showToast(`معاون ${name} ثبت شد.`, 'success');
   }
 
   function renderAllStaffList() {
-    const container = document.getElementById('allStaffList');
     const roleLabels = { ADMIN: 'مدیر مدرسه', VICE: 'معاون مدرسه (دسترسی کامل)', TEACHER: 'دبیر' };
-
-    container.innerHTML = Array.from(staffByPhone.values()).map(st => {
-      const assignedClasses = coursesMemory
-        .filter(c => (c.teachers || []).some(t => t.phoneNumber === st.phoneNumber))
-        .map(c => c.className)
-        .join('، ');
-
-      return `
-        <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-xl flex flex-col justify-between gap-2">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="font-bold text-slate-100">${st.fullName}</p>
-              <p class="text-[11px] text-cyan-400 mt-0.5">${roleLabels[st.role] || st.role}</p>
-            </div>
-            <span class="font-mono text-slate-400" dir="ltr">${st.phoneNumber}</span>
-          </div>
-          ${st.role === 'TEACHER' ? `<p class="text-[11px] text-slate-400 border-t border-slate-800 pt-1.5">کلاس‌های مجاز: <b class="text-slate-200">${assignedClasses || 'بدون کلاس'}</b></p>` : ''}
-        </div>
-      `;
+    document.getElementById('allStaffList').innerHTML = Array.from(staffByPhone.values()).map(st => {
+      const assigned = coursesMemory.filter(c => (c.teachers || []).some(t => t.phoneNumber === st.phoneNumber)).map(c => c.className).join('، ');
+      return `<div class="bg-slate-900 border border-slate-800 p-3.5 rounded-xl flex flex-col justify-between gap-2"><div class="flex items-center justify-between"><div><p class="font-bold text-slate-100">${st.fullName}</p><p class="text-[11px] text-cyan-400 mt-0.5">${roleLabels[st.role] || st.role}</p></div><span class="font-mono text-slate-400" dir="ltr">${st.phoneNumber}</span></div>${st.role === 'TEACHER' ? `<p class="text-[11px] text-slate-400 border-t border-slate-800 pt-1.5">کلاس‌ها: <b class="text-slate-200">${assigned || 'بدون کلاس'}</b></p>` : ''}</div>`;
     }).join('');
   }
 
-  // --- رندر کارت کلاس‌ها ---
   async function renderCoursesGrid() {
     if (!currentUser || currentUser.role === 'STUDENT') return;
     const isManager = (currentUser.role === 'ADMIN' || currentUser.role === 'VICE');
     let courses = coursesMemory;
-
-    if (currentUser.role === 'TEACHER') {
-      courses = coursesMemory.filter(c => (c.teachers || []).some(t => t.phoneNumber === currentUser.phoneNumber));
-    } else if (isManager) {
-      if (selectedGradeFilter !== 'ALL') {
-        courses = courses.filter(c => c.gradeLevel === selectedGradeFilter);
-      }
-      const quickQuery = (document.getElementById('sidebarQuickJump')?.value || '').trim();
-      if (quickQuery) {
-        courses = courses.filter(c => c.title.includes(quickQuery) || c.className.includes(quickQuery));
-      }
+    if (currentUser.role === 'TEACHER') courses = coursesMemory.filter(c => (c.teachers || []).some(t => t.phoneNumber === currentUser.phoneNumber));
+    else if (isManager) {
+      if (selectedGradeFilter !== 'ALL') courses = courses.filter(c => c.gradeLevel === selectedGradeFilter);
+      const q = (document.getElementById('sidebarQuickJump')?.value || '').trim();
+      if (q) courses = courses.filter(c => c.title.includes(q) || c.className.includes(q));
     }
-
-    if (!courses.length) {
-      document.getElementById('coursesGrid').innerHTML = `
-        <div class="col-span-full bg-[#111625] border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">
-          کلاسی با این فیلتر یافت نشد.
-        </div>`;
-      return;
-    }
-
-    document.getElementById('coursesGrid').innerHTML = courses.map((c) => {
-      const teacherListText = (c.teachers && c.teachers.length)
-        ? c.teachers.map(t => `${t.fullName} (${t.subject})`).join('، ')
-        : 'بدون دبیر ثبت‌شده';
-
-      const stuCount = allStudentsCache.filter(s => s.className === c.className).length;
-      const presentCount = attendanceRecords.filter(r => r.roomId === c.id && r.role === 'STUDENT').length;
-      const attPct = stuCount ? Math.round((presentCount / stuCount) * 100) : 0;
-
-      return `
-        <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between hover:border-cyan-500/60 transition shadow-lg">
-          <div>
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded-full font-medium">${c.gradeLevel} | کلاس ${c.className}</span>
-              <span class="text-[11px] text-slate-400">${stuCount.toLocaleString('fa-IR')} دانش‌آموز</span>
-            </div>
-            <h3 class="font-extrabold text-base mt-3 text-white">${c.title}</h3>
-            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed line-clamp-1">دبیران: <span class="text-slate-200">${teacherListText}</span></p>
-            
-            <div class="mt-3 pt-3 border-t border-slate-800/80 space-y-1">
-              <div class="flex justify-between text-[11px]">
-                <span class="text-slate-400">مشارکت کلاسی:</span>
-                <span class="text-emerald-400 font-bold">${attPct.toLocaleString('fa-IR')}٪</span>
-              </div>
-              <div class="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden">
-                <div class="bg-gradient-to-l from-emerald-500 to-cyan-500 h-1.5" style="width: ${attPct}%"></div>
-              </div>
-            </div>
-          </div>
-          <div class="mt-4">
-            <button onclick="openClassHub('${c.id}')" class="w-full bg-gradient-to-l from-indigo-600 to-cyan-600 hover:brightness-110 py-2.5 rounded-xl text-xs font-bold transition">
-              📂 ورود به پنل کلاس
-            </button>
-          </div>
-        </div>
-      `;
-    }).join('');
+    document.getElementById('coursesGrid').innerHTML = courses.length
+      ? courses.map(c => {
+          const tList = (c.teachers && c.teachers.length) ? c.teachers.map(t => `${t.fullName} (${t.subject})`).join('، ') : 'بدون دبیر ثبت‌شده';
+          const stuCount = allStudentsCache.filter(s => s.className === c.className).length;
+          const presentCount = attendanceRecords.filter(r => r.roomId === c.id && r.role === 'STUDENT').length;
+          const attPct = stuCount ? Math.round((presentCount / stuCount) * 100) : 0;
+          return `<div class="bg-[#111625] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between hover:border-cyan-500/60 transition shadow-lg"><div><div class="flex items-center justify-between"><span class="text-[11px] bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded-full font-medium">${c.gradeLevel} | کلاس ${c.className}</span><span class="text-[11px] text-slate-400">${stuCount.toLocaleString('fa-IR')} دانش‌آموز</span></div><h3 class="font-extrabold text-base mt-3 text-white">${c.title}</h3><p class="text-xs text-slate-400 mt-1.5 line-clamp-1">دبیران: <span class="text-slate-200">${tList}</span></p><div class="mt-3 pt-3 border-t border-slate-800/80 space-y-1"><div class="flex justify-between text-[11px]"><span class="text-slate-400">مشارکت کلاسی:</span><span class="text-emerald-400 font-bold">${attPct.toLocaleString('fa-IR')}٪</span></div><div class="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden"><div class="bg-gradient-to-l from-emerald-500 to-cyan-500 h-1.5" style="width:${attPct}%"></div></div></div></div><div class="mt-4"><button onclick="openClassHub('${c.id}')" class="w-full bg-gradient-to-l from-indigo-600 to-cyan-600 hover:brightness-110 py-2.5 rounded-xl text-xs font-bold transition">📂 ورود به پنل کلاس</button></div></div>`;
+        }).join('')
+      : `<div class="col-span-full bg-[#111625] border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">کلاسی یافت نشد.</div>`;
   }
 
-  // --- گزارش حضور و غیاب ---
-  function populateFilters() {
-    const options = `<option value="ALL">کل مدرسه (همه ۱۵ کلاس)</option>` +
-      coursesMemory.map(c => `<option value="${c.id}">${c.title}</option>`).join('');
-    document.getElementById('attendanceCourseFilter').innerHTML = options;
-  }
-
-  function refreshAllReports() {
-    renderAttendanceTable();
-  }
+  function populateFilters() { document.getElementById('attendanceCourseFilter').innerHTML = `<option value="ALL">کل مدرسه (همه ۱۵ کلاس)</option>` + coursesMemory.map(c => `<option value="${c.id}">${c.title}</option>`).join(''); }
+  function refreshAllReports() { renderAttendanceTable(); }
 
   function renderAttendanceTable() {
     const tbody = document.getElementById('attendanceTableBody');
     const courseFilter = document.getElementById('attendanceCourseFilter').value;
     const statusFilter = document.getElementById('attendanceStatusFilter').value;
     const targetCourses = courseFilter === 'ALL' ? coursesMemory : coursesMemory.filter(c => c.id === courseFilter);
-
     const presentIdsGlobal = new Set(attendanceRecords.filter(r => r.role === 'STUDENT').map(r => r.userId));
-    const activeCount = presentIdsGlobal.size;
-    let totalSchoolAbsentees = 0;
-    for (const stu of allStudentsCache) {
-      if (!presentIdsGlobal.has(stu.nationalCode)) totalSchoolAbsentees++;
-    }
-    const avgPct = allStudentsCache.length ? Math.round((activeCount / allStudentsCache.length) * 100) : 0;
-
+    let totalSchoolAbsentees = 0; for (const stu of allStudentsCache) if (!presentIdsGlobal.has(stu.nationalCode)) totalSchoolAbsentees++;
     document.getElementById('sidebarAbsentBadge').textContent = totalSchoolAbsentees.toLocaleString('fa-IR');
-    document.getElementById('sidebarRateCount').textContent = `${avgPct.toLocaleString('fa-IR')}٪`;
+    document.getElementById('sidebarRateCount').textContent = `${allStudentsCache.length ? Math.round((presentIdsGlobal.size / allStudentsCache.length) * 100) : 0}٪`;
 
     const rows = [];
     for (const crs of targetCourses) {
       const totalSec = Math.max(1, classDurationSeconds.get(crs.id) || 1);
-      const classStudents = getSortedClassStudents(crs.className);
-      const recs = attendanceRecords.filter(r => r.roomId === crs.id && r.role === 'STUDENT');
-      const presentMap = new Map(recs.map(r => [r.userId, r]));
-
-      for (const stu of classStudents) {
-        const rec = presentMap.get(stu.nationalCode);
-        const isPresent = Boolean(rec);
-        if (statusFilter === 'ABSENT' && isPresent) continue;
-        if (statusFilter === 'PRESENT' && !isPresent) continue;
-
-        if (rec) {
-          const pct = Math.min(100, Math.round((rec.secondsPresent / totalSec) * 100));
-          rows.push({
-            fullName: stu.fullName,
-            nationalCode: stu.nationalCode,
-            className: stu.className,
-            present: true,
-            duration: formatDuration(rec.secondsPresent),
-            percent: pct
-          });
-        } else {
-          rows.push({
-            fullName: stu.fullName,
-            nationalCode: stu.nationalCode,
-            className: stu.className,
-            present: false,
-            duration: '۰۰:۰۰',
-            percent: 0
-          });
-        }
+      const presentMap = new Map(attendanceRecords.filter(r => r.roomId === crs.id && r.role === 'STUDENT').map(r => [r.userId, r]));
+      for (const stu of getSortedClassStudents(crs.className)) {
+        const rec = presentMap.get(stu.nationalCode); const isPresent = Boolean(rec);
+        if ((statusFilter === 'ABSENT' && isPresent) || (statusFilter === 'PRESENT' && !isPresent)) continue;
+        rows.push({ fullName: stu.fullName, nationalCode: stu.nationalCode, className: stu.className, present: isPresent, duration: rec ? formatDuration(rec.secondsPresent) : '۰۰:۰۰', percent: rec ? Math.min(100, Math.round((rec.secondsPresent / totalSec) * 100)) : 0 });
       }
     }
-
-    if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">موردی برای نمایش وجود ندارد.</td></tr>`;
-      return;
-    }
-
-    tbody.innerHTML = rows.slice(0, 400).map(r => `
-      <tr class="hover:bg-slate-800/40">
-        <td class="p-3 font-medium text-slate-200">${r.fullName}</td>
-        <td class="p-3 font-mono text-cyan-300" dir="ltr">${r.nationalCode}</td>
-        <td class="p-3">${r.className}</td>
-        <td class="p-3">
-          ${r.present
-            ? `<span class="bg-emerald-950 text-emerald-300 border border-emerald-800/60 px-2.5 py-0.5 rounded-full">حاضر</span>`
-            : `<span class="bg-red-950 text-red-300 border border-red-800/60 px-2.5 py-0.5 rounded-full">غایب</span>`}
-        </td>
-        <td class="p-3 text-slate-300">${r.duration}</td>
-        <td class="p-3 font-bold ${r.percent >= 75 ? 'text-emerald-400' : r.percent > 0 ? 'text-amber-400' : 'text-red-400'}">
-          ${r.percent.toLocaleString('fa-IR')}٪
-        </td>
-      </tr>
-    `).join('');
+    tbody.innerHTML = rows.length
+      ? rows.slice(0, 400).map(r => `<tr class="hover:bg-slate-800/40"><td class="p-3 font-medium text-slate-200">${r.fullName}</td><td class="p-3 font-mono text-cyan-300" dir="ltr">${r.nationalCode}</td><td class="p-3">${r.className}</td><td class="p-3">${r.present ? `<span class="bg-emerald-950 text-emerald-300 border border-emerald-800/60 px-2.5 py-0.5 rounded-full">حاضر</span>` : `<span class="bg-red-950 text-red-300 border border-red-800/60 px-2.5 py-0.5 rounded-full">غایب</span>`}</td><td class="p-3 text-slate-300">${r.duration}</td><td class="p-3 font-bold ${r.percent >= 75 ? 'text-emerald-400' : r.percent > 0 ? 'text-amber-400' : 'text-red-400'}">${r.percent.toLocaleString('fa-IR')}٪</td></tr>`).join('')
+      : `<tr><td colspan="6" class="p-6 text-center text-slate-400">موردی یافت نشد.</td></tr>`;
   }
 
   function exportTableToExcel(tableId, filename) {
     if (typeof XLSX === 'undefined') return showToast('کتابخانه اکسل بارگذاری نشده است.', 'error');
-    const table = document.getElementById(tableId);
-    const wb = XLSX.utils.table_to_book(table, { sheet: 'گزارش' });
-    XLSX.writeFile(wb, filename);
-    showToast('فایل اکسل آماده و دانلود شد.', 'success');
+    XLSX.writeFile(XLSX.utils.table_to_book(document.getElementById(tableId), { sheet: 'گزارش' }), filename);
+    showToast('فایل اکسل دانلود شد.', 'success');
   }
 
-  // --- اتاق کلاس زنده ---
-  let currentRoomId = '';
-  let currentRoomTitle = '';
-  let currentRoomClass = '';
-  let roomInterval = null;
-  let userSecondsInSession = 0;
-  let activeRecord = null;
+  let currentRoomId = '', currentRoomTitle = '', currentRoomClass = '', roomInterval = null, userSecondsInSession = 0, activeRecord = null;
+  let localMediaStream = null, localScreenStream = null, myMicOn = false, myCamOn = false, myScreenOn = false, myHandRaised = false, groupVideoOpen = false;
+  let mediaRecorder = null, recordedChunks = [], lastRecordedVideoBlob = null, isRecording = false, activeStreams = [];
+  let uploadedSlides = [], currentSlideIndex = 0;
 
-  let localMediaStream = null;
-  let localScreenStream = null;
-  let myMicOn = false;
-  let myCamOn = false;
-  let myScreenOn = false;
-  let myHandRaised = false;
-  let groupVideoOpen = false;
-
-  let mediaRecorder = null;
-  let recordedChunks = [];
-  let lastRecordedVideoBlob = null;
-  let isRecording = false;
-  let activeStreams = [];
-
-  let uploadedSlides = [];
-  let currentSlideIndex = 0;
-
-  function formatDuration(sec) {
-    const m = Math.floor(sec / 60).toString().padStart(2, '0');
-    const s = (sec % 60).toString().padStart(2, '0');
-    return `${m}:${s}`;
-  }
+  function formatDuration(sec) { return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
 
   function updateMediaButtonsUI() {
-    const micBtn = document.getElementById('btnMyMic');
-    const micLbl = document.getElementById('lblMyMic');
-    if (myMicOn) {
-      micBtn.classList.replace('bg-slate-800', 'bg-emerald-600');
-      micLbl.textContent = 'میکروفون وصل';
-    } else {
-      micBtn.classList.replace('bg-emerald-600', 'bg-slate-800');
-      micLbl.textContent = 'میکروفون';
-    }
-
-    const camBtn = document.getElementById('btnMyCam');
-    const camLbl = document.getElementById('lblMyCam');
-    if (myCamOn) {
-      camBtn.classList.replace('bg-slate-800', 'bg-emerald-600');
-      camLbl.textContent = 'دوربین روشن';
-    } else {
-      camBtn.classList.replace('bg-emerald-600', 'bg-slate-800');
-      camLbl.textContent = 'دوربین';
-    }
-
-    const scrBtn = document.getElementById('btnMyScreen');
-    const scrLbl = document.getElementById('lblMyScreen');
-    if (myScreenOn) {
-      scrBtn.classList.replace('bg-slate-800', 'bg-cyan-600');
-      scrLbl.textContent = 'در حال اشتراک';
-    } else {
-      scrBtn.classList.replace('bg-cyan-600', 'bg-slate-800');
-      scrLbl.textContent = 'اشتراک صفحه';
-    }
-
-    const handBtn = document.getElementById('btnRaiseHand');
-    const handLbl = document.getElementById('lblRaiseHand');
-    if (myHandRaised) {
-      handBtn.classList.replace('bg-slate-800', 'bg-amber-600');
-      handBtn.classList.replace('text-amber-300', 'text-white');
-      handLbl.textContent = 'دست بالاست';
-    } else {
-      handBtn.classList.replace('bg-amber-600', 'bg-slate-800');
-      handBtn.classList.replace('text-white', 'text-amber-300');
-      handLbl.textContent = 'اجازه صحبت';
-    }
-
-    const stageWrap = document.getElementById('mediaStageWrapper');
-    const localBox = document.getElementById('localVideoBox');
-    const remoteBox = document.getElementById('remoteGroupVideoBox');
-
-    localBox.classList.toggle('hidden', !(myCamOn || myScreenOn));
-    remoteBox.classList.toggle('hidden', !groupVideoOpen);
-    stageWrap.classList.toggle('hidden', !(myCamOn || myScreenOn || groupVideoOpen));
-
-    if (activeRecord) {
-      activeRecord.micOn = myMicOn;
-      activeRecord.camOn = myCamOn;
-      activeRecord.handRaised = myHandRaised;
-      updateLiveParticipantsUI();
-    }
+    document.getElementById('btnMyMic').classList.toggle('bg-emerald-600', myMicOn); document.getElementById('lblMyMic').textContent = myMicOn ? 'میکروفون وصل' : 'میکروفون';
+    document.getElementById('btnMyCam').classList.toggle('bg-emerald-600', myCamOn); document.getElementById('lblMyCam').textContent = myCamOn ? 'دوربین روشن' : 'دوربین';
+    document.getElementById('btnMyScreen').classList.toggle('bg-cyan-600', myScreenOn); document.getElementById('lblMyScreen').textContent = myScreenOn ? 'در حال اشتراک' : 'اشتراک صفحه';
+    document.getElementById('btnRaiseHand').classList.toggle('bg-amber-600', myHandRaised); document.getElementById('lblRaiseHand').textContent = myHandRaised ? 'دست بالاست' : 'اجازه صحبت';
+    document.getElementById('localVideoBox').classList.toggle('hidden', !(myCamOn || myScreenOn));
+    document.getElementById('remoteGroupVideoBox').classList.toggle('hidden', !groupVideoOpen);
+    document.getElementById('mediaStageWrapper').classList.toggle('hidden', !(myCamOn || myScreenOn || groupVideoOpen));
+    if (activeRecord) { activeRecord.micOn = myMicOn; activeRecord.camOn = myCamOn; activeRecord.handRaised = myHandRaised; updateLiveParticipantsUI(); }
   }
 
   async function toggleMyMic() {
     if (!myMicOn) {
       try {
-        if (!localMediaStream) {
-          localMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-        } else if (!localMediaStream.getAudioTracks().length) {
-          const aStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          aStream.getAudioTracks().forEach(t => localMediaStream.addTrack(t));
-        }
-        localMediaStream.getAudioTracks().forEach(t => t.enabled = true);
-        myMicOn = true;
-        showToast('میکروفون شما فعال شد.', 'success');
-      } catch (e) {
-        showToast('دسترسی به میکروفون تایید نشد.', 'error');
-      }
-    } else {
-      if (localMediaStream) localMediaStream.getAudioTracks().forEach(t => t.enabled = false);
-      myMicOn = false;
-      showToast('میکروفون قطع شد.', 'info');
-    }
+        if (!localMediaStream) localMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        else if (!localMediaStream.getAudioTracks().length) { const a = await navigator.mediaDevices.getUserMedia({ audio: true }); a.getAudioTracks().forEach(t => localMediaStream.addTrack(t)); }
+        localMediaStream.getAudioTracks().forEach(t => t.enabled = true); myMicOn = true; showToast('میکروفون فعال شد.', 'success');
+      } catch (e) { showToast('دسترسی به میکروفون تایید نشد.', 'error'); }
+    } else { if (localMediaStream) localMediaStream.getAudioTracks().forEach(t => t.enabled = false); myMicOn = false; showToast('میکروفون قطع شد.', 'info'); }
     updateMediaButtonsUI();
   }
 
@@ -2168,22 +1839,12 @@
     const videoEl = document.getElementById('localVideoElement');
     if (!myCamOn) {
       try {
-        const vStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: myMicOn });
         if (localMediaStream) localMediaStream.getVideoTracks().forEach(t => t.stop());
-        localMediaStream = vStream;
-        videoEl.srcObject = localMediaStream;
-        document.getElementById('localVideoBadge').textContent = `📹 تصویر زنده: ${currentUser.fullName}`;
-        myCamOn = true;
-        myScreenOn = false;
-        showToast('دوربین روشن شد.', 'success');
-      } catch (e) {
-        showToast('دسترسی به دوربین تایید نشد.', 'error');
-      }
-    } else {
-      if (localMediaStream) localMediaStream.getVideoTracks().forEach(t => t.stop());
-      if (!myScreenOn) videoEl.srcObject = null;
-      myCamOn = false;
-    }
+        localMediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: myMicOn });
+        videoEl.srcObject = localMediaStream; document.getElementById('localVideoBadge').textContent = `📹 تصویر زنده: ${currentUser.fullName}`;
+        myCamOn = true; myScreenOn = false; showToast('دوربین روشن شد.', 'success');
+      } catch (e) { showToast('دسترسی به دوربین تایید نشد.', 'error'); }
+    } else { if (localMediaStream) localMediaStream.getVideoTracks().forEach(t => t.stop()); if (!myScreenOn) videoEl.srcObject = null; myCamOn = false; }
     updateMediaButtonsUI();
   }
 
@@ -2192,283 +1853,140 @@
     if (!myScreenOn) {
       try {
         localScreenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
-        videoEl.srcObject = localScreenStream;
-        document.getElementById('localVideoBadge').textContent = `🖥️ اشتراک صفحه: ${currentUser.fullName}`;
-        myScreenOn = true;
-        myCamOn = false;
-        localScreenStream.getVideoTracks()[0].onended = () => {
-          myScreenOn = false;
-          videoEl.srcObject = null;
-          updateMediaButtonsUI();
-        };
+        videoEl.srcObject = localScreenStream; document.getElementById('localVideoBadge').textContent = `🖥️ اشتراک صفحه: ${currentUser.fullName}`;
+        myScreenOn = true; myCamOn = false;
+        localScreenStream.getVideoTracks()[0].onended = () => { myScreenOn = false; videoEl.srcObject = null; updateMediaButtonsUI(); };
       } catch (e) {}
-    } else {
-      if (localScreenStream) {
-        localScreenStream.getTracks().forEach(t => t.stop());
-        localScreenStream = null;
-      }
-      videoEl.srcObject = null;
-      myScreenOn = false;
-    }
+    } else { if (localScreenStream) { localScreenStream.getTracks().forEach(t => t.stop()); localScreenStream = null; } videoEl.srcObject = null; myScreenOn = false; }
     updateMediaButtonsUI();
   }
 
-  function toggleRaiseHand() {
-    myHandRaised = !myHandRaised;
-    updateMediaButtonsUI();
-    showToast(myHandRaised ? 'درخواست اجازه صحبت ثبت شد.' : 'دست شما پایین آورده شد.', 'info');
-  }
+  function toggleRaiseHand() { myHandRaised = !myHandRaised; updateMediaButtonsUI(); showToast(myHandRaised ? 'درخواست صحبت ثبت شد.' : 'دست پایین آورده شد.', 'info'); }
 
   function muteAllStudents() {
-    attendanceRecords.forEach(r => {
-      if (r.roomId === currentRoomId && r.role === 'STUDENT') r.micOn = false;
-    });
+    attendanceRecords.forEach(r => { if (r.roomId === currentRoomId && r.role === 'STUDENT') r.micOn = false; });
     if (currentUser.role === 'STUDENT' && myMicOn) toggleMyMic();
-    updateLiveParticipantsUI();
-    showToast('صدای تمام دانش‌آموزان کلاس بسته شد.', 'info');
+    updateLiveParticipantsUI(); showToast('صدای همه دانش‌آموزان بسته شد.', 'info');
   }
 
   function toggleRoomVideoGrid() {
-    const remoteBox = document.getElementById('remoteGroupVideoBox');
-    const btn = document.getElementById('btnRoomStream');
+    const remoteBox = document.getElementById('remoteGroupVideoBox'); const btn = document.getElementById('btnRoomStream');
     if (!groupVideoOpen) {
       groupVideoOpen = true;
-      const safeRoom = `NobelMeet${currentRoomId.replace(/[^a-zA-Z0-9]/g, '')}`;
-      const label = encodeURIComponent(currentUser.fullName);
-      remoteBox.innerHTML = `<iframe allow="camera; microphone; fullscreen; display-capture; autoplay" src="https://vdo.ninja/?room=${safeRoom}&label=${label}&autostart&cleanoutput" class="w-full h-full border-0"></iframe>`;
+      remoteBox.innerHTML = `<iframe allow="camera; microphone; fullscreen; display-capture; autoplay" src="https://vdo.ninja/?room=NobelMeet${currentRoomId.replace(/[^a-zA-Z0-9]/g, '')}&label=${encodeURIComponent(currentUser.fullName)}&autostart&cleanoutput" class="w-full h-full border-0"></iframe>`;
       btn.textContent = 'بستن اتاق گروهی';
-      btn.classList.replace('bg-indigo-600', 'bg-slate-700');
-    } else {
-      groupVideoOpen = false;
-      remoteBox.innerHTML = '';
-      btn.textContent = '🌐 اتاق گروهی';
-      btn.classList.replace('bg-slate-700', 'bg-indigo-600');
-    }
+    } else { groupVideoOpen = false; remoteBox.innerHTML = ''; btn.textContent = '🌐 اتاق گروهی'; }
     updateMediaButtonsUI();
   }
 
   function stopAllLocalMedia() {
-    if (localMediaStream) {
-      localMediaStream.getTracks().forEach(t => t.stop());
-      localMediaStream = null;
-    }
-    if (localScreenStream) {
-      localScreenStream.getTracks().forEach(t => t.stop());
-      localScreenStream = null;
-    }
-    myMicOn = false;
-    myCamOn = false;
-    myScreenOn = false;
-    myHandRaised = false;
-    groupVideoOpen = false;
-    updateMediaButtonsUI();
+    if (localMediaStream) { localMediaStream.getTracks().forEach(t => t.stop()); localMediaStream = null; }
+    if (localScreenStream) { localScreenStream.getTracks().forEach(t => t.stop()); localScreenStream = null; }
+    myMicOn = false; myCamOn = false; myScreenOn = false; myHandRaised = false; groupVideoOpen = false; updateMediaButtonsUI();
   }
 
   function switchRoomStage(stage) {
     document.getElementById('roomStage-board').classList.toggle('hidden', stage !== 'board');
     document.getElementById('roomStage-slides').classList.toggle('hidden', stage !== 'slides');
+    document.getElementById('stageBtn-board').classList.toggle('bg-indigo-600', stage === 'board');
+    document.getElementById('stageBtn-slides').classList.toggle('bg-indigo-600', stage === 'slides');
+  }
 
-    const bBtn = document.getElementById('stageBtn-board');
-    const sBtn = document.getElementById('stageBtn-slides');
-    if (stage === 'board') {
-      bBtn.classList.add('bg-indigo-600', 'text-white', 'font-bold');
-      bBtn.classList.remove('bg-slate-800', 'text-slate-300');
-      sBtn.classList.remove('bg-indigo-600', 'text-white', 'font-bold');
-      sBtn.classList.add('bg-slate-800', 'text-slate-300');
-    } else {
-      sBtn.classList.add('bg-indigo-600', 'text-white', 'font-bold');
-      sBtn.classList.remove('bg-slate-800', 'text-slate-300');
-      bBtn.classList.remove('bg-indigo-600', 'text-white', 'font-bold');
-      bBtn.classList.add('bg-slate-800', 'text-slate-300');
-    }
+  function findActiveScheduleSubject(className) {
+    const now = new Date();
+    const faDayMap = { 6: 'شنبه', 0: 'یکشنبه', 1: 'دوشنبه', 2: 'سه‌شنبه', 3: 'چهارشنبه' };
+    const todayFa = faDayMap[now.getDay()]; if (!todayFa) return null;
+    const cur = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    const m = weeklyScheduleEntries.find(s => s.className === className && s.day === todayFa && cur >= s.startTime && cur <= s.endTime);
+    return m ? m.subject : null;
   }
 
   function enterLiveRoom(roomId, title, className) {
-    currentRoomId = roomId;
-    currentRoomTitle = title;
-    currentRoomClass = className || 'عمومی';
-    userSecondsInSession = 0;
-    roomChatHistory = [];
-
-    document.getElementById('dashboardView').classList.add('hidden');
-    document.getElementById('liveRoomView').classList.remove('hidden');
-    document.getElementById('liveRoomTitle').textContent = `کلاس زنده: ${title} (${currentUser.fullName})`;
+    currentRoomId = roomId; currentRoomClass = className || 'عمومی';
+    const scheduledSub = findActiveScheduleSubject(currentRoomClass);
+    currentRoomTitle = scheduledSub ? `${title} - درس ${scheduledSub}` : title;
+    userSecondsInSession = 0; roomChatHistory = [];
+    document.getElementById('dashboardView').classList.add('hidden'); document.getElementById('liveRoomView').classList.remove('hidden');
+    document.getElementById('liveRoomTitle').textContent = `کلاس زنده: ${currentRoomTitle} (${currentUser.fullName})`;
     document.getElementById('sessionNotesInput').value = '';
-    document.getElementById('chatMessages').innerHTML =
-      `<div class="bg-slate-900 p-2.5 rounded-xl text-slate-300">به کلاس خوش آمدید.</div>`;
+    document.getElementById('chatMessages').innerHTML = `<div class="bg-slate-900 p-2.5 rounded-xl text-slate-300">به کلاس خوش آمدید.</div>`;
+    if (!scheduledSub && weeklyScheduleEntries.some(s => s.className === currentRoomClass)) showToast('خارج از ساعت زنگ ثبت‌شده در برنامه هفتگی است.', 'info');
 
-    const nowTime = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+    const persianDayNum = Number(new Date().toLocaleDateString('en-US-u-ca-persian', { day: 'numeric' })) || 1;
     const userId = currentUser.nationalCode || currentUser.phoneNumber;
-
     activeRecord = attendanceRecords.find(r => r.roomId === roomId && r.userId === userId);
     if (!activeRecord) {
-      activeRecord = {
-        roomId,
-        courseTitle: title,
-        className: currentRoomClass,
-        userId,
-        fullName: currentUser.fullName,
-        role: currentUser.role,
-        joinTime: nowTime,
-        leaveTime: 'در حال حضور',
-        secondsPresent: 0
-      };
+      activeRecord = { roomId, courseTitle: currentRoomTitle, className: currentRoomClass, userId, fullName: currentUser.fullName, role: currentUser.role, joinTime: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }), leaveTime: 'در حال حضور', persianDayOfMonth: persianDayNum, secondsPresent: 0 };
       attendanceRecords.push(activeRecord);
-    } else {
-      activeRecord.leaveTime = 'در حال حضور';
-    }
-
+    } else { activeRecord.leaveTime = 'در حال حضور'; activeRecord.persianDayOfMonth = persianDayNum; }
     if (!classDurationSeconds.has(roomId)) classDurationSeconds.set(roomId, 1);
 
-    updateMediaButtonsUI();
-    switchRoomStage('board');
-    initWhiteboard();
-    updateLiveParticipantsUI();
-
+    updateMediaButtonsUI(); switchRoomStage('board'); initWhiteboard(); updateLiveParticipantsUI();
     clearInterval(roomInterval);
     roomInterval = setInterval(() => {
-      userSecondsInSession++;
-      activeRecord.secondsPresent = (activeRecord.secondsPresent || 0) + 1;
-
+      userSecondsInSession++; activeRecord.secondsPresent = (activeRecord.secondsPresent || 0) + 1;
       const totalClassSec = Math.max(classDurationSeconds.get(roomId) || 1, activeRecord.secondsPresent);
       classDurationSeconds.set(roomId, totalClassSec);
-
       const pct = Math.min(100, Math.round((activeRecord.secondsPresent / totalClassSec) * 100));
-      document.getElementById('liveTimerDisplay').textContent =
-        `زمان حضور شما: ${formatDuration(activeRecord.secondsPresent)} (${pct.toLocaleString('fa-IR')}٪ حضور)`;
-
-      if (userSecondsInSession % 5 === 0) {
-        saveAllMetadata();
-        updateLiveParticipantsUI();
-      }
+      document.getElementById('liveTimerDisplay').textContent = `زمان حضور شما: ${formatDuration(activeRecord.secondsPresent)} (${pct.toLocaleString('fa-IR')}٪ حضور)`;
+      if (userSecondsInSession % 5 === 0) { saveAllMetadata(); updateLiveParticipantsUI(); }
     }, 1000);
   }
 
   function generateAiHandoutFromChat(showAlert = false) {
     const notesBox = document.getElementById('sessionNotesInput');
-    const teacherOnlyMessages = roomChatHistory.filter(
-      msg => msg.role === 'TEACHER' || msg.role === 'ADMIN' || msg.role === 'VICE'
-    );
-
-    if (!teacherOnlyMessages.length) {
-      if (showAlert) showToast('هنوز مطلبی توسط دبیر در چت کلاس نوشته نشده است.', 'error');
-      return notesBox.value.trim() || 'جزوه تصویری تخته سفید این جلسه ثبت شد.';
+    const teacherMsgs = roomChatHistory.filter(m => m.role === 'TEACHER' || m.role === 'ADMIN' || m.role === 'VICE');
+    if (!teacherMsgs.length) { if (showAlert) showToast('مطالبی توسط دبیر در چت نوشته نشده است.', 'error'); return notesBox.value.trim() || 'جزوه تصویری تخته سفید این جلسه ثبت شد.'; }
+    const topics = [], homeworks = [];
+    for (const m of teacherMsgs) {
+      const c = m.text.trim(); if (!c) continue;
+      if (/(تکلیف|تمرین|صفحه|حل کنید|بنویسید|امتحان|پرسش|سوال)/.test(c)) homeworks.push(`• ${c}`);
+      else topics.push(`• ${c}`);
     }
-
-    const lessonTopics = [];
-    const homeworkItems = [];
-
-    for (const msg of teacherOnlyMessages) {
-      const clean = msg.text.trim();
-      if (!clean) continue;
-      if (/(تکلیف|تمرین|صفحه|حل کنید|بنویسید|امتحان|پرسش|سوال)/.test(clean)) {
-        homeworkItems.push(`• ${clean}`);
-      } else {
-        lessonTopics.push(`• ${clean}`);
-      }
-    }
-
-    const dateStr = new Date().toLocaleDateString('fa-IR');
-    const teacherName = teacherOnlyMessages[0].sender || 'دبیر درس';
-    let structuredHandout = `📘 جزوه هوشمند جلسه: ${currentRoomTitle}\n`;
-    structuredHandout += `👨‍🏫 مدرس: ${teacherName} | 📅 تاریخ: ${dateStr}\n`;
-    structuredHandout += `────────────────────────────────────\n`;
-
-    if (lessonTopics.length) structuredHandout += `📌 مطالب تدریس‌شده توسط معلم:\n${lessonTopics.join('\n')}\n\n`;
-    if (homeworkItems.length) structuredHandout += `📝 تکالیف اعلام‌شده توسط معلم:\n${homeworkItems.join('\n')}\n`;
-
-    notesBox.value = structuredHandout.trim();
-    if (showAlert) showToast('جزوه هوشمند فقط از مطالب معلم استخراج شد.', 'success');
+    let out = `📘 جزوه هوشمند جلسه: ${currentRoomTitle}\n👨‍🏫 مدرس: ${teacherMsgs[0].sender || 'دبیر'} | 📅 ${new Date().toLocaleDateString('fa-IR')}\n────────────────────────────────────\n`;
+    if (topics.length) out += `📌 مطالب تدریس‌شده:\n${topics.join('\n')}\n\n`;
+    if (homeworks.length) out += `📝 تکالیف:\n${homeworks.join('\n')}\n`;
+    notesBox.value = out.trim();
+    if (showAlert) showToast('جزوه هوشمند استخراج شد.', 'success');
     return notesBox.value;
   }
 
   function handleSlideUpload(e) {
-    const files = Array.from(e.target.files || []);
-    if (!files.length) return;
-
-    uploadedSlides = files.map(file => ({
-      type: file.type === 'application/pdf' ? 'pdf' : 'image',
-      url: URL.createObjectURL(file),
-      name: file.name
-    }));
-    currentSlideIndex = 0;
-
-    switchRoomStage('slides');
-    document.getElementById('slideEmptyHint').classList.add('hidden');
-    document.getElementById('slideViewerArea').classList.remove('hidden');
-    document.getElementById('slideNavControls').classList.remove('hidden');
+    const files = Array.from(e.target.files || []); if (!files.length) return;
+    uploadedSlides = files.map(file => ({ type: file.type === 'application/pdf' ? 'pdf' : 'image', url: URL.createObjectURL(file), name: file.name }));
+    currentSlideIndex = 0; switchRoomStage('slides');
+    document.getElementById('slideEmptyHint').classList.add('hidden'); document.getElementById('slideViewerArea').classList.remove('hidden'); document.getElementById('slideNavControls').classList.remove('hidden');
     renderCurrentSlide();
   }
 
   function renderCurrentSlide() {
     if (!uploadedSlides.length) return;
     const item = uploadedSlides[currentSlideIndex];
-    const imgEl = document.getElementById('slideImageDisplay');
-    const pdfEl = document.getElementById('slidePdfDisplay');
-
-    document.getElementById('slidePageIndicator').textContent =
-      `صفحه ${(currentSlideIndex + 1).toLocaleString('fa-IR')} از ${uploadedSlides.length.toLocaleString('fa-IR')}`;
-
-    if (item.type === 'pdf') {
-      imgEl.classList.add('hidden');
-      pdfEl.classList.remove('hidden');
-      pdfEl.src = item.url;
-    } else {
-      pdfEl.classList.add('hidden');
-      imgEl.classList.remove('hidden');
-      imgEl.src = item.url;
-    }
+    document.getElementById('slidePageIndicator').textContent = `صفحه ${(currentSlideIndex + 1).toLocaleString('fa-IR')} از ${uploadedSlides.length.toLocaleString('fa-IR')}`;
+    document.getElementById('slideImageDisplay').classList.toggle('hidden', item.type === 'pdf');
+    document.getElementById('slidePdfDisplay').classList.toggle('hidden', item.type !== 'pdf');
+    if (item.type === 'pdf') document.getElementById('slidePdfDisplay').src = item.url;
+    else document.getElementById('slideImageDisplay').src = item.url;
   }
 
-  function changeSlide(delta) {
-    if (!uploadedSlides.length) return;
-    const next = currentSlideIndex + delta;
-    if (next >= 0 && next < uploadedSlides.length) {
-      currentSlideIndex = next;
-      renderCurrentSlide();
-    }
-  }
-
-  function closeSlideViewer() {
-    uploadedSlides = [];
-    document.getElementById('slideViewerArea').classList.add('hidden');
-    document.getElementById('slideNavControls').classList.add('hidden');
-    document.getElementById('slideEmptyHint').classList.remove('hidden');
-  }
+  function changeSlide(delta) { const n = currentSlideIndex + delta; if (n >= 0 && n < uploadedSlides.length) { currentSlideIndex = n; renderCurrentSlide(); } }
+  function closeSlideViewer() { uploadedSlides = []; document.getElementById('slideViewerArea').classList.add('hidden'); document.getElementById('slideNavControls').classList.add('hidden'); document.getElementById('slideEmptyHint').classList.remove('hidden'); }
 
   function updateLiveParticipantsUI() {
-    const listEl = document.getElementById('liveParticipantsList');
     const totalClassSec = Math.max(1, classDurationSeconds.get(currentRoomId) || 1);
-    const roomRecs = attendanceRecords.filter(r => r.roomId === currentRoomId);
-
-    listEl.innerHTML = roomRecs.map(r => {
+    document.getElementById('liveParticipantsList').innerHTML = attendanceRecords.filter(r => r.roomId === currentRoomId).map(r => {
       const pct = Math.min(100, Math.round((r.secondsPresent / totalClassSec) * 100));
-      return `
-        <div class="bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-1">
-          <div class="flex items-center gap-1.5 truncate">
-            <span>${r.handRaised ? '✋' : (r.micOn ? '🎙️' : '🔇')}</span>
-            <span class="text-slate-200 truncate max-w-[100px]">${r.fullName}</span>
-          </div>
-          <span class="text-emerald-400 font-bold">${pct.toLocaleString('fa-IR')}٪</span>
-        </div>
-      `;
+      return `<div class="bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-1"><div class="flex items-center gap-1.5 truncate"><span>${r.handRaised ? '✋' : (r.micOn ? '🎙️' : '🔇')}</span><span class="text-slate-200 truncate max-w-[100px]">${r.fullName}</span></div><span class="text-emerald-400 font-bold">${pct.toLocaleString('fa-IR')}٪</span></div>`;
     }).join('');
   }
 
   function stopMediaRecorderSafe() {
     return new Promise((resolve) => {
-      if (!isRecording || !mediaRecorder) {
-        resolve(lastRecordedVideoBlob);
-        return;
-      }
+      if (!isRecording || !mediaRecorder) { resolve(lastRecordedVideoBlob); return; }
       mediaRecorder.onstop = () => {
-        const mimeType = mediaRecorder.mimeType || 'video/webm';
-        lastRecordedVideoBlob = new Blob(recordedChunks, { type: mimeType });
-        isRecording = false;
-        const btn = document.getElementById('recordBtn');
-        btn.textContent = '⏺ ضبط کلاس';
-        activeStreams.forEach(s => s.getTracks().forEach(t => t.stop()));
-        activeStreams = [];
+        lastRecordedVideoBlob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'video/webm' });
+        isRecording = false; document.getElementById('recordBtn').textContent = '⏺ ضبط کلاس';
+        activeStreams.forEach(s => s.getTracks().forEach(t => t.stop())); activeStreams = [];
         resolve(lastRecordedVideoBlob);
       };
       mediaRecorder.stop();
@@ -2476,68 +1994,37 @@
   }
 
   async function leaveLiveRoom() {
-    clearInterval(roomInterval);
-    stopAllLocalMedia();
-    if (activeRecord) {
-      activeRecord.leaveTime = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
-      saveAllMetadata();
-    }
+    clearInterval(roomInterval); stopAllLocalMedia();
+    if (activeRecord) { activeRecord.leaveTime = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }); saveAllMetadata(); }
     if (isRecording) await stopMediaRecorderSafe();
     document.getElementById('remoteGroupVideoBox').innerHTML = '';
-    document.getElementById('liveRoomView').classList.add('hidden');
-    document.getElementById('dashboardView').classList.remove('hidden');
-
+    document.getElementById('liveRoomView').classList.add('hidden'); document.getElementById('dashboardView').classList.remove('hidden');
     if (currentUser.role === 'ADMIN' || currentUser.role === 'VICE') refreshAllReports();
-    updateStatsHeader();
-    await renderCoursesGrid();
-    renderArchivesGrid();
+    updateStatsHeader(); await renderCoursesGrid(); renderArchivesGrid();
   }
 
   async function toggleRecording() {
     const btn = document.getElementById('recordBtn');
     if (!isRecording) {
-      recordedChunks = [];
-      lastRecordedVideoBlob = null;
-      activeStreams = [];
-
+      recordedChunks = []; lastRecordedVideoBlob = null; activeStreams = [];
       let finalStream = null;
-      try {
-        if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) {
-          const displayStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
-          activeStreams.push(displayStream);
-          finalStream = displayStream;
-        }
-      } catch (e) { finalStream = null; }
-
+      try { if (navigator.mediaDevices?.getDisplayMedia) { const ds = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }); activeStreams.push(ds); finalStream = ds; } } catch (e) {}
       if (!finalStream) {
         try {
-          const canvas = document.getElementById('whiteboardCanvas');
-          const canvasStream = canvas.captureStream(15);
-          activeStreams.push(canvasStream);
-          try {
-            const micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            activeStreams.push(micStream);
-            finalStream = new MediaStream([...canvasStream.getVideoTracks(), ...micStream.getAudioTracks()]);
-          } catch (micErr) { finalStream = canvasStream; }
-        } catch (err) { return showToast('مرورگر اجازه ضبط ویدیو را نداد.', 'error'); }
+          const cs = document.getElementById('whiteboardCanvas').captureStream(15); activeStreams.push(cs);
+          try { const ms = await navigator.mediaDevices.getUserMedia({ audio: true }); activeStreams.push(ms); finalStream = new MediaStream([...cs.getVideoTracks(), ...ms.getAudioTracks()]); } catch (e) { finalStream = cs; }
+        } catch (err) { return showToast('مرورگر اجازه ضبط نداد.', 'error'); }
       }
-
       try {
         mediaRecorder = new MediaRecorder(finalStream);
-        mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
-        mediaRecorder.start(1000);
-        isRecording = true;
-        btn.textContent = '⏹ توقف ضبط';
+        mediaRecorder.ondataavailable = (e) => { if (e.data?.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.start(1000); isRecording = true; btn.textContent = '⏹ توقف ضبط';
         showToast('ضبط کلاس آغاز شد.', 'info');
-      } catch (recErr) { showToast('خطا در شروع ضبط ویدیو.', 'error'); }
+      } catch (recErr) { showToast('خطا در شروع ضبط.', 'error'); }
     } else {
       const blob = await stopMediaRecorderSafe();
       if (blob && blob.size > 0) {
-        const tempUrl = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = tempUrl;
-        a.download = `ضبط-کلاس-${currentRoomTitle}.webm`;
-        a.click();
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `ضبط-کلاس-${currentRoomTitle}.webm`; a.click();
         showToast('ضبط متوقف شد و ویدیو دانلود گردید.', 'success');
       }
     }
@@ -2545,197 +2032,78 @@
 
   async function endAndSaveClassSession() {
     const videoBlob = await stopMediaRecorderSafe();
-    const canvas = document.getElementById('whiteboardCanvas');
-    const boardImage = canvas.toDataURL('image/png');
+    const boardImage = document.getElementById('whiteboardCanvas').toDataURL('image/png');
     const aiHandoutText = generateAiHandoutFromChat(false);
-    const dateStr = new Date().toLocaleDateString('fa-IR');
-
-    const archiveObj = {
-      id: 'arc-' + Date.now(),
-      createdAt: Date.now(),
-      roomId: currentRoomId,
-      courseTitle: currentRoomTitle,
-      className: currentRoomClass,
-      date: dateStr,
-      notes: aiHandoutText,
-      boardImage,
-      videoBlob: videoBlob || null,
-      videoUrl: videoBlob ? URL.createObjectURL(videoBlob) : null
-    };
-
+    const archiveObj = { id: 'arc-' + Date.now(), createdAt: Date.now(), roomId: currentRoomId, courseTitle: currentRoomTitle, className: currentRoomClass, date: new Date().toLocaleDateString('fa-IR'), notes: aiHandoutText, boardImage, videoBlob: videoBlob || null, videoUrl: videoBlob ? URL.createObjectURL(videoBlob) : null };
     sessionArchives.unshift(archiveObj);
     if (db) {
-      try {
-        const tx = db.transaction('archives', 'readwrite');
-        const toStore = { ...archiveObj };
-        delete toStore.videoUrl;
-        tx.objectStore('archives').put(toStore);
-        await new Promise((r) => { tx.oncomplete = r; tx.onerror = r; });
-      } catch (e) {}
+      try { const tx = db.transaction('archives', 'readwrite'); const s = { ...archiveObj }; delete s.videoUrl; tx.objectStore('archives').put(s); await new Promise((r) => { tx.oncomplete = r; tx.onerror = r; }); } catch (e) {}
     }
-
-    lastRecordedVideoBlob = null;
-    saveAllMetadata();
-    updateStatsHeader();
-    showToast('جلسه پایان یافت و جزوه + ویدیو منتشر شد.', 'success');
+    lastRecordedVideoBlob = null; saveAllMetadata(); updateStatsHeader();
+    pushNotification('جزوه و ویدیوی جلسه منتشر شد', `جزوه هوشمند «${currentRoomTitle}» در آرشیو قرار گرفت.`, currentRoomClass);
+    showToast('جلسه پایان یافت و منتشر شد.', 'success');
     await leaveLiveRoom();
   }
 
   async function deleteArchiveItem(archiveId) {
-    if (!confirm('آیا از حذف دائمی این ویدیو و جزوه از آرشیو مطمئن هستید؟')) return;
+    if (!confirm('آیا از حذف دائمی این آیتم از آرشیو مطمئن هستید؟')) return;
     sessionArchives = sessionArchives.filter(a => a.id !== archiveId);
-    if (db) {
-      try {
-        const tx = db.transaction('archives', 'readwrite');
-        tx.objectStore('archives').delete(archiveId);
-      } catch (e) {}
-    }
-    updateStatsHeader();
-    renderArchivesGrid();
-    showToast('آیتم از آرشیو حذف شد.', 'info');
+    if (db) { try { db.transaction('archives', 'readwrite').objectStore('archives').delete(archiveId); } catch (e) {} }
+    updateStatsHeader(); renderArchivesGrid(); showToast('آیتم حذف شد.', 'info');
   }
 
   function renderArchivesGrid() {
-    const grid = document.getElementById('archivesGrid');
     const isManager = (currentUser && (currentUser.role === 'ADMIN' || currentUser.role === 'VICE'));
-    let list = sessionArchives;
-
-    if (!list.length) {
-      grid.innerHTML = `<div class="col-span-full text-xs text-slate-400 bg-slate-900/60 border border-slate-800 rounded-xl p-6 text-center">هنوز جلسه‌ای در آرشیو ثبت نشده است.</div>`;
-      return;
-    }
-
-    grid.innerHTML = list.map((a, idx) => `
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
-        <div>
-          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2">
-            <span class="bg-indigo-950 text-cyan-300 px-2 py-0.5 rounded-full">کلاس ${a.className}</span>
-            <div class="flex items-center gap-2">
-              <span>${a.date}</span>
-              ${isManager ? `<button onclick="deleteArchiveItem('${a.id}')" class="bg-red-950 hover:bg-red-900 text-red-300 px-2 py-0.5 rounded-lg text-[10px] font-bold">🗑️ حذف</button>` : ''}
-            </div>
-          </div>
-          <h3 class="font-bold text-sm text-slate-100">${a.courseTitle}</h3>
-          <p class="text-xs text-slate-300 mt-2 whitespace-pre-line line-clamp-4 bg-slate-950/70 p-2.5 rounded-xl border border-slate-800/80">${a.notes}</p>
-        </div>
-        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800 text-[11px]">
-          <button onclick="downloadArchiveHandout(${idx})" class="bg-amber-600 hover:bg-amber-500 text-white py-2 rounded-xl font-bold">📄 دانلود جزوه AI</button>
-          ${a.videoUrl
-            ? `<a href="${a.videoUrl}" download="${a.courseTitle}.webm" class="bg-rose-600 hover:bg-rose-500 text-white py-2 rounded-xl font-bold text-center">🎬 دانلود ویدیو</a>`
-            : `<button onclick="showToast('برای این جلسه ویدیو ضبط نشده است.', 'info')" class="bg-slate-800 text-slate-400 py-2 rounded-xl">بدون ویدیو</button>`}
-        </div>
-      </div>
-    `).join('');
+    document.getElementById('archivesGrid').innerHTML = sessionArchives.length
+      ? sessionArchives.map((a, idx) => `<div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3"><div><div class="flex items-center justify-between text-[11px] text-slate-400 mb-2"><span class="bg-indigo-950 text-cyan-300 px-2 py-0.5 rounded-full">کلاس ${a.className}</span><div class="flex items-center gap-2"><span>${a.date}</span>${isManager ? `<button onclick="deleteArchiveItem('${a.id}')" class="bg-red-950 hover:bg-red-900 text-red-300 px-2 py-0.5 rounded-lg text-[10px] font-bold">🗑️ حذف</button>` : ''}</div></div><h3 class="font-bold text-sm text-slate-100">${a.courseTitle}</h3><p class="text-xs text-slate-300 mt-2 whitespace-pre-line line-clamp-4 bg-slate-950/70 p-2.5 rounded-xl border border-slate-800/80">${a.notes}</p></div><div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800 text-[11px]"><button onclick="downloadArchiveHandout(${idx})" class="bg-amber-600 hover:bg-amber-500 text-white py-2 rounded-xl font-bold">📄 دانلود جزوه AI</button>${a.videoUrl ? `<a href="${a.videoUrl}" download="${a.courseTitle}.webm" class="bg-rose-600 hover:bg-rose-500 text-white py-2 rounded-xl font-bold text-center">🎬 دانلود ویدیو</a>` : `<button onclick="showToast('ویدیو ضبط نشده است.', 'info')" class="bg-slate-800 text-slate-400 py-2 rounded-xl">بدون ویدیو</button>`}</div></div>`).join('')
+      : `<div class="col-span-full text-xs text-slate-400 bg-slate-900/60 border border-slate-800 rounded-xl p-6 text-center">هنوز جلسه‌ای در آرشیو ثبت نشده است.</div>`;
   }
 
   function downloadArchiveHandout(index) {
-    const a = sessionArchives[index];
-    if (!a) return;
-    const htmlContent = `
-      <html lang="fa" dir="rtl"><head><meta charset="UTF-8"><title>جزوه هوشمند ${a.courseTitle}</title></head>
-      <body style="font-family:Tahoma,sans-serif;padding:24px;line-height:1.8;">
-        <h2>جزوه هوشمند درسی: ${a.courseTitle} (کلاس ${a.className})</h2>
-        <p><b>تاریخ جلسه:</b> ${a.date}</p><hr/>
-        <div style="white-space:pre-wrap;background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #cbd5e1;">${a.notes}</div>
-        <h3>تصویر تخته سفید کلاس:</h3>
-        <img src="${a.boardImage}" style="max-width:100%;border-radius:12px;background:#0b0e17;"/>
-      </body></html>`;
-    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `جزوه-هوشمند-${a.courseTitle}.html`;
-    link.click();
+    const a = sessionArchives[index]; if (!a) return;
+    const html = `<html lang="fa" dir="rtl"><head><meta charset="UTF-8"><title>جزوه ${a.courseTitle}</title></head><body style="font-family:Tahoma,sans-serif;padding:24px;line-height:1.8;"><h2>جزوه هوشمند: ${a.courseTitle} (کلاس ${a.className})</h2><p><b>تاریخ:</b> ${a.date}</p><hr/><div style="white-space:pre-wrap;background:#f8fafc;padding:16px;border-radius:12px;">${a.notes}</div><img src="${a.boardImage}" style="max-width:100%;margin-top:12px;border-radius:12px;background:#0b0e17;"/></body></html>`;
+    const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' })); link.download = `جزوه-${a.courseTitle}.html`; link.click();
   }
 
   let penColor = '#ffffff';
   function setPenColor(c) { penColor = c; }
 
   function initWhiteboard() {
-    const canvas = document.getElementById('whiteboardCanvas');
-    const ctx = canvas.getContext('2d');
-    canvas.width = canvas.offsetWidth;
-    canvas.height = canvas.offsetHeight;
-    ctx.fillStyle = '#090d16';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const canvas = document.getElementById('whiteboardCanvas'); const ctx = canvas.getContext('2d');
+    canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight;
+    ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     let drawing = false;
-
-    const getPos = (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return { x: clientX - rect.left, y: clientY - rect.top };
-    };
-
+    const getPos = (e) => { const r = canvas.getBoundingClientRect(); const cx = e.touches ? e.touches[0].clientX : e.clientX; const cy = e.touches ? e.touches[0].clientY : e.clientY; return { x: cx - r.left, y: cy - r.top }; };
     const start = (e) => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
-    const move = (e) => {
-      if (!drawing) return;
-      const p = getPos(e);
-      ctx.strokeStyle = penColor;
-      ctx.lineWidth = 2.5;
-      ctx.lineCap = 'round';
-      ctx.lineTo(p.x, p.y);
-      ctx.stroke();
-    };
+    const move = (e) => { if (!drawing) return; const p = getPos(e); ctx.strokeStyle = penColor; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineTo(p.x, p.y); ctx.stroke(); };
     const stop = () => { drawing = false; };
-
     canvas.onmousedown = start; canvas.onmousemove = move; canvas.onmouseup = stop;
     canvas.ontouchstart = start; canvas.ontouchmove = move; canvas.ontouchend = stop;
   }
 
-  function clearCanvas() {
-    const canvas = document.getElementById('whiteboardCanvas');
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#090d16';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-  }
-
-  function downloadWhiteboardImage() {
-    const canvas = document.getElementById('whiteboardCanvas');
-    const link = document.createElement('a');
-    link.download = `تخته-سفید-${currentRoomTitle}.png`;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
-  }
-
+  function clearCanvas() { const c = document.getElementById('whiteboardCanvas'); const ctx = c.getContext('2d'); ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, c.width, c.height); }
+  function downloadWhiteboardImage() { const a = document.createElement('a'); a.download = `تخته-${currentRoomTitle}.png`; a.href = document.getElementById('whiteboardCanvas').toDataURL('image/png'); a.click(); }
   function downloadTextHandout() {
-    const notes = generateAiHandoutFromChat(false);
-    const canvas = document.getElementById('whiteboardCanvas');
-    const boardImg = canvas.toDataURL('image/png');
-    const html = `<html lang="fa" dir="rtl"><head><meta charset="UTF-8"><title>جزوه ${currentRoomTitle}</title></head><body style="font-family:Tahoma;padding:20px;"><h2>جزوه هوشمند ${currentRoomTitle}</h2><div style="white-space:pre-wrap;">${notes}</div><img src="${boardImg}" style="max-width:100%;background:#0b0e17;"/></body></html>`;
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `جزوه-هوشمند-${currentRoomTitle}.html`;
-    link.click();
+    const notes = generateAiHandoutFromChat(false); const img = document.getElementById('whiteboardCanvas').toDataURL('image/png');
+    const html = `<html lang="fa" dir="rtl"><head><meta charset="UTF-8"><title>جزوه ${currentRoomTitle}</title></head><body style="font-family:Tahoma;padding:20px;"><h2>جزوه هوشمند ${currentRoomTitle}</h2><div style="white-space:pre-wrap;">${notes}</div><img src="${img}" style="max-width:100%;background:#0b0e17;"/></body></html>`;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' })); a.download = `جزوه-${currentRoomTitle}.html`; a.click();
   }
 
   function sendChatMessage(e) {
     e.preventDefault();
-    const input = document.getElementById('chatInput');
-    const text = input.value.trim();
-    if (!text) return;
-
-    roomChatHistory.push({
-      sender: currentUser.fullName,
-      role: currentUser.role,
-      text
-    });
-
+    const input = document.getElementById('chatInput'); const text = input.value.trim(); if (!text) return;
+    roomChatHistory.push({ sender: currentUser.fullName, role: currentUser.role, text });
     const box = document.getElementById('chatMessages');
     box.innerHTML += `<div class="bg-indigo-950/60 border border-cyan-800/40 p-2.5 rounded-xl"><b class="text-cyan-300">${currentUser.fullName}:</b> ${text}</div>`;
-    box.scrollTop = box.scrollHeight;
-    input.value = '';
-
-    if (currentUser.role !== 'STUDENT') {
-      generateAiHandoutFromChat(false);
-    }
+    box.scrollTop = box.scrollHeight; input.value = '';
+    if (currentUser.role !== 'STUDENT') generateAiHandoutFromChat(false);
   }
 
   (async () => {
-    loadFallbackMemory();
     await initDB();
     await seedDefaultData();
     await hydrateMemoryIndexes();
+    updateUnreadNotifBadge();
   })();
 </script>
 </body>
