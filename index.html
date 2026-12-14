@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نوبل میت | NobelMeet - سامانه آموزش آنلاین مقیاس‌پذیر</title>
+  <title>نوبل میت | NobelMeet - سامانه آموزش آنلاین و مدیریت هوشمند مدارس</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
@@ -53,7 +53,7 @@
 
       <form id="loginForm" class="space-y-4">
         <div>
-          <label class="block text-xs text-slate-300 mb-1.5">شناسه کاربری (دانش‌آموز: کد ملی ۱۰ رقمی | دبیر و مدیر: شماره موبایل)</label>
+          <label class="block text-xs text-slate-300 mb-1.5">شناسه کاربری (دانش‌آموز: کد ملی ۱۰ رقمی | دبیر، معاون و مدیر: شماره موبایل)</label>
           <input id="loginId" type="text" dir="ltr" placeholder="4312695571 یا 09120000001" required
             class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-4 py-3 text-left text-sm focus:outline-none focus:border-cyan-400 transition" />
         </div>
@@ -75,23 +75,23 @@
             مدیر / معاون مدرسه
           </button>
           <button type="button" onclick="quickFill('09120000002', '123456')" class="bg-indigo-950/60 hover:bg-indigo-900/60 border border-indigo-800/60 text-indigo-300 py-2 px-3 rounded-xl transition">
-            دبیر ریاضی
+            دبیر نمونه (کلاس ۸۰۵)
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ۲. داشبورد اصلی -->
+  <!-- ۲. داشبورد اصلی (با سایدبار سمت راست برای مدیر و معاونین) -->
   <div id="dashboardView" class="hidden min-h-screen flex flex-col">
     <header class="bg-[#111625]/95 backdrop-blur border-b border-slate-800/80 px-6 py-2 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30">
       <div class="flex items-center gap-4">
-        <div class="w-60 sm:w-72 h-14 sm:h-16 overflow-hidden flex items-center justify-center">
+        <div class="w-56 sm:w-68 h-14 sm:h-16 overflow-hidden flex items-center justify-center">
           <img src="logo-en.jpg" alt="NobelMeet"
                data-try="0"
                onerror="const exts=['logo-en.jpeg','logo-en.png','logo-en.jpg.jpg','Logo-en.jpg']; let i=Number(this.dataset.try); if(i<exts.length){this.dataset.try=i+1; this.src=exts[i];} else {this.style.display='none'; document.getElementById('headerFallbackLogo').classList.remove('hidden');}"
                class="w-full h-full object-contain scale-[2.15] mix-blend-lighten" />
-          <svg id="headerFallbackLogo" class="hidden w-56 h-14" viewBox="0 0 260 65" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg id="headerFallbackLogo" class="hidden w-52 h-14" viewBox="0 0 260 65" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="hdrGrad" x1="0" y1="0" x2="100%" y2="0">
                 <stop offset="0%" stop-color="#8b5cf6"/>
@@ -122,158 +122,305 @@
       </div>
     </header>
 
-    <main class="max-w-7xl w-full mx-auto p-6 space-y-6 flex-1">
-      <!-- پنل مدیریت -->
-      <div id="adminPanel" class="hidden space-y-6">
-        <div class="grid lg:grid-cols-3 gap-5">
-          <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
-            <div>
-              <h2 class="font-bold text-base text-emerald-400 mb-1">۱. بارگذاری خروجی اکسل سیدا</h2>
-              <p class="text-xs text-slate-400 leading-relaxed mb-4">
-                فایل‌های خام سیدا (هفتم، هشتم، نهم) را بدون هیچ ویرایشی انتخاب کنید. سیستم خودکار شیت‌ها، پایه، کلاس و صفر ابتدای کد ملی را اصلاح می‌کند.
-              </p>
-              <input id="excelInput" type="file" accept=".xlsx,.xls" multiple
-                class="block w-full text-xs text-slate-300 file:ml-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-emerald-600 file:text-white hover:file:bg-emerald-500 cursor-pointer bg-slate-900 rounded-xl p-2 border border-slate-700" />
-              <div id="uploadProgressWrap" class="hidden mt-3 space-y-1">
-                <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
-                  <div id="uploadProgressBar" class="bg-emerald-500 h-2 transition-all duration-150" style="width: 0%"></div>
+    <div class="flex flex-1">
+      <!-- سایدبار سمت راست: فقط برای مدیر و معاونین مدرسه -->
+      <aside id="managementSidebar" class="hidden w-64 bg-[#111625] border-l border-slate-800/80 p-4 flex-col justify-between shrink-0">
+        <div class="space-y-1.5">
+          <p class="text-[11px] font-bold text-slate-400 px-3 mb-2">منوی مدیریت و معاونین</p>
+          <button onclick="switchAdminTab('overview')" id="tabBtn-overview" class="admin-tab-btn w-full text-right px-3.5 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition flex items-center justify-between">
+            <span>🏠 پیشخوان و کلاس‌ها</span>
+          </button>
+          <button onclick="switchAdminTab('attendance')" id="tabBtn-attendance" class="admin-tab-btn w-full text-right px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800/70 transition flex items-center justify-between">
+            <span>📊 گزارش حضور و غیاب</span>
+          </button>
+          <button onclick="switchAdminTab('absentees')" id="tabBtn-absentees" class="admin-tab-btn w-full text-right px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800/70 transition flex items-center justify-between">
+            <span>🚨 غایبین کل مدرسه</span>
+            <span id="sidebarAbsentBadge" class="bg-red-950 text-red-300 border border-red-800/60 px-2 py-0.5 rounded-full text-[10px]">۰</span>
+          </button>
+          <button onclick="switchAdminTab('activity')" id="tabBtn-activity" class="admin-tab-btn w-full text-right px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800/70 transition flex items-center justify-between">
+            <span>⚡ آمار فعالان و آرشیوها</span>
+          </button>
+          <button onclick="switchAdminTab('staff')" id="tabBtn-staff" class="admin-tab-btn w-full text-right px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800/70 transition flex items-center justify-between">
+            <span>👥 کادر مدرسه و معاونین</span>
+          </button>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 text-[11px] space-y-1.5 mt-6">
+          <div class="flex justify-between text-slate-400">
+            <span>دانش‌آموزان فعال امروز:</span>
+            <span id="sidebarActiveCount" class="text-emerald-400 font-bold">۰ نفر</span>
+          </div>
+          <div class="flex justify-between text-slate-400">
+            <span>کل کلاس‌های مدرسه:</span>
+            <span id="sidebarClassesCount" class="text-cyan-400 font-bold">۰ کلاس</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- محتوای اصلی -->
+      <main class="flex-1 max-w-7xl w-full mx-auto p-6 space-y-6 overflow-x-hidden">
+        
+        <!-- تب ۱: پیشخوان و مدیریت کل مدرسه (مخصوص مدیر و معاونین) -->
+        <div id="adminTab-overview" class="space-y-6">
+          <div id="adminToolsSection" class="hidden space-y-6">
+            <div class="grid lg:grid-cols-2 gap-5">
+              <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+                <div>
+                  <h2 class="font-bold text-base text-emerald-400 mb-1">۱. بارگذاری خروجی اکسل سیدا (کل مدرسه)</h2>
+                  <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                    فایل‌های خام سیدا (هفتم، هشتم، نهم) را انتخاب کنید. سیستم خودکار همه کلاس‌ها (مثلاً ۸۰۱ تا ۸۰۵) را می‌سازد تا داخل هر کلاس دبیرانش را اضافه کنید.
+                  </p>
+                  <input id="excelInput" type="file" accept=".xlsx,.xls" multiple
+                    class="block w-full text-xs text-slate-300 file:ml-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-emerald-600 file:text-white hover:file:bg-emerald-500 cursor-pointer bg-slate-900 rounded-xl p-2 border border-slate-700" />
+                  <div id="uploadProgressWrap" class="hidden mt-3 space-y-1">
+                    <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+                      <div id="uploadProgressBar" class="bg-emerald-500 h-2 transition-all duration-150" style="width: 0%"></div>
+                    </div>
+                    <p id="uploadStatusText" class="text-[11px] text-emerald-300"></p>
+                  </div>
                 </div>
-                <p id="uploadStatusText" class="text-[11px] text-emerald-300"></p>
+                <button onclick="processExcelFiles()" class="mt-4 w-full bg-emerald-600 hover:bg-emerald-500 py-2.5 rounded-xl text-xs font-bold transition">
+                  پردازش و ساخت خودکار کلاس‌ها
+                </button>
+              </div>
+
+              <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+                <div>
+                  <h2 class="font-bold text-base text-amber-400 mb-1">۲. تست فشار مقیاس بالا (Stress Test)</h2>
+                  <p class="text-xs text-slate-400 leading-relaxed mb-3">
+                    تزریق ۱۰۰,۰۰۰ دانش‌آموز شبیه‌سازی‌شده برای تست سرعت جستجو و عملکرد سامانه زیر بار سنگین.
+                  </p>
+                  <div id="benchmarkResult" class="text-[11px] bg-slate-950 border border-slate-800 rounded-xl p-3 text-slate-300">
+                    وضعیت موتور جستجو: ایندکس هش O(1) فعال است.
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 mt-4">
+                  <button onclick="runStressTest(100000)" class="bg-amber-500 hover:bg-amber-400 text-slate-950 py-2.5 rounded-xl text-xs font-bold transition">
+                    تزریق ۱۰۰ هزار کاربر
+                  </button>
+                  <button onclick="resetDatabase()" class="bg-slate-800 hover:bg-red-950 text-slate-300 hover:text-red-300 py-2.5 rounded-xl text-xs font-medium transition">
+                    پاکسازی دیتابیس
+                  </button>
+                </div>
               </div>
             </div>
-            <button onclick="processExcelFiles()" class="mt-4 w-full bg-emerald-600 hover:bg-emerald-500 py-2.5 rounded-xl text-xs font-bold transition">
-              پردازش و ثبت در دیتابیس
-            </button>
+
+            <!-- جدول دانش‌آموزان کل مدرسه -->
+            <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                  <h3 class="font-bold text-base">بانک جامع دانش‌آموزان مدرسه</h3>
+                  <p class="text-xs text-slate-400" id="studentCountLabel">۰ دانش‌آموز</p>
+                </div>
+                <input id="studentSearchInput" oninput="debouncedSearch()" type="text" placeholder="جستجو با نام، کد ملی یا شماره کلاس..."
+                  class="bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-xs w-64 focus:outline-none focus:border-cyan-400" />
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-right text-xs">
+                  <thead class="bg-slate-900 text-slate-300">
+                    <tr>
+                      <th class="p-3 rounded-r-xl">نام و نام خانوادگی</th>
+                      <th class="p-3">کد ملی (شناسه ورود)</th>
+                      <th class="p-3">پایه</th>
+                      <th class="p-3">کلاس</th>
+                      <th class="p-3 rounded-l-xl">تست ورود سریع</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentsTableBody" class="divide-y divide-slate-800/70"></tbody>
+                </table>
+              </div>
+
+              <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-800 text-xs">
+                <span id="paginationInfo" class="text-slate-400">صفحه ۱</span>
+                <div class="flex gap-2">
+                  <button onclick="changePage(-1)" class="bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg">قبلی</button>
+                  <button onclick="changePage(1)" class="bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg">بعدی</button>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
-            <div>
-              <h2 class="font-bold text-base text-cyan-400 mb-1">۲. تعریف دبیر (با شماره موبایل)</h2>
-              <p class="text-xs text-slate-400 mb-4">فقط شماره‌های ثبت‌شده در این بخش اجازه ورود به عنوان دبیر را دارند.</p>
-              <div class="space-y-2.5">
-                <input id="newTeacherName" type="text" placeholder="نام و نام خانوادگی دبیر" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs" />
-                <input id="newTeacherPhone" type="text" dir="ltr" placeholder="09120000000" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-left" />
-                <input id="newTeacherCourse" type="text" placeholder="عنوان درس (مثلاً: علوم تجربی)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs" />
-              </div>
+          <!-- لیست کلاس‌ها (برای مدیر/معاون: همه کلاس‌ها + دکمه پنل مدیریت هر کلاس | برای دبیر: فقط کلاس‌های خودش | برای دانش‌آموز: کلاس خودش) -->
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-bold text-lg" id="coursesSectionTitle">کلاس‌های درسی</h2>
             </div>
-            <button onclick="addTeacher()" class="mt-4 w-full bg-indigo-600 hover:bg-indigo-500 py-2.5 rounded-xl text-xs font-bold transition">
-              ثبت دبیر و ایجاد کلاس
-            </button>
+            <div id="coursesGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
           </div>
 
-          <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
-            <div>
-              <h2 class="font-bold text-base text-amber-400 mb-1">۳. تست فشار مقیاس بالا (Stress Test)</h2>
-              <p class="text-xs text-slate-400 leading-relaxed mb-3">
-                برای اطمینان از عدم هنگ کردن سامانه زیر بار سنگین، می‌توانید ۱۰۰,۰۰۰ دانش‌آموز شبیه‌سازی‌شده را تزریق کرده و سرعت جستجو را ببینید.
-              </p>
-              <div id="benchmarkResult" class="text-[11px] bg-slate-950 border border-slate-800 rounded-xl p-3 text-slate-300">
-                وضعیت موتور جستجو: ایندکس هش O(1) فعال است.
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2 mt-4">
-              <button onclick="runStressTest(100000)" class="bg-amber-500 hover:bg-amber-400 text-slate-950 py-2.5 rounded-xl text-xs font-bold transition">
-                تزریق ۱۰۰ هزار کاربر
-              </button>
-              <button onclick="resetDatabase()" class="bg-slate-800 hover:bg-red-950 text-slate-300 hover:text-red-300 py-2.5 rounded-xl text-xs font-medium transition">
-                پاکسازی دیتابیس
-              </button>
-            </div>
+          <!-- آرشیو ویدیوهای ضبط‌شده و جزوه‌ها -->
+          <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5">
+            <h2 class="font-bold text-base text-amber-400 mb-1">آرشیو ویدیوهای ضبط‌شده و جزوه‌های جلسات برگزارشده</h2>
+            <p class="text-xs text-slate-400 mb-4">پس از پایان هر کلاس، ویدیوی ضبط‌شده و جزوه همان جلسه در این بخش قرار می‌گیرد.</p>
+            <div id="archivesGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
           </div>
         </div>
 
-        <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <!-- تب ۲: گزارش جامع حضور و غیاب (مخصوص مدیر و معاونین) -->
+        <div id="adminTab-attendance" class="hidden bg-[#111625] border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="font-bold text-base">لیست دانش‌آموزان ثبت‌شده (نمایش صفحه‌بندی‌شده بهینه)</h3>
-              <p class="text-xs text-slate-400" id="studentCountLabel">۰ دانش‌آموز</p>
+              <h2 class="font-bold text-base text-cyan-400">گزارش جامع حضور و غیاب و درصد حضور (کل مدرسه و تک‌کلاسی)</h2>
+              <p class="text-xs text-slate-400 mt-0.5">می‌توانید گزارش کل مدرسه را یکجا ببینید یا بر اساس یک کلاس خاص فیلتر کنید.</p>
             </div>
             <div class="flex items-center gap-2">
-              <input id="studentSearchInput" oninput="debouncedSearch()" type="text" placeholder="جستجو با نام، کد ملی یا شماره کلاس..."
-                class="bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-xs w-64 focus:outline-none focus:border-cyan-400" />
+              <select id="attendanceCourseFilter" onchange="renderAttendanceTable()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs">
+                <option value="ALL">کل مدرسه (همه کلاس‌ها)</option>
+              </select>
+              <button onclick="exportTableToExcel('attendanceTable', 'گزارش-حضور-و-غیاب-کل-مدرسه.xlsx')" class="bg-emerald-600 hover:bg-emerald-500 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                دانلود اکسل
+              </button>
             </div>
           </div>
 
           <div class="overflow-x-auto">
-            <table class="w-full text-right text-xs">
+            <table id="attendanceTable" class="w-full text-right text-xs">
+              <thead class="bg-slate-900 text-slate-300">
+                <tr>
+                  <th class="p-3 rounded-r-xl">نام دانش‌آموز</th>
+                  <th class="p-3">کد ملی</th>
+                  <th class="p-3">کلاس</th>
+                  <th class="p-3">وضعیت</th>
+                  <th class="p-3">ورود / خروج</th>
+                  <th class="p-3">مدت حضور</th>
+                  <th class="p-3 rounded-l-xl">درصد حضور</th>
+                </tr>
+              </thead>
+              <tbody id="attendanceTableBody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- تب ۳: پنل اختصاصی غایبین کل مدرسه (مخصوص مدیر و معاونین) -->
+        <div id="adminTab-absentees" class="hidden bg-[#111625] border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold text-base text-rose-400">لیست غایبین کل مدرسه (و به تفکیک کلاس)</h2>
+              <p class="text-xs text-slate-400 mt-0.5">تمام دانش‌آموزانی که در کلاس‌های آنلاین حضور نداشته‌اند (درصد حضور ۰٪) جهت پیگیری معاونین.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="absenteeClassFilter" onchange="renderGlobalAbsenteesTable()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs">
+                <option value="ALL">کل مدرسه (همه کلاس‌ها)</option>
+              </select>
+              <button onclick="exportTableToExcel('globalAbsenteesTable', 'لیست-غایبین-کل-مدرسه.xlsx')" class="bg-rose-600 hover:bg-rose-500 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                دانلود اکسل غایبین
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table id="globalAbsenteesTable" class="w-full text-right text-xs">
               <thead class="bg-slate-900 text-slate-300">
                 <tr>
                   <th class="p-3 rounded-r-xl">نام و نام خانوادگی</th>
-                  <th class="p-3">کد ملی (شناسه ورود)</th>
+                  <th class="p-3">کد ملی</th>
                   <th class="p-3">پایه</th>
                   <th class="p-3">کلاس</th>
-                  <th class="p-3 rounded-l-xl">تست ورود سریع</th>
+                  <th class="p-3 rounded-l-xl">وضعیت پیگیری</th>
                 </tr>
               </thead>
-              <tbody id="studentsTableBody" class="divide-y divide-slate-800/70"></tbody>
+              <tbody id="globalAbsenteesBody" class="divide-y divide-slate-800/70"></tbody>
             </table>
           </div>
+        </div>
 
-          <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-800 text-xs">
-            <span id="paginationInfo" class="text-slate-400">صفحه ۱</span>
-            <div class="flex gap-2">
-              <button onclick="changePage(-1)" class="bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg">قبلی</button>
-              <button onclick="changePage(1)" class="bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg">بعدی</button>
+        <!-- تب ۴: آمار فعالان و عملکرد کلاس‌ها -->
+        <div id="adminTab-activity" class="hidden space-y-5">
+          <div class="grid md:grid-cols-3 gap-4">
+            <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5">
+              <p class="text-xs text-slate-400">کل دانش‌آموزان فعال در کلاس‌ها</p>
+              <p id="statTotalActive" class="text-2xl font-extrabold text-emerald-400 mt-2">۰ نفر</p>
+            </div>
+            <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5">
+              <p class="text-xs text-slate-400">کل غایبین مدرسه</p>
+              <p id="statTotalAbsent" class="text-2xl font-extrabold text-rose-400 mt-2">۰ نفر</p>
+            </div>
+            <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5">
+              <p class="text-xs text-slate-400">میانگین درصد حضور کل مدرسه</p>
+              <p id="statAvgPercent" class="text-2xl font-extrabold text-cyan-400 mt-2">۰٪</p>
             </div>
           </div>
-        </div>
-      </div>
-
-      <!-- کلاس‌های درسی فعال -->
-      <div>
-        <h2 class="font-bold text-lg mb-4">کلاس‌های درسی فعال</h2>
-        <div id="coursesGrid" class="grid md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
-      </div>
-
-      <!-- گزارش حضور و غیاب و درصد دقیق حضور دانش‌آموزان -->
-      <div id="attendanceReportSection" class="hidden bg-[#111625] border border-slate-800 rounded-2xl p-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 class="font-bold text-base text-cyan-400">گزارش حضور و غیاب هوشمند و درصد حضور در کلاس</h2>
-            <p class="text-xs text-slate-400 mt-0.5">زمان ورود، خروج و درصد حضور هر دانش‌آموز نسبت به کل زمان کلاس به‌طور خودکار محاسبه می‌شود.</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <select id="attendanceCourseFilter" onchange="renderAttendanceTable()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs">
-              <option value="ALL">همه کلاس‌ها</option>
-            </select>
-            <button onclick="exportAttendanceExcel()" class="bg-emerald-600 hover:bg-emerald-500 px-3.5 py-2 rounded-xl text-xs font-bold transition">
-              دانلود اکسل حضور و غیاب
-            </button>
+          <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5">
+            <h3 class="font-bold text-base mb-3">وضعیت فعالیت تک‌تک کلاس‌ها</h3>
+            <div id="classActivitySummary" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
           </div>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-right text-xs">
-            <thead class="bg-slate-900 text-slate-300">
-              <tr>
-                <th class="p-3 rounded-r-xl">نام دانش‌آموز</th>
-                <th class="p-3">کد ملی</th>
-                <th class="p-3">کلاس</th>
-                <th class="p-3">وضعیت</th>
-                <th class="p-3">زمان ورود / خروج</th>
-                <th class="p-3">مدت حضور</th>
-                <th class="p-3 rounded-l-xl">درصد حضور در کلاس</th>
-              </tr>
-            </thead>
-            <tbody id="attendanceTableBody" class="divide-y divide-slate-800/70"></tbody>
-          </table>
-        </div>
-      </div>
+        <!-- تب ۵: مدیریت معاونین و کادر مدرسه -->
+        <div id="adminTab-staff" class="hidden space-y-5">
+          <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5">
+            <h2 class="font-bold text-base text-emerald-400 mb-1">افزودن معاون مدرسه (دسترسی کامل مدیریتی)</h2>
+            <p class="text-xs text-slate-400 mb-4">معاونین ثبت‌شده در این بخش دقیقاً مانند مدیر به کل مدرسه، گزارش‌ها، غایبین و پنل همه کلاس‌ها دسترسی دارند. (افزودن دبیر از داخل پنل هر کلاس انجام می‌شود.)</p>
+            <div class="grid md:grid-cols-3 gap-3">
+              <input id="newViceName" type="text" placeholder="نام و نام خانوادگی معاون" class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs" />
+              <input id="newVicePhone" type="text" dir="ltr" placeholder="شماره موبایل (0912...)" class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-left" />
+              <button onclick="addVicePrincipal()" class="bg-emerald-600 hover:bg-emerald-500 rounded-xl text-xs font-bold py-2.5 transition">
+                ثبت معاون جدید
+              </button>
+            </div>
+          </div>
 
-      <!-- آرشیو ویدیوهای ضبط‌شده و جزوه‌های بعد از کلاس -->
-      <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 class="font-bold text-base text-amber-400">آرشیو ویدیوهای ضبط‌شده و جزوه‌های جلسات برگزارشده</h2>
-            <p class="text-xs text-slate-400 mt-0.5">پس از پایان هر کلاس، ویدیوی ضبط‌شده و جزوه همان جلسه به‌صورت خودکار در این بخش برای دانش‌آموزان قرار می‌گیرد.</p>
+          <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5">
+            <h3 class="font-bold text-base mb-3">لیست کل کادر آموزشی و اجرایی ثبت‌شده</h3>
+            <div id="allStaffList" class="grid md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
           </div>
         </div>
-        <div id="archivesGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      </div>
-    </main>
+
+      </main>
+    </div>
   </div>
 
-  <!-- ۳. اتاق کلاس زنده -->
+  <!-- ۳. مودال پنل مدیریتی اختصاصی هر کلاس (افزودن دبیران همان کلاس + گزارش و غایبین همان کلاس) -->
+  <div id="classManagerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111625] border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+        <div>
+          <h2 id="modalClassTitle" class="font-bold text-lg text-cyan-400">پنل مدیریتی کلاس</h2>
+          <p id="modalClassSubtitle" class="text-xs text-slate-400 mt-0.5">مدیریت دبیران اختصاصی، گزارش حضور و لیست غایبین این کلاس</p>
+        </div>
+        <button onclick="closeClassManagerModal()" class="bg-slate-800 hover:bg-red-950 text-slate-300 hover:text-red-300 px-3.5 py-2 rounded-xl text-xs font-bold">
+          بستن پنل ✕
+        </button>
+      </div>
+
+      <!-- بخش ۱ مودال: افزودن دبیران اختصاصی این کلاس -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <h3 class="font-bold text-sm text-emerald-400">۱. افزودن دبیر به این کلاس (همه دبیران این کلاس را اینجا وارد کنید)</h3>
+        <p class="text-[11px] text-slate-400">هر دبیری که اینجا اضافه شود، هنگام ورود فقط همین کلاس و کلاس‌های خودش را می‌بیند و به پنل مدیر دسترسی ندارد.</p>
+        <div class="grid md:grid-cols-4 gap-2.5">
+          <input id="clsTeacherName" type="text" placeholder="نام و نام خانوادگی دبیر" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+          <input id="clsTeacherPhone" type="text" dir="ltr" placeholder="شماره موبایل (0912...)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-left" />
+          <input id="clsTeacherSubject" type="text" placeholder="نام درس (مثلاً: ریاضی، علوم)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+          <button onclick="addTeacherToCurrentClass()" class="bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs font-bold py-2 transition">
+            + افزودن دبیر به کلاس
+          </button>
+        </div>
+        <div id="modalClassTeachersList" class="flex flex-wrap gap-2 pt-2"></div>
+      </div>
+
+      <!-- بخش ۲ مودال: گزارش حضور و غیاب و غایبین اختصاصی همین کلاس -->
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-sm text-cyan-400">۲. حاضران و درصد حضور این کلاس</h3>
+            <span id="modalPresentCount" class="text-[11px] bg-emerald-950 text-emerald-300 px-2.5 py-0.5 rounded-full">۰ نفر</span>
+          </div>
+          <div id="modalClassPresentList" class="space-y-2 max-h-60 overflow-y-auto text-xs"></div>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-sm text-rose-400">۳. لیست غایبین اختصاصی این کلاس</h3>
+            <span id="modalAbsentCount" class="text-[11px] bg-red-950 text-red-300 px-2.5 py-0.5 rounded-full">۰ نفر</span>
+          </div>
+          <div id="modalClassAbsentList" class="space-y-2 max-h-60 overflow-y-auto text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ۴. اتاق کلاس زنده -->
   <div id="liveRoomView" class="hidden min-h-screen flex flex-col bg-[#0b0e17]">
     <header class="bg-[#111625] border-b border-slate-800 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
@@ -288,7 +435,7 @@
           ⏺ شروع ضبط ویدیوی کلاس
         </button>
         <button onclick="toggleVideoConference()" id="videoToggleBtn" class="bg-emerald-600 hover:bg-emerald-500 text-xs font-bold px-3.5 py-2 rounded-xl transition">
-          اتصال به ویدیو و صدای زنده واقعی
+          اتصال به ویدیو و صدای زنده
         </button>
         <button onclick="endAndSaveClassSession()" class="bg-amber-600 hover:bg-amber-500 text-xs font-bold px-3.5 py-2 rounded-xl transition">
           پایان کلاس و انتشار جزوه و ویدیو
@@ -301,6 +448,7 @@
 
     <div class="flex-1 grid lg:grid-cols-4 gap-4 p-4">
       <div class="lg:col-span-3 flex flex-col gap-3">
+        <!-- پنجره ویدیو و صدای زنده بدون خطای انتظار میزبان -->
         <div id="videoContainer" class="hidden h-72 bg-[#111625] border border-slate-800 rounded-2xl overflow-hidden"></div>
 
         <!-- تخته سفید تعاملی -->
@@ -324,15 +472,15 @@
         <!-- باکس جزوه‌نویسی جلسه -->
         <div class="bg-[#111625] border border-slate-800 rounded-2xl p-3.5">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-amber-400">جزوه و نکات کلیدی این جلسه (پس از پایان کلاس در اختیار دانش‌آموزان قرار می‌گیرد):</span>
+            <span class="text-xs font-bold text-amber-400">جزوه و نکات کلیدی این جلسه:</span>
             <button onclick="downloadTextHandout()" class="text-[11px] bg-slate-800 hover:bg-slate-700 px-3 py-1 rounded-lg">دانلود فوری فایل جزوه</button>
           </div>
-          <textarea id="sessionNotesInput" rows="3" placeholder="فرمول‌ها، خلاصه درس و تکالیف جلسه را اینجا بنویسید تا همراه تصویر تخته سفید به عنوان جزوه ذخیره شود..."
+          <textarea id="sessionNotesInput" rows="3" placeholder="فرمول‌ها، خلاصه درس و تکالیف جلسه را اینجا بنویسید..."
             class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs focus:outline-none focus:border-amber-400"></textarea>
         </div>
       </div>
 
-      <!-- ستون سمت چپ: لیست حاضران آنلاین + گفتگو -->
+      <!-- ستون سمت چپ: حاضران آنلاین + گفتگو -->
       <div class="bg-[#111625] border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-4">
         <div>
           <h3 class="font-bold text-xs text-emerald-400 border-b border-slate-800 pb-2 mb-2">حاضران آنلاین و درصد حضور لحظه‌ای</h3>
@@ -357,7 +505,7 @@
 
 <script>
   const DB_NAME = 'NobelMeetEnterpriseDB';
-  const DB_VERSION = 3;
+  const DB_VERSION = 4;
   let db = null;
 
   const studentByNationalCode = new Map();
@@ -372,11 +520,21 @@
   let attendanceRecords = [];
   let sessionArchives = [];
   let classDurationSeconds = new Map();
+  let activeManagedClassId = null;
 
   function loadFallbackMemory() {
     staffByPhone.set('09120000001', { phoneNumber: '09120000001', fullName: 'مدیر / معاون مدرسه', role: 'ADMIN', password: '123456' });
     staffByPhone.set('09120000002', { phoneNumber: '09120000002', fullName: 'دبیر ریاضی', role: 'TEACHER', password: '123456' });
-    coursesMemory = [{ id: 'c-math-8', title: 'ریاضی پایه هشتم', gradeLevel: 'هشتم', className: 'همه کلاس‌های هشتم', teacherName: 'دبیر ریاضی' }];
+
+    coursesMemory = [
+      {
+        id: 'cls-805',
+        title: 'کلاس ۸۰۵ (پایه هشتم)',
+        gradeLevel: 'هشتم',
+        className: '805',
+        teachers: [{ phoneNumber: '09120000002', fullName: 'دبیر ریاضی', subject: 'ریاضی' }]
+      }
+    ];
 
     try {
       const savedAtt = localStorage.getItem('nobel_attendance');
@@ -420,7 +578,12 @@
       const tx = db.transaction(['staff', 'courses'], 'readwrite');
       tx.objectStore('staff').put({ phoneNumber: '09120000001', fullName: 'مدیر / معاون مدرسه', role: 'ADMIN', password: '123456' });
       tx.objectStore('staff').put({ phoneNumber: '09120000002', fullName: 'دبیر ریاضی', role: 'TEACHER', password: '123456' });
-      tx.objectStore('courses').put({ id: 'c-math-8', title: 'ریاضی پایه هشتم', gradeLevel: 'هشتم', className: 'همه کلاس‌های هشتم', teacherName: 'دبیر ریاضی' });
+      const cCheck = tx.objectStore('courses').get('cls-805');
+      cCheck.onsuccess = () => {
+        if (!cCheck.result) {
+          tx.objectStore('courses').put(coursesMemory[0]);
+        }
+      };
       await new Promise((res) => { tx.oncomplete = res; tx.onerror = res; });
     } catch (e) {}
   }
@@ -444,7 +607,9 @@
             studentByNationalCode.set(stu.nationalCode, stu);
             allStudentsCache.push(stu);
           }
-          if (cReq.result && cReq.result.length) coursesMemory = cReq.result;
+          if (cReq.result && cReq.result.length) {
+            coursesMemory = cReq.result.map(c => ({ ...c, teachers: c.teachers || [] }));
+          }
           if (aReq.result && aReq.result.length) {
             sessionArchives = aReq.result.sort((a, b) => b.createdAt - a.createdAt).map(item => ({
               ...item,
@@ -489,7 +654,7 @@
       }
       loginSuccess(student);
     } else {
-      errBox.textContent = 'شناسه باید کد ملی ۱۰ رقمی (دانش‌آموز) یا شماره موبایل ۱۱ رقمی (دبیر/مدیر) باشد.';
+      errBox.textContent = 'شناسه باید کد ملی ۱۰ رقمی (دانش‌آموز) یا شماره موبایل ۱۱ رقمی (دبیر/معاون/مدیر) باشد.';
       errBox.classList.remove('hidden');
     }
   });
@@ -500,22 +665,31 @@
     document.getElementById('dashboardView').classList.remove('hidden');
     document.getElementById('userNameDisplay').textContent = user.fullName;
 
-    const roleNames = { ADMIN: 'مدیر / معاون مدرسه', TEACHER: 'دبیر', STUDENT: `دانش‌آموز (${user.gradeLevel} - کلاس ${user.className})` };
+    const isManager = (user.role === 'ADMIN' || user.role === 'VICE');
+    const roleNames = {
+      ADMIN: 'مدیر مدرسه',
+      VICE: 'معاون مدرسه',
+      TEACHER: 'دبیر',
+      STUDENT: `دانش‌آموز (${user.gradeLevel} - کلاس ${user.className})`
+    };
     document.getElementById('roleBadge').textContent = roleNames[user.role] || 'دانش‌آموز';
 
-    if (user.role === 'ADMIN') {
-      document.getElementById('adminPanel').classList.remove('hidden');
+    if (isManager) {
+      document.getElementById('managementSidebar').classList.remove('hidden');
+      document.getElementById('managementSidebar').classList.add('flex');
+      document.getElementById('adminToolsSection').classList.remove('hidden');
+      document.getElementById('coursesSectionTitle').textContent = 'مدیریت کلاس‌های کل مدرسه';
+      switchAdminTab('overview');
       renderStudentsTable();
+      populateFilters();
+      refreshAllReports();
     } else {
-      document.getElementById('adminPanel').classList.add('hidden');
-    }
-
-    if (user.role === 'ADMIN' || user.role === 'TEACHER') {
-      document.getElementById('attendanceReportSection').classList.remove('hidden');
-      populateAttendanceCourseFilter();
-      renderAttendanceTable();
-    } else {
-      document.getElementById('attendanceReportSection').classList.add('hidden');
+      document.getElementById('managementSidebar').classList.add('hidden');
+      document.getElementById('managementSidebar').classList.remove('flex');
+      document.getElementById('adminToolsSection').classList.add('hidden');
+      switchAdminTab('overview');
+      document.getElementById('coursesSectionTitle').textContent =
+        user.role === 'TEACHER' ? 'کلاس‌های اختصاص‌داده‌شده به شما' : 'کلاس‌های درسی شما';
     }
 
     updateStatsHeader();
@@ -530,9 +704,32 @@
     document.getElementById('loginView').classList.remove('hidden');
   }
 
+  function switchAdminTab(tabName) {
+    const tabs = ['overview', 'attendance', 'absentees', 'activity', 'staff'];
+    for (const t of tabs) {
+      const el = document.getElementById(`adminTab-${t}`);
+      const btn = document.getElementById(`tabBtn-${t}`);
+      if (el) el.classList.toggle('hidden', t !== tabName);
+      if (btn) {
+        if (t === tabName) {
+          btn.classList.add('bg-indigo-600', 'text-white', 'font-bold');
+          btn.classList.remove('text-slate-300', 'hover:bg-slate-800/70');
+        } else {
+          btn.classList.remove('bg-indigo-600', 'text-white', 'font-bold');
+          btn.classList.add('text-slate-300', 'hover:bg-slate-800/70');
+        }
+      }
+    }
+    if (tabName === 'attendance') renderAttendanceTable();
+    if (tabName === 'absentees') renderGlobalAbsenteesTable();
+    if (tabName === 'activity') renderActivitySummary();
+    if (tabName === 'staff') renderAllStaffList();
+  }
+
   function updateStatsHeader() {
     document.getElementById('statsHeader').textContent =
-      `دانش‌آموزان ثبت‌شده: ${allStudentsCache.length.toLocaleString('fa-IR')} نفر | کادر آموزشی: ${staffByPhone.size.toLocaleString('fa-IR')} نفر`;
+      `دانش‌آموزان: ${allStudentsCache.length.toLocaleString('fa-IR')} نفر | کلاس‌ها: ${coursesMemory.length.toLocaleString('fa-IR')} | کادر آموزشی: ${staffByPhone.size.toLocaleString('fa-IR')} نفر`;
+    document.getElementById('sidebarClassesCount').textContent = `${coursesMemory.length.toLocaleString('fa-IR')} کلاس`;
   }
 
   async function processExcelFiles() {
@@ -604,9 +801,18 @@
       const cStore = cTx.objectStore('courses');
       for (const item of discoveredClasses) {
         const [grade, cls] = item.split('|');
-        const crs = { id: `cls-${cls}`, title: `کلاس ${cls} (پایه ${grade})`, gradeLevel: grade, className: cls, teacherName: 'دبیر مربوطه' };
-        cStore.put(crs);
-        coursesMemory.push(crs);
+        const existing = coursesMemory.find(c => c.className === cls);
+        if (!existing) {
+          const crs = {
+            id: `cls-${cls}`,
+            title: `کلاس ${cls} (پایه ${grade})`,
+            gradeLevel: grade,
+            className: cls,
+            teachers: []
+          };
+          cStore.put(crs);
+          coursesMemory.push(crs);
+        }
       }
       await new Promise((r) => { cTx.oncomplete = r; cTx.onerror = r; });
       await hydrateMemoryIndexes();
@@ -618,12 +824,379 @@
 
     updateStatsHeader();
     renderStudentsTable();
-    populateAttendanceCourseFilter();
-    renderAttendanceTable();
+    populateFilters();
+    refreshAllReports();
     await renderCoursesGrid();
     statusText.textContent = `✅ با موفقیت ${extractedStudents.length.toLocaleString('fa-IR')} دانش‌آموز و ${discoveredClasses.size} کلاس ثبت شد.`;
   }
 
+  // --- مدیریت اختصاصی هر کلاس (افزودن دبیران همان کلاس + گزارش و غایبین همان کلاس) ---
+  function openClassManagerModal(courseId) {
+    const crs = coursesMemory.find(c => c.id === courseId);
+    if (!crs) return;
+    activeManagedClassId = courseId;
+
+    document.getElementById('modalClassTitle').textContent = `پنل مدیریتی ${crs.title}`;
+    document.getElementById('modalClassSubtitle').textContent = `افزودن دبیران اختصاصی کلاس ${crs.className} و مشاهده حاضران و غایبین همین کلاس`;
+    document.getElementById('classManagerModal').classList.remove('hidden');
+
+    renderModalClassDetails();
+  }
+
+  function closeClassManagerModal() {
+    activeManagedClassId = null;
+    document.getElementById('classManagerModal').classList.add('hidden');
+  }
+
+  async function addTeacherToCurrentClass() {
+    if (!activeManagedClassId) return;
+    const crs = coursesMemory.find(c => c.id === activeManagedClassId);
+    if (!crs) return;
+
+    const name = document.getElementById('clsTeacherName').value.trim();
+    const phone = document.getElementById('clsTeacherPhone').value.trim();
+    const subject = document.getElementById('clsTeacherSubject').value.trim() || 'عمومی';
+
+    if (!name || !/^09\d{9}$/.test(phone)) {
+      return alert('لطفاً نام دبیر و شماره موبایل ۱۱ رقمی معتبر وارد کنید.');
+    }
+
+    if (!staffByPhone.has(phone)) {
+      const teacherUser = { phoneNumber: phone, fullName: name, role: 'TEACHER', password: '123456' };
+      staffByPhone.set(phone, teacherUser);
+      if (db) {
+        const tx = db.transaction('staff', 'readwrite');
+        tx.objectStore('staff').put(teacherUser);
+      }
+    }
+
+    if (!crs.teachers) crs.teachers = [];
+    crs.teachers.push({ phoneNumber: phone, fullName: name, subject });
+
+    if (db) {
+      const tx = db.transaction('courses', 'readwrite');
+      tx.objectStore('courses').put(crs);
+    }
+
+    document.getElementById('clsTeacherName').value = '';
+    document.getElementById('clsTeacherPhone').value = '';
+    document.getElementById('clsTeacherSubject').value = '';
+
+    updateStatsHeader();
+    renderModalClassDetails();
+    await renderCoursesGrid();
+  }
+
+  async function removeTeacherFromClass(index) {
+    if (!activeManagedClassId) return;
+    const crs = coursesMemory.find(c => c.id === activeManagedClassId);
+    if (!crs || !crs.teachers) return;
+
+    crs.teachers.splice(index, 1);
+    if (db) {
+      const tx = db.transaction('courses', 'readwrite');
+      tx.objectStore('courses').put(crs);
+    }
+    renderModalClassDetails();
+    await renderCoursesGrid();
+  }
+
+  function renderModalClassDetails() {
+    const crs = coursesMemory.find(c => c.id === activeManagedClassId);
+    if (!crs) return;
+
+    const teachersEl = document.getElementById('modalClassTeachersList');
+    if (!crs.teachers || !crs.teachers.length) {
+      teachersEl.innerHTML = `<span class="text-xs text-slate-400">هنوز دبیری برای این کلاس ثبت نشده است.</span>`;
+    } else {
+      teachersEl.innerHTML = crs.teachers.map((t, idx) => `
+        <div class="bg-indigo-950/80 border border-indigo-800/70 text-cyan-200 px-3 py-1.5 rounded-xl text-xs flex items-center gap-2">
+          <span>👨‍🏫 <b>${t.fullName}</b> (${t.subject}) - <span dir="ltr">${t.phoneNumber}</span></span>
+          <button onclick="removeTeacherFromClass(${idx})" class="text-red-400 hover:text-red-300 font-bold">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // گزارش حاضران و غایبین اختصاصی همین کلاس
+    const totalSec = Math.max(1, classDurationSeconds.get(crs.id) || 1);
+    const classStudents = allStudentsCache.filter(s => s.className === crs.className);
+    const recs = attendanceRecords.filter(r => r.roomId === crs.id && r.role === 'STUDENT');
+    const presentMap = new Map(recs.map(r => [r.userId, r]));
+
+    const presentArr = [];
+    const absentArr = [];
+
+    for (const stu of classStudents) {
+      const rec = presentMap.get(stu.nationalCode);
+      if (rec) {
+        const pct = Math.min(100, Math.round((rec.secondsPresent / totalSec) * 100));
+        presentArr.push({ ...stu, percent: pct, duration: formatDuration(rec.secondsPresent) });
+      } else {
+        absentArr.push(stu);
+      }
+    }
+
+    document.getElementById('modalPresentCount').textContent = `${presentArr.length.toLocaleString('fa-IR')} نفر`;
+    document.getElementById('modalAbsentCount').textContent = `${absentArr.length.toLocaleString('fa-IR')} نفر`;
+
+    document.getElementById('modalClassPresentList').innerHTML = presentArr.length
+      ? presentArr.map(p => `
+          <div class="bg-slate-950 border border-slate-800 px-3 py-2 rounded-xl flex items-center justify-between">
+            <span>${p.fullName}</span>
+            <span class="text-emerald-400 font-bold">${p.percent.toLocaleString('fa-IR')}٪ (${p.duration})</span>
+          </div>
+        `).join('')
+      : `<p class="text-slate-500">هنوز دانش‌آموزی در این کلاس حاضر نشده است.</p>`;
+
+    document.getElementById('modalClassAbsentList').innerHTML = absentArr.length
+      ? absentArr.map(a => `
+          <div class="bg-slate-950 border border-red-950/60 px-3 py-2 rounded-xl flex items-center justify-between">
+            <span class="text-slate-200">${a.fullName}</span>
+            <span class="text-rose-400 font-mono" dir="ltr">${a.nationalCode}</span>
+          </div>
+        `).join('')
+      : `<p class="text-slate-500">${classStudents.length ? 'هیچ غایبی در این کلاس وجود ندارد.' : 'ابتدا اکسل سیدا را بارگذاری کنید.'}</p>`;
+  }
+
+  // --- افزودن معاون مدرسه ---
+  async function addVicePrincipal() {
+    const name = document.getElementById('newViceName').value.trim();
+    const phone = document.getElementById('newVicePhone').value.trim();
+    if (!name || !/^09\d{9}$/.test(phone)) return alert('نام معاون و شماره موبایل ۱۱ رقمی معتبر وارد کنید.');
+
+    const viceObj = { phoneNumber: phone, fullName: name, role: 'VICE', password: '123456' };
+    staffByPhone.set(phone, viceObj);
+    if (db) {
+      const tx = db.transaction('staff', 'readwrite');
+      tx.objectStore('staff').put(viceObj);
+    }
+    document.getElementById('newViceName').value = '';
+    document.getElementById('newVicePhone').value = '';
+    updateStatsHeader();
+    renderAllStaffList();
+    alert(`معاون ${name} با شماره ${phone} و رمز اولیه 123456 ثبت شد.`);
+  }
+
+  function renderAllStaffList() {
+    const container = document.getElementById('allStaffList');
+    const roleLabels = { ADMIN: 'مدیر مدرسه', VICE: 'معاون مدرسه (دسترسی کامل)', TEACHER: 'دبیر' };
+    container.innerHTML = Array.from(staffByPhone.values()).map(st => `
+      <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-xl flex items-center justify-between">
+        <div>
+          <p class="font-bold text-slate-100">${st.fullName}</p>
+          <p class="text-[11px] text-cyan-400 mt-0.5">${roleLabels[st.role] || st.role}</p>
+        </div>
+        <span class="font-mono text-slate-400" dir="ltr">${st.phoneNumber}</span>
+      </div>
+    `).join('');
+  }
+
+  // --- رندر کارت کلاس‌ها بر اساس نقش کاربر ---
+  async function renderCoursesGrid() {
+    const isManager = (currentUser.role === 'ADMIN' || currentUser.role === 'VICE');
+    let courses = coursesMemory;
+
+    if (currentUser.role === 'TEACHER') {
+      // دبیر فقط کلاس‌هایی را می‌بیند که داخل پنل آن کلاس اضافه شده است
+      courses = coursesMemory.filter(c => (c.teachers || []).some(t => t.phoneNumber === currentUser.phoneNumber));
+    } else if (currentUser.role === 'STUDENT') {
+      courses = coursesMemory.filter(c => c.className === currentUser.className);
+    }
+
+    if (!courses.length) {
+      document.getElementById('coursesGrid').innerHTML = `
+        <div class="col-span-full bg-[#111625] border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">
+          ${currentUser.role === 'TEACHER'
+            ? 'هنوز هیچ کلاسی به شماره موبایل شما اختصاص داده نشده است. مدیر یا معاون باید از پنل کلاس، شما را اضافه کند.'
+            : 'کلاسی یافت نشد.'}
+        </div>`;
+      return;
+    }
+
+    document.getElementById('coursesGrid').innerHTML = courses.map((c) => {
+      const teacherListText = (c.teachers && c.teachers.length)
+        ? c.teachers.map(t => `${t.fullName} (${t.subject})`).join('، ')
+        : 'بدون دبیر ثبت‌شده';
+
+      const stuCount = allStudentsCache.filter(s => s.className === c.className).length;
+
+      return `
+        <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between hover:border-cyan-500/50 transition">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded-full">${c.gradeLevel} | کلاس ${c.className}</span>
+              <span class="text-[11px] text-slate-400">${stuCount.toLocaleString('fa-IR')} دانش‌آموز</span>
+            </div>
+            <h3 class="font-bold text-base mt-3">${c.title}</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">دبیران: <span class="text-slate-200">${teacherListText}</span></p>
+          </div>
+          <div class="mt-5 flex flex-col gap-2">
+            <button onclick="enterLiveRoom('${c.id}', '${c.title}', '${c.className}')" class="w-full bg-gradient-to-l from-indigo-600 to-cyan-600 hover:opacity-95 py-2.5 rounded-xl text-xs font-bold transition">
+              ورود به کلاس زنده
+            </button>
+            ${isManager ? `
+              <button onclick="openClassManagerModal('${c.id}')" class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 py-2 rounded-xl text-xs font-medium transition">
+                ⚙️ مدیریت کلاس (افزودن دبیر و گزارش)
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // --- گزارش‌های کل مدرسه و تک‌کلاسی (حضور، غیاب و فعالان) ---
+  function populateFilters() {
+    const options = `<option value="ALL">کل مدرسه (همه کلاس‌ها)</option>` +
+      coursesMemory.map(c => `<option value="${c.id}">${c.title}</option>`).join('');
+    document.getElementById('attendanceCourseFilter').innerHTML = options;
+    document.getElementById('absenteeClassFilter').innerHTML = options;
+  }
+
+  function refreshAllReports() {
+    renderAttendanceTable();
+    renderGlobalAbsenteesTable();
+    renderActivitySummary();
+  }
+
+  function renderAttendanceTable() {
+    const tbody = document.getElementById('attendanceTableBody');
+    const filter = document.getElementById('attendanceCourseFilter').value;
+    const targetCourses = filter === 'ALL' ? coursesMemory : coursesMemory.filter(c => c.id === filter);
+
+    const rows = [];
+    for (const crs of targetCourses) {
+      const totalSec = Math.max(1, classDurationSeconds.get(crs.id) || 1);
+      const classStudents = allStudentsCache.filter(s => s.className === crs.className);
+      const recs = attendanceRecords.filter(r => r.roomId === crs.id && r.role === 'STUDENT');
+      const presentMap = new Map(recs.map(r => [r.userId, r]));
+
+      for (const stu of classStudents) {
+        const rec = presentMap.get(stu.nationalCode);
+        if (rec) {
+          const pct = Math.min(100, Math.round((rec.secondsPresent / totalSec) * 100));
+          rows.push({
+            fullName: stu.fullName,
+            nationalCode: stu.nationalCode,
+            className: stu.className,
+            present: true,
+            timeRange: `${rec.joinTime} تا ${rec.leaveTime}`,
+            duration: formatDuration(rec.secondsPresent),
+            percent: pct
+          });
+        } else {
+          rows.push({
+            fullName: stu.fullName,
+            nationalCode: stu.nationalCode,
+            className: stu.className,
+            present: false,
+            timeRange: '-',
+            duration: '۰۰:۰۰',
+            percent: 0
+          });
+        }
+      }
+    }
+
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">دانش‌آموزی ثبت نشده است. ابتدا اکسل سیدا را بارگذاری کنید.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.slice(0, 300).map(r => `
+      <tr class="hover:bg-slate-800/40">
+        <td class="p-3 font-medium text-slate-200">${r.fullName}</td>
+        <td class="p-3 font-mono text-cyan-300" dir="ltr">${r.nationalCode}</td>
+        <td class="p-3">${r.className}</td>
+        <td class="p-3">
+          ${r.present
+            ? `<span class="bg-emerald-950 text-emerald-300 border border-emerald-800/60 px-2.5 py-0.5 rounded-full">حاضر</span>`
+            : `<span class="bg-red-950 text-red-300 border border-red-800/60 px-2.5 py-0.5 rounded-full">غایب</span>`}
+        </td>
+        <td class="p-3 text-slate-400">${r.timeRange}</td>
+        <td class="p-3 text-slate-300">${r.duration}</td>
+        <td class="p-3 font-bold ${r.percent >= 75 ? 'text-emerald-400' : r.percent > 0 ? 'text-amber-400' : 'text-red-400'}">
+          ${r.percent.toLocaleString('fa-IR')}٪
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function renderGlobalAbsenteesTable() {
+    const tbody = document.getElementById('globalAbsenteesBody');
+    const filter = document.getElementById('absenteeClassFilter').value;
+    const targetCourses = filter === 'ALL' ? coursesMemory : coursesMemory.filter(c => c.id === filter);
+
+    const presentIds = new Set(attendanceRecords.filter(r => r.role === 'STUDENT').map(r => r.userId));
+    let totalSchoolAbsentees = 0;
+    const absentees = [];
+
+    for (const stu of allStudentsCache) {
+      if (!presentIds.has(stu.nationalCode)) {
+        totalSchoolAbsentees++;
+        if (filter === 'ALL' || targetCourses.some(c => c.className === stu.className)) {
+          absentees.push(stu);
+        }
+      }
+    }
+
+    document.getElementById('sidebarAbsentBadge').textContent = totalSchoolAbsentees.toLocaleString('fa-IR');
+
+    if (!absentees.length) {
+      tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">غایبی یافت نشد.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = absentees.slice(0, 300).map(a => `
+      <tr class="hover:bg-slate-800/40">
+        <td class="p-3 font-medium text-slate-200">${a.fullName}</td>
+        <td class="p-3 font-mono text-rose-300" dir="ltr">${a.nationalCode}</td>
+        <td class="p-3 text-slate-400">${a.gradeLevel}</td>
+        <td class="p-3"><span class="bg-slate-800 px-2 py-0.5 rounded-md">${a.className}</span></td>
+        <td class="p-3"><span class="text-[11px] bg-red-950/70 text-red-300 px-2.5 py-0.5 rounded-full">غایب (نیاز به تماس با ولی)</span></td>
+      </tr>
+    `).join('');
+  }
+
+  function renderActivitySummary() {
+    const presentIds = new Set(attendanceRecords.filter(r => r.role === 'STUDENT').map(r => r.userId));
+    const activeCount = presentIds.size;
+    const absentCount = Math.max(0, allStudentsCache.length - activeCount);
+
+    document.getElementById('sidebarActiveCount').textContent = `${activeCount.toLocaleString('fa-IR')} نفر`;
+    document.getElementById('statTotalActive').textContent = `${activeCount.toLocaleString('fa-IR')} نفر`;
+    document.getElementById('statTotalAbsent').textContent = `${absentCount.toLocaleString('fa-IR')} نفر`;
+
+    const avgPct = allStudentsCache.length ? Math.round((activeCount / allStudentsCache.length) * 100) : 0;
+    document.getElementById('statAvgPercent').textContent = `${avgPct.toLocaleString('fa-IR')}٪`;
+
+    document.getElementById('classActivitySummary').innerHTML = coursesMemory.map(c => {
+      const clsStudents = allStudentsCache.filter(s => s.className === c.className);
+      const clsPresent = clsStudents.filter(s => presentIds.has(s.nationalCode)).length;
+      const clsAbsent = clsStudents.length - clsPresent;
+      return `
+        <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-sm text-cyan-300">${c.title}</h4>
+            <button onclick="openClassManagerModal('${c.id}')" class="text-[11px] text-indigo-400 hover:underline">مشاهده جزئیات</button>
+          </div>
+          <div class="flex justify-between text-xs text-slate-300">
+            <span>حاضر و فعال: <b class="text-emerald-400">${clsPresent.toLocaleString('fa-IR')}</b></span>
+            <span>غایب: <b class="text-rose-400">${clsAbsent.toLocaleString('fa-IR')}</b></span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function exportTableToExcel(tableId, filename) {
+    if (typeof XLSX === 'undefined') return alert('کتابخانه اکسل بارگذاری نشده است.');
+    const table = document.getElementById(tableId);
+    const wb = XLSX.utils.table_to_book(table, { sheet: 'گزارش' });
+    XLSX.writeFile(wb, filename);
+  }
+
+  // --- تست فشار و مدیریت دیتابیس ---
   async function runStressTest(count) {
     const resBox = document.getElementById('benchmarkResult');
     resBox.textContent = `در حال تولید و تزریق ${count.toLocaleString('fa-IR')} دانش‌آموز...`;
@@ -675,7 +1248,7 @@
     await hydrateMemoryIndexes();
     updateStatsHeader();
     renderStudentsTable();
-    renderAttendanceTable();
+    refreshAllReports();
     renderArchivesGrid();
     await renderCoursesGrid();
     document.getElementById('benchmarkResult').textContent = 'دیتابیس به حالت اولیه بازگشت.';
@@ -737,54 +1310,7 @@
     if (stu) loginSuccess(stu);
   }
 
-  async function addTeacher() {
-    const name = document.getElementById('newTeacherName').value.trim();
-    const phone = document.getElementById('newTeacherPhone').value.trim();
-    const courseTitle = document.getElementById('newTeacherCourse').value.trim();
-    if (!name || !/^09\d{9}$/.test(phone)) return alert('نام دبیر و شماره موبایل ۱۱ رقمی معتبر وارد کنید.');
-
-    const teacherObj = { phoneNumber: phone, fullName: name, role: 'TEACHER', password: '123456' };
-    staffByPhone.set(phone, teacherObj);
-    let newCourse = null;
-    if (courseTitle) {
-      newCourse = { id: 'c-' + Date.now(), title: courseTitle, gradeLevel: 'همه پایه‌ها', className: 'عمومی', teacherName: name };
-      coursesMemory.push(newCourse);
-    }
-
-    if (db) {
-      const tx = db.transaction(['staff', 'courses'], 'readwrite');
-      tx.objectStore('staff').put(teacherObj);
-      if (newCourse) tx.objectStore('courses').put(newCourse);
-      await new Promise((r) => { tx.oncomplete = r; tx.onerror = r; });
-    }
-    updateStatsHeader();
-    populateAttendanceCourseFilter();
-    await renderCoursesGrid();
-    alert(`دبیر ${name} با شماره ${phone} و رمز اولیه 123456 ثبت شد.`);
-  }
-
-  async function renderCoursesGrid() {
-    let courses = coursesMemory;
-    if (currentUser.role === 'STUDENT') {
-      const own = courses.filter((c) => c.className === currentUser.className || c.className.includes('همه'));
-      if (own.length) courses = own;
-    }
-
-    document.getElementById('coursesGrid').innerHTML = courses.map((c) => `
-      <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between hover:border-cyan-500/50 transition">
-        <div>
-          <span class="text-[11px] bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded-full">${c.gradeLevel} | کلاس ${c.className}</span>
-          <h3 class="font-bold text-base mt-3">${c.title}</h3>
-          <p class="text-xs text-slate-400 mt-1">دبیر: ${c.teacherName}</p>
-        </div>
-        <button onclick="enterLiveRoom('${c.id}', '${c.title}', '${c.className}')" class="mt-5 w-full bg-gradient-to-l from-indigo-600 to-cyan-600 hover:opacity-95 py-2.5 rounded-xl text-xs font-bold transition">
-          ورود به کلاس زنده
-        </button>
-      </div>
-    `).join('');
-  }
-
-  // --- سیستم حضور و غیاب، درصد حضور، ضبط ویدیو و جزوه ---
+  // --- اتاق کلاس زنده، ویدیو بدون انتظار لاگین، ضبط ویدیو و جزوه ---
   let currentRoomId = '';
   let currentRoomTitle = '';
   let currentRoomClass = '';
@@ -914,13 +1440,12 @@
     document.getElementById('liveRoomView').classList.add('hidden');
     document.getElementById('dashboardView').classList.remove('hidden');
 
-    if (currentUser.role === 'ADMIN' || currentUser.role === 'TEACHER') {
-      renderAttendanceTable();
+    if (currentUser.role === 'ADMIN' || currentUser.role === 'VICE') {
+      refreshAllReports();
     }
     renderArchivesGrid();
   }
 
-  // ضبط هوشمند: ابتدا ضبط صفحه و صدا، و در صورت محدودیت مرورگر، ضبط مستقیم تخته سفید + میکروفون
   async function toggleRecording() {
     const btn = document.getElementById('recordBtn');
     if (!isRecording) {
@@ -939,7 +1464,6 @@
         finalStream = null;
       }
 
-      // پشتیبان خودکار: ضبط بوم تخته سفید + صدای میکروفون در صورت رد یا عدم پشتیبانی ضبط صفحه
       if (!finalStream) {
         try {
           const canvas = document.getElementById('whiteboardCanvas');
@@ -975,7 +1499,7 @@
         a.href = tempUrl;
         a.download = `ضبط-کلاس-${currentRoomTitle}.webm`;
         a.click();
-        alert('✅ ضبط متوقف شد، فایل ویدیو روی سیستم شما دانلود شد و با زدن «پایان کلاس و انتشار جزوه و ویدیو» در داشبورد دانش‌آموزان هم قرار می‌گیرد.');
+        alert('✅ ضبط متوقف شد، فایل ویدیو دانلود شد و با زدن «پایان کلاس و انتشار جزوه و ویدیو» در آرشیو کلاس هم قرار می‌گیرد.');
       }
     }
   }
@@ -1014,7 +1538,7 @@
 
     lastRecordedVideoBlob = null;
     saveAttendanceMetadata();
-    alert('✅ ویدیوی ضبط‌شده و جزوه (شامل تخته سفید و نکات جلسه) منتشر شد و در بخش آرشیو داشبورد قرار گرفت.');
+    alert('✅ ویدیوی ضبط‌شده و جزوه (شامل تخته سفید و نکات جلسه) منتشر شد و در داشبورد دانش‌آموزان قرار گرفت.');
     await leaveLiveRoom();
   }
 
@@ -1022,11 +1546,14 @@
     const grid = document.getElementById('archivesGrid');
     let list = sessionArchives;
     if (currentUser && currentUser.role === 'STUDENT') {
-      list = list.filter(a => a.className === currentUser.className || a.className.includes('همه') || a.className === 'عمومی');
+      list = list.filter(a => a.className === currentUser.className);
+    } else if (currentUser && currentUser.role === 'TEACHER') {
+      const myClasses = new Set(coursesMemory.filter(c => (c.teachers || []).some(t => t.phoneNumber === currentUser.phoneNumber)).map(c => c.className));
+      list = list.filter(a => myClasses.has(a.className));
     }
 
     if (!list.length) {
-      grid.innerHTML = `<div class="col-span-full text-xs text-slate-400 bg-slate-900/60 border border-slate-800 rounded-xl p-4">هنوز جلسه‌ای پایان نیافته است. پس از برگزاری کلاس و زدن دکمه «پایان کلاس و انتشار جزوه و ویدیو»، فایل‌ها اینجا ظاهر می‌شوند.</div>`;
+      grid.innerHTML = `<div class="col-span-full text-xs text-slate-400 bg-slate-900/60 border border-slate-800 rounded-xl p-4">هنوز جلسه‌ای پایان نیافته است. پس از برگزاری کلاس و زدن «پایان کلاس و انتشار جزوه و ویدیو»، فایل‌ها اینجا ظاهر می‌شوند.</div>`;
       return;
     }
 
@@ -1072,99 +1599,23 @@
     link.click();
   }
 
-  function populateAttendanceCourseFilter() {
-    const sel = document.getElementById('attendanceCourseFilter');
-    sel.innerHTML = `<option value="ALL">همه کلاس‌ها</option>` +
-      coursesMemory.map(c => `<option value="${c.id}">${c.title} (${c.className})</option>`).join('');
-  }
-
-  function renderAttendanceTable() {
-    const tbody = document.getElementById('attendanceTableBody');
-    const filter = document.getElementById('attendanceCourseFilter').value;
-
-    const rows = [];
-    const targetCourses = filter === 'ALL' ? coursesMemory : coursesMemory.filter(c => c.id === filter);
-
-    for (const crs of targetCourses) {
-      const totalSec = Math.max(1, classDurationSeconds.get(crs.id) || 1);
-      const classStudents = allStudentsCache.filter(s => crs.className.includes('همه') || crs.className === 'عمومی' || s.className === crs.className);
-
-      const recs = attendanceRecords.filter(r => r.roomId === crs.id && r.role === 'STUDENT');
-      const presentMap = new Map(recs.map(r => [r.userId, r]));
-
-      for (const stu of classStudents.slice(0, 100)) {
-        const rec = presentMap.get(stu.nationalCode);
-        if (rec) {
-          const pct = Math.min(100, Math.round((rec.secondsPresent / totalSec) * 100));
-          rows.push({
-            fullName: stu.fullName,
-            nationalCode: stu.nationalCode,
-            className: stu.className,
-            present: true,
-            timeRange: `${rec.joinTime} تا ${rec.leaveTime}`,
-            duration: formatDuration(rec.secondsPresent),
-            percent: pct
-          });
-        } else {
-          rows.push({
-            fullName: stu.fullName,
-            nationalCode: stu.nationalCode,
-            className: stu.className,
-            present: false,
-            timeRange: '-',
-            duration: '۰۰:۰۰',
-            percent: 0
-          });
-        }
-      }
-    }
-
-    if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">ابتدا فایل اکسل دانش‌آموزان را بارگذاری کنید تا لیست حضور و غیاب و درصد حضور نمایش داده شود.</td></tr>`;
-      return;
-    }
-
-    tbody.innerHTML = rows.map(r => `
-      <tr class="hover:bg-slate-800/40">
-        <td class="p-3 font-medium text-slate-200">${r.fullName}</td>
-        <td class="p-3 font-mono text-cyan-300" dir="ltr">${r.nationalCode}</td>
-        <td class="p-3">${r.className}</td>
-        <td class="p-3">
-          ${r.present
-            ? `<span class="bg-emerald-950 text-emerald-300 border border-emerald-800/60 px-2.5 py-0.5 rounded-full">حاضر</span>`
-            : `<span class="bg-red-950 text-red-300 border border-red-800/60 px-2.5 py-0.5 rounded-full">غایب</span>`}
-        </td>
-        <td class="p-3 text-slate-400">${r.timeRange}</td>
-        <td class="p-3 text-slate-300">${r.duration}</td>
-        <td class="p-3 font-bold ${r.percent >= 75 ? 'text-emerald-400' : r.percent > 0 ? 'text-amber-400' : 'text-red-400'}">
-          ${r.percent.toLocaleString('fa-IR')}٪
-        </td>
-      </tr>
-    `).join('');
-  }
-
-  function exportAttendanceExcel() {
-    if (typeof XLSX === 'undefined') return alert('کتابخانه اکسل بارگذاری نشده است.');
-    const table = document.getElementById('attendanceTableBody').closest('table');
-    const wb = XLSX.utils.table_to_book(table, { sheet: 'حضور و غیاب' });
-    XLSX.writeFile(wb, 'گزارش-حضور-و-غیاب-نوبل-میت.xlsx');
-  }
-
+  // اتصال تصویری و صوتی فوری بدون نیاز به لاگین میزبان (VDO.Ninja WebRTC)
   function toggleVideoConference() {
     const container = document.getElementById('videoContainer');
     const btn = document.getElementById('videoToggleBtn');
     if (!videoActive) {
       videoActive = true;
       container.classList.remove('hidden');
-      const safeRoom = `NobelMeet_${currentRoomId.replace(/[^a-zA-Z0-9]/g, '')}`;
-      container.innerHTML = `<iframe allow="camera; microphone; fullscreen; display-capture; autoplay" src="https://meet.jit.si/${safeRoom}#userInfo.displayName=%22${encodeURIComponent(currentUser.fullName)}%22" class="w-full h-full border-0"></iframe>`;
+      const safeRoom = `NobelMeet${currentRoomId.replace(/[^a-zA-Z0-9]/g, '')}`;
+      const label = encodeURIComponent(currentUser.fullName);
+      container.innerHTML = `<iframe allow="camera; microphone; fullscreen; display-capture; autoplay" src="https://vdo.ninja/?room=${safeRoom}&label=${label}&autostart&cleanoutput" class="w-full h-full border-0"></iframe>`;
       btn.textContent = 'بستن پنجره ویدیو';
       btn.classList.replace('bg-emerald-600', 'bg-slate-700');
     } else {
       videoActive = false;
       container.innerHTML = '';
       container.classList.add('hidden');
-      btn.textContent = 'اتصال به ویدیو و صدای زنده واقعی';
+      btn.textContent = 'اتصال به ویدیو و صدای زنده';
       btn.classList.replace('bg-slate-700', 'bg-emerald-600');
     }
   }
