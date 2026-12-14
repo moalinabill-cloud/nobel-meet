@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نوبل میت | NobelMeet - سامانه آموزش آنلاین و مدیریت هوشمند مدارس</title>
+  <title>نوبل میت | NobelMeet - سامانه آموزش آنلاین، کلاس زنده و آزمون هوشمند</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
@@ -48,7 +48,7 @@
             <text x="160" y="90" text-anchor="middle" fill="#ffffff" font-family="Vazirmatn, sans-serif" font-weight="800" font-size="24">نوبل میت</text>
           </svg>
         </div>
-        <p class="text-xs text-slate-400 mt-2">سامانه جامع آموزش آنلاین و مدیریت هوشمند مدارس</p>
+        <p class="text-xs text-slate-400 mt-2">سامانه جامع آموزش آنلاین، کلاس زنده و آزمون هوشمند مدارس</p>
       </div>
 
       <form id="loginForm" class="space-y-4">
@@ -141,6 +141,11 @@
               <span id="sidebarClassesBadge" class="bg-black/30 px-2 py-0.5 rounded-full text-[10px]">۱۵</span>
             </button>
 
+            <button onclick="switchAdminTab('exams')" id="tabBtn-exams" class="admin-tab-btn w-full text-right px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800/70 transition flex items-center justify-between">
+              <span>📝 آزمون‌های آنلاین</span>
+              <span id="sidebarExamsBadge" class="bg-cyan-950 text-cyan-300 border border-cyan-800/60 px-2 py-0.5 rounded-full text-[10px]">۰</span>
+            </button>
+
             <button onclick="switchAdminTab('attendance')" id="tabBtn-attendance" class="manager-only-nav hidden admin-tab-btn w-full text-right px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800/70 transition flex items-center justify-between">
               <span>📊 حضور و غیاب و درصدها</span>
               <span id="sidebarAbsentBadge" class="bg-red-950 text-red-300 border border-red-800/60 px-2 py-0.5 rounded-full text-[10px]">۰</span>
@@ -210,7 +215,88 @@
           </div>
         </div>
 
-        <!-- تب ۲: مدیریت پرسنل -->
+        <!-- تب جدید: آزمون‌های آنلاین هوشمند (با تایمر، تصحیح خودکار و سامانه ضدتقلب خروج از صفحه) -->
+        <div id="adminTab-exams" class="hidden space-y-6">
+          <!-- فرم طراحی آزمون جدید (فقط برای دبیر، معاون و مدیر) -->
+          <div id="examCreatorSection" class="hidden bg-[#111625] border border-slate-800 rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div>
+                <h2 class="font-bold text-base text-cyan-400">طراحی آزمون آنلاین جدید (همراه با زمان‌سنج و قفل ضدتقلب)</h2>
+                <p class="text-xs text-slate-400 mt-0.5">پس از انتشار آزمون، دانش‌آموزان کلاس انتخاب‌شده می‌توانند در زمان تعیین‌شده آزمون دهند و کارنامه خودکار دریافت کنند.</p>
+              </div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-3">
+              <input id="examTitleInput" type="text" placeholder="عنوان آزمون (مثلاً: آزمون فصل اول ریاضی)" class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs" />
+              <select id="examClassSelect" class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs"></select>
+              <input id="examDurationInput" type="number" min="1" max="180" value="15" placeholder="مدت زمان آزمون (دقیقه)" class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs" />
+            </div>
+
+            <!-- افزودن سوال به آزمون -->
+            <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+              <p class="text-xs font-bold text-emerald-400">افزودن سوال چهارگزینه‌ای:</p>
+              <input id="qTextInput" type="text" placeholder="صورت سوال را بنویسید..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs" />
+              <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                <input id="qOpt1" type="text" placeholder="گزینه ۱" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+                <input id="qOpt2" type="text" placeholder="گزینه ۲" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+                <input id="qOpt3" type="text" placeholder="گزینه ۳" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+                <input id="qOpt4" type="text" placeholder="گزینه ۴" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="text-slate-300">گزینه صحیح:</span>
+                  <select id="qCorrectSelect" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs">
+                    <option value="0">گزینه ۱</option>
+                    <option value="1">گزینه ۲</option>
+                    <option value="2">گزینه ۳</option>
+                    <option value="3">گزینه ۴</option>
+                  </select>
+                </div>
+                <button type="button" onclick="addDraftQuestion()" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-xl text-xs font-bold transition">
+                  + افزودن سوال به لیست آزمون
+                </button>
+              </div>
+              <div id="draftQuestionsList" class="space-y-1.5 pt-2 text-xs"></div>
+            </div>
+
+            <button type="button" onclick="publishNewExam()" class="w-full bg-gradient-to-l from-emerald-600 to-cyan-600 hover:opacity-95 py-2.5 rounded-xl text-xs font-bold transition">
+              انتشار رسمی آزمون برای دانش‌آموزان
+            </button>
+          </div>
+
+          <!-- لیست آزمون‌های فعال و کارنامه‌ها -->
+          <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5 space-y-4">
+            <h2 class="font-bold text-base text-amber-400">آزمون‌های برگزارشده و فعال</h2>
+            <div id="examsListGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+
+          <!-- جدول نتایج و کارنامه آزمون‌ها (با گزارش ضدتقلب) -->
+          <div id="examResultsSection" class="bg-[#111625] border border-slate-800 rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-base text-cyan-400">کارنامه و نتایج آزمون‌ها (همراه با گزارش خروج از صفحه)</h3>
+              <button onclick="exportTableToExcel('examResultsTable', 'کارنامه-آزمون-های-نوبل-میت.xlsx')" class="bg-emerald-600 hover:bg-emerald-500 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                دانلود اکسل نمرات
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table id="examResultsTable" class="w-full text-right text-xs">
+                <thead class="bg-slate-900 text-slate-300">
+                  <tr>
+                    <th class="p-3 rounded-r-xl">نام دانش‌آموز</th>
+                    <th class="p-3">کلاس</th>
+                    <th class="p-3">عنوان آزمون</th>
+                    <th class="p-3">نمره (از ۲۰)</th>
+                    <th class="p-3">پاسخ صحیح</th>
+                    <th class="p-3 rounded-l-xl">وضعیت ضدتقلب (تغییر تب)</th>
+                  </tr>
+                </thead>
+                <tbody id="examResultsBody" class="divide-y divide-slate-800/70"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- تب مدیریت پرسنل -->
         <div id="adminTab-staff" class="hidden space-y-6">
           <div class="grid lg:grid-cols-2 gap-5">
             <form onsubmit="event.preventDefault(); addTeacherFromPersonnel();" class="bg-[#111625] border border-slate-800 rounded-2xl p-5 space-y-4">
@@ -258,7 +344,7 @@
           </div>
         </div>
 
-        <!-- تب ۳: حضور و غیاب و درصدها -->
+        <!-- تب حضور و غیاب و درصدها -->
         <div id="adminTab-attendance" class="hidden bg-[#111625] border border-slate-800 rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -297,7 +383,7 @@
           </div>
         </div>
 
-        <!-- تب ۴: آرشیو ویدیوهای ضبط‌شده و جزوات هوشمند -->
+        <!-- تب آرشیو ویدیوهای ضبط‌شده و جزوات هوشمند -->
         <div id="adminTab-archives" class="hidden bg-[#111625] border border-slate-800 rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -312,7 +398,30 @@
     </div>
   </div>
 
-  <!-- ۳. مودال نمایش تصویر تخته سفید داخل سایت -->
+  <!-- ۳. مودال برگزاری آزمون آنلاین برای دانش‌آموز (همراه تایمر معکوس و ضدتقلب) -->
+  <div id="takeExamModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111625] border border-slate-700 rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+        <div>
+          <h2 id="activeExamTitle" class="font-bold text-lg text-cyan-400">آزمون آنلاین</h2>
+          <p id="activeExamWarning" class="text-[11px] text-amber-400 mt-0.5">⚠️ هشدار ضدتقلب فعال است: خروج از این صفحه ثبت و به دبیر گزارش می‌شود.</p>
+        </div>
+        <div class="text-left">
+          <span id="examCountdownBadge" class="bg-rose-950 border border-rose-700 text-rose-300 px-3.5 py-1.5 rounded-xl text-sm font-mono font-bold">15:00</span>
+        </div>
+      </div>
+
+      <div id="activeExamQuestionsContainer" class="space-y-4"></div>
+
+      <div class="flex justify-end gap-3 pt-4 border-t border-slate-800">
+        <button onclick="submitActiveExam()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-2.5 rounded-xl text-xs font-bold transition">
+          ثبت نهایی پاسخ‌ها و دریافت کارنامه
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ۴. مودال نمایش تصویر تخته سفید داخل سایت -->
   <div id="imagePreviewModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#111625] border border-slate-700 rounded-3xl max-w-4xl w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -325,7 +434,7 @@
     </div>
   </div>
 
-  <!-- ۴. مودال پنل مدیریتی اختصاصی هر کلاس -->
+  <!-- ۵. مودال پنل مدیریتی اختصاصی هر کلاس -->
   <div id="classManagerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#111625] border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-4">
@@ -371,7 +480,7 @@
     </div>
   </div>
 
-  <!-- ۵. اتاق کلاس زنده (جزوه هوشمند فقط از مطالب دبیر استخراج می‌شود) -->
+  <!-- ۶. اتاق کلاس زنده (با دکمه‌های اختصاصی صدا، تصویر، اشتراک صفحه، اجازه صحبت و بستن صدای همه) -->
   <div id="liveRoomView" class="hidden min-h-screen flex flex-col bg-[#0b0e17]">
     <header class="bg-[#111625] border-b border-slate-800 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
@@ -383,13 +492,10 @@
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button onclick="toggleRecording()" id="recordBtn" class="bg-rose-600 hover:bg-rose-500 text-xs font-bold px-3.5 py-2 rounded-xl transition">
-          ⏺ شروع ضبط ویدیوی کلاس
-        </button>
-        <button onclick="toggleVideoConference()" id="videoToggleBtn" class="bg-emerald-600 hover:bg-emerald-500 text-xs font-bold px-3.5 py-2 rounded-xl transition">
-          اتصال به ویدیو و صدای زنده
+          ⏺ شروع ضبط کلاس
         </button>
         <button onclick="endAndSaveClassSession()" class="bg-amber-600 hover:bg-amber-500 text-xs font-bold px-3.5 py-2 rounded-xl transition">
-          پایان کلاس و ساخت جزوه هوشمند + ویدیو
+          پایان کلاس و انتشار جزوه + ویدیو
         </button>
         <button onclick="leaveLiveRoom()" class="bg-slate-800 hover:bg-red-950 text-slate-300 hover:text-red-300 text-xs font-bold px-3.5 py-2 rounded-xl transition">
           خروج
@@ -397,9 +503,45 @@
       </div>
     </header>
 
+    <!-- نوار کنترل مستقیم صدا و تصویر دبیران و دانش‌آموزان (Media Control Dock) -->
+    <div class="bg-slate-900/95 border-b border-slate-800 px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <button onclick="toggleMyMic()" id="btnMyMic" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3.5 py-2 rounded-xl font-bold transition flex items-center gap-1.5">
+          <span>🎙️</span> <span id="lblMyMic">وصل کردن میکروفون (صدا)</span>
+        </button>
+        <button onclick="toggleMyCam()" id="btnMyCam" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3.5 py-2 rounded-xl font-bold transition flex items-center gap-1.5">
+          <span>📹</span> <span id="lblMyCam">وصل کردن دوربین (تصویر)</span>
+        </button>
+        <button onclick="toggleScreenShareLive()" id="btnMyScreen" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3.5 py-2 rounded-xl font-bold transition flex items-center gap-1.5">
+          <span>🖥️</span> <span id="lblMyScreen">اشتراک‌گذاری صفحه</span>
+        </button>
+        <button onclick="toggleRaiseHand()" id="btnRaiseHand" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 px-3.5 py-2 rounded-xl font-bold transition flex items-center gap-1.5">
+          <span>✋</span> <span id="lblRaiseHand">اجازه صحبت</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
+        <button id="btnMuteAllStudents" onclick="muteAllStudents()" class="hidden bg-red-950/80 hover:bg-red-900 border border-red-800/70 text-red-200 px-3.5 py-2 rounded-xl font-bold transition">
+          🔇 بستن صدای همه دانش‌آموزان
+        </button>
+        <button onclick="toggleRoomVideoGrid()" id="btnRoomStream" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-2 rounded-xl font-bold transition">
+          🌐 اتصال گروهی کلاس
+        </button>
+      </div>
+    </div>
+
     <div class="flex-1 grid lg:grid-cols-4 gap-4 p-4">
       <div class="lg:col-span-3 flex flex-col gap-3">
-        <div id="videoContainer" class="hidden h-72 bg-[#111625] border border-slate-800 rounded-2xl overflow-hidden"></div>
+        <!-- قاب نمایش زنده تصویر وب‌کم و اشتراک صفحه خود فرد + ارتباط گروهی -->
+        <div id="mediaStageWrapper" class="hidden grid md:grid-cols-2 gap-3">
+          <div id="localVideoBox" class="hidden relative bg-[#111625] border border-cyan-700/60 rounded-2xl overflow-hidden h-64">
+            <video id="localVideoElement" autoplay playsinline muted class="w-full h-full object-cover"></video>
+            <div class="absolute bottom-2 right-2 bg-black/70 backdrop-blur px-3 py-1 rounded-lg text-[11px] text-cyan-300 font-bold" id="localVideoBadge">
+              تصویر زنده شما
+            </div>
+          </div>
+          <div id="remoteGroupVideoBox" class="hidden bg-[#111625] border border-slate-800 rounded-2xl overflow-hidden h-64"></div>
+        </div>
 
         <!-- تب‌بندی فضای ارائه کلاس -->
         <div class="bg-[#111625] border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
@@ -413,7 +555,7 @@
           </label>
         </div>
 
-        <!-- بخش ۱ استیج: تخته سفید تعاملی -->
+        <!-- تخته سفید تعاملی -->
         <div id="roomStage-board" class="flex-1 bg-[#111625] border border-slate-800 rounded-2xl p-3 flex flex-col">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-800 text-xs">
             <div class="flex items-center gap-2">
@@ -428,10 +570,10 @@
               <button onclick="clearCanvas()" class="bg-slate-800 hover:bg-slate-700 px-3 py-1 rounded-lg">پاک کردن تخته</button>
             </div>
           </div>
-          <canvas id="whiteboardCanvas" class="w-full flex-1 bg-[#0b0e17] rounded-xl cursor-crosshair touch-none min-h-[300px]"></canvas>
+          <canvas id="whiteboardCanvas" class="w-full flex-1 bg-[#0b0e17] rounded-xl cursor-crosshair touch-none min-h-[280px]"></canvas>
         </div>
 
-        <!-- بخش ۲ استیج: ارائه جزوه و اسلاید -->
+        <!-- ارائه جزوه و اسلاید -->
         <div id="roomStage-slides" class="hidden flex-1 bg-[#111625] border border-slate-800 rounded-2xl p-3.5 flex flex-col gap-3">
           <div class="flex items-center justify-between border-b border-slate-800 pb-2">
             <span class="text-xs font-bold text-amber-400">نمایشگر اسلاید و جزوه کلاسی</span>
@@ -442,17 +584,17 @@
               <button onclick="closeSlideViewer()" class="bg-red-950/70 text-red-300 px-2.5 py-1 rounded-lg">بستن</button>
             </div>
           </div>
-          <div id="slideViewerArea" class="hidden bg-[#0b0e17] border border-slate-800 rounded-xl min-h-[320px] flex items-center justify-center overflow-hidden">
-            <img id="slideImageDisplay" class="hidden max-h-[420px] w-auto object-contain" alt="اسلاید جزوه" />
-            <iframe id="slidePdfDisplay" class="hidden w-full h-[420px] border-0"></iframe>
+          <div id="slideViewerArea" class="hidden bg-[#0b0e17] border border-slate-800 rounded-xl min-h-[300px] flex items-center justify-center overflow-hidden">
+            <img id="slideImageDisplay" class="hidden max-h-[400px] w-auto object-contain" alt="اسلاید جزوه" />
+            <iframe id="slidePdfDisplay" class="hidden w-full h-[400px] border-0"></iframe>
           </div>
           <p id="slideEmptyHint" class="text-xs text-slate-400 text-center py-12">هنوز فایلی بارگذاری نشده است. از دکمه «+ بارگذاری فایل جزوه» در نوار بالا استفاده کنید.</p>
         </div>
 
-        <!-- باکس جزوه هوشمند (استخراج منحصراً از مطالب گفته‌شده توسط معلم) -->
+        <!-- باکس جزوه هوشمند (فقط از مطالب تدریس‌شده توسط معلم) -->
         <div class="bg-[#111625] border border-slate-800 rounded-2xl p-3.5 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-bold text-amber-400">🤖 جزوه هوشمند (استخراج خودکار فقط از مطالب تدریس‌شده توسط معلم، بدون پیام‌های بچه‌ها):</span>
+            <span class="text-xs font-bold text-amber-400">🤖 جزوه هوشمند (استخراج خودکار فقط از مطالب تدریس‌شده توسط معلم):</span>
             <div class="flex items-center gap-2">
               <button onclick="generateAiHandoutFromChat(true)" class="text-[11px] bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded-lg font-bold transition">
                 ✨ استخراج جزوه از مطالب معلم
@@ -467,17 +609,17 @@
         </div>
       </div>
 
-      <!-- ستون سمت چپ: حاضران آنلاین + گفتگو -->
+      <!-- ستون سمت چپ: حاضران آنلاین (با وضعیت صدا/تصویر/دست بالابرده) + گفتگو -->
       <div class="bg-[#111625] border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-4">
         <div>
-          <h3 class="font-bold text-xs text-emerald-400 border-b border-slate-800 pb-2 mb-2">حاضران آنلاین و درصد حضور لحظه‌ای</h3>
-          <div id="liveParticipantsList" class="space-y-1.5 max-h-36 overflow-y-auto text-[11px]"></div>
+          <h3 class="font-bold text-xs text-emerald-400 border-b border-slate-800 pb-2 mb-2">حاضران آنلاین و وضعیت صدا/تصویر</h3>
+          <div id="liveParticipantsList" class="space-y-1.5 max-h-40 overflow-y-auto text-[11px]"></div>
         </div>
 
         <div class="flex-1 flex flex-col justify-between border-t border-slate-800 pt-3">
           <div>
             <h3 class="font-bold text-sm border-b border-slate-800 pb-2 mb-2.5">گفتگوی کلاسی</h3>
-            <div id="chatMessages" class="space-y-2 max-h-64 overflow-y-auto text-xs">
+            <div id="chatMessages" class="space-y-2 max-h-60 overflow-y-auto text-xs">
               <div class="bg-slate-900 p-2.5 rounded-xl text-slate-300">به کلاس خوش آمدید. مطالب تدریس‌شده توسط دبیر به‌طور خودکار در جزوه پایان جلسه ثبت می‌شود.</div>
             </div>
           </div>
@@ -492,7 +634,7 @@
 
 <script>
   const DB_NAME = 'NobelMeetEnterpriseDB';
-  const DB_VERSION = 9;
+  const DB_VERSION = 10;
   let db = null;
 
   const studentByNationalCode = new Map();
@@ -506,6 +648,11 @@
   let classDurationSeconds = new Map();
   let activeManagedClassId = null;
   let sidebarVisible = true;
+
+  // حافظه آزمون‌ها و نتایج
+  let examsList = [];
+  let examSubmissions = [];
+  let draftExamQuestions = [];
 
   let roomChatHistory = [];
 
@@ -543,6 +690,10 @@
       if (savedAtt) attendanceRecords = JSON.parse(savedAtt);
       const savedDur = localStorage.getItem('nobel_class_durations');
       if (savedDur) classDurationSeconds = new Map(JSON.parse(savedDur));
+      const savedExams = localStorage.getItem('nobel_exams');
+      if (savedExams) examsList = JSON.parse(savedExams);
+      const savedSubs = localStorage.getItem('nobel_exam_subs');
+      if (savedSubs) examSubmissions = JSON.parse(savedSubs);
     } catch (e) {}
   }
 
@@ -550,6 +701,13 @@
     try {
       localStorage.setItem('nobel_attendance', JSON.stringify(attendanceRecords));
       localStorage.setItem('nobel_class_durations', JSON.stringify(Array.from(classDurationSeconds.entries())));
+    } catch (e) {}
+  }
+
+  function saveExamsMetadata() {
+    try {
+      localStorage.setItem('nobel_exams', JSON.stringify(examsList));
+      localStorage.setItem('nobel_exam_subs', JSON.stringify(examSubmissions));
     } catch (e) {}
   }
 
@@ -671,6 +829,8 @@
     document.getElementById('userNameDisplay').textContent = user.fullName;
 
     const isManager = (user.role === 'ADMIN' || user.role === 'VICE');
+    const isStaff = (isManager || user.role === 'TEACHER');
+
     const roleNames = {
       ADMIN: 'مدیر مدرسه',
       VICE: 'معاون مدرسه',
@@ -682,6 +842,9 @@
     document.querySelectorAll('.manager-only-nav').forEach(el => {
       el.classList.toggle('hidden', !isManager);
     });
+
+    document.getElementById('examCreatorSection').classList.toggle('hidden', !isStaff);
+    document.getElementById('btnMuteAllStudents').classList.toggle('hidden', !isStaff);
 
     if (isManager) {
       document.getElementById('sidebarSearchBox').classList.remove('hidden');
@@ -700,9 +863,11 @@
         user.role === 'TEACHER' ? 'کلاس‌های اختصاص‌داده‌شده به شما' : 'کلاس‌های درسی شما';
     }
 
+    populateExamClassSelect();
     updateStatsHeader();
     await renderCoursesGrid();
     renderArchivesGrid();
+    renderExamsTab();
   }
 
   function toggleSidebar() {
@@ -725,7 +890,7 @@
   }
 
   function switchAdminTab(tabName) {
-    const tabs = ['overview', 'staff', 'attendance', 'archives'];
+    const tabs = ['overview', 'exams', 'staff', 'attendance', 'archives'];
     for (const t of tabs) {
       const el = document.getElementById(`adminTab-${t}`);
       const btn = document.getElementById(`tabBtn-${t}`);
@@ -740,6 +905,7 @@
         }
       }
     }
+    if (tabName === 'exams') { populateExamClassSelect(); renderExamsTab(); }
     if (tabName === 'staff') { renderStaffClassCheckboxes(); renderAllStaffList(); }
     if (tabName === 'attendance') renderAttendanceTable();
     if (tabName === 'archives') renderArchivesGrid();
@@ -757,8 +923,258 @@
     document.getElementById('sidebarClassesBadge').textContent = coursesMemory.length.toLocaleString('fa-IR');
     document.getElementById('sidebarStaffBadge').textContent = staffByPhone.size.toLocaleString('fa-IR');
     document.getElementById('sidebarArchivesBadge').textContent = sessionArchives.length.toLocaleString('fa-IR');
+    document.getElementById('sidebarExamsBadge').textContent = examsList.length.toLocaleString('fa-IR');
   }
 
+  // --- سیستم آزمون‌های آنلاین هوشمند (طراحی، تایمر، تصحیح خودکار و ضدتقلب) ---
+  function populateExamClassSelect() {
+    const sel = document.getElementById('examClassSelect');
+    if (!sel || !currentUser) return;
+    let allowed = coursesMemory;
+    if (currentUser.role === 'TEACHER') {
+      allowed = coursesMemory.filter(c => (c.teachers || []).some(t => t.phoneNumber === currentUser.phoneNumber));
+    }
+    sel.innerHTML = allowed.map(c => `<option value="${c.className}">${c.title}</option>`).join('');
+  }
+
+  function addDraftQuestion() {
+    const qText = document.getElementById('qTextInput').value.trim();
+    const opts = [
+      document.getElementById('qOpt1').value.trim(),
+      document.getElementById('qOpt2').value.trim(),
+      document.getElementById('qOpt3').value.trim(),
+      document.getElementById('qOpt4').value.trim()
+    ];
+    const correctIdx = Number(document.getElementById('qCorrectSelect').value);
+
+    if (!qText || opts.some(o => !o)) {
+      return alert('لطفاً صورت سوال و هر ۴ گزینه را کامل وارد کنید.');
+    }
+
+    draftExamQuestions.push({ qText, opts, correctIdx });
+    document.getElementById('qTextInput').value = '';
+    document.getElementById('qOpt1').value = '';
+    document.getElementById('qOpt2').value = '';
+    document.getElementById('qOpt3').value = '';
+    document.getElementById('qOpt4').value = '';
+
+    renderDraftQuestionsList();
+  }
+
+  function removeDraftQuestion(idx) {
+    draftExamQuestions.splice(idx, 1);
+    renderDraftQuestionsList();
+  }
+
+  function renderDraftQuestionsList() {
+    const box = document.getElementById('draftQuestionsList');
+    if (!draftExamQuestions.length) {
+      box.innerHTML = `<span class="text-slate-500">هنوز سوالی اضافه نشده است.</span>`;
+      return;
+    }
+    box.innerHTML = draftExamQuestions.map((q, i) => `
+      <div class="bg-slate-900 border border-slate-800 px-3 py-2 rounded-xl flex items-center justify-between">
+        <span><b>سوال ${(i + 1).toLocaleString('fa-IR')}:</b> ${q.qText} <span class="text-emerald-400">(پاسخ: گزینه ${(q.correctIdx + 1).toLocaleString('fa-IR')})</span></span>
+        <button type="button" onclick="removeDraftQuestion(${i})" class="text-red-400 hover:text-red-300 font-bold">✕</button>
+      </div>
+    `).join('');
+  }
+
+  function publishNewExam() {
+    const title = document.getElementById('examTitleInput').value.trim();
+    const className = document.getElementById('examClassSelect').value;
+    const durationMin = Math.max(1, Number(document.getElementById('examDurationInput').value) || 15);
+
+    if (!title) return alert('عنوان آزمون را وارد کنید.');
+    if (!className) return alert('کلاس هدف را انتخاب کنید.');
+    if (!draftExamQuestions.length) return alert('حداقل یک سوال به آزمون اضافه کنید.');
+
+    examsList.unshift({
+      id: 'exam-' + Date.now(),
+      title,
+      className,
+      durationMin,
+      creatorName: currentUser.fullName,
+      date: new Date().toLocaleDateString('fa-IR'),
+      questions: [...draftExamQuestions]
+    });
+
+    draftExamQuestions = [];
+    document.getElementById('examTitleInput').value = '';
+    renderDraftQuestionsList();
+    saveExamsMetadata();
+    updateStatsHeader();
+    renderExamsTab();
+    alert('✅ آزمون آنلاین با موفقیت منتشر شد و برای دانش‌آموزان کلاس فعال گردید.');
+  }
+
+  function deleteExamItem(examId) {
+    if (!confirm('آیا از حذف این آزمون مطمئن هستید؟')) return;
+    examsList = examsList.filter(e => e.id !== examId);
+    saveExamsMetadata();
+    updateStatsHeader();
+    renderExamsTab();
+  }
+
+  function renderExamsTab() {
+    const grid = document.getElementById('examsListGrid');
+    const isManager = (currentUser && (currentUser.role === 'ADMIN' || currentUser.role === 'VICE'));
+    let visibleExams = examsList;
+
+    if (currentUser && currentUser.role === 'STUDENT') {
+      visibleExams = examsList.filter(e => e.className === currentUser.className);
+    } else if (currentUser && currentUser.role === 'TEACHER') {
+      const myClasses = new Set(coursesMemory.filter(c => (c.teachers || []).some(t => t.phoneNumber === currentUser.phoneNumber)).map(c => c.className));
+      visibleExams = examsList.filter(e => myClasses.has(e.className));
+    }
+
+    if (!visibleExams.length) {
+      grid.innerHTML = `<div class="col-span-full text-xs text-slate-400 bg-slate-900/60 border border-slate-800 rounded-xl p-4">هنوز آزمونی ثبت نشده است.</div>`;
+    } else {
+      grid.innerHTML = visibleExams.map(ex => {
+        const alreadyTaken = currentUser.role === 'STUDENT' && examSubmissions.some(s => s.examId === ex.id && s.studentCode === currentUser.nationalCode);
+        return `
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2">
+                <span class="bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded-full">کلاس ${ex.className}</span>
+                <div class="flex items-center gap-2">
+                  <span>⏱️ ${ex.durationMin.toLocaleString('fa-IR')} دقیقه</span>
+                  ${(isManager || currentUser.role === 'TEACHER') ? `<button onclick="deleteExamItem('${ex.id}')" class="text-red-400 hover:text-red-300 font-bold">🗑️</button>` : ''}
+                </div>
+              </div>
+              <h3 class="font-bold text-sm text-slate-100">${ex.title}</h3>
+              <p class="text-xs text-slate-400 mt-1">طراح: ${ex.creatorName} | تعداد سوالات: ${ex.questions.length.toLocaleString('fa-IR')}</p>
+            </div>
+            <div>
+              ${currentUser.role === 'STUDENT'
+                ? (alreadyTaken
+                    ? `<button disabled class="w-full bg-slate-800 text-emerald-400 py-2 rounded-xl text-xs font-bold">✅ آزمون را ثبت کرده‌اید</button>`
+                    : `<button onclick="startTakingExam('${ex.id}')" class="w-full bg-gradient-to-l from-indigo-600 to-cyan-600 hover:opacity-95 text-white py-2 rounded-xl text-xs font-bold transition">شروع آزمون آنلاین</button>`)
+                : `<span class="block text-center text-[11px] bg-slate-950 border border-slate-800 py-2 rounded-xl text-cyan-300">آماده شرکت دانش‌آموزان</span>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // رندر جدول کارنامه و نتایج
+    const tbody = document.getElementById('examResultsBody');
+    let subs = examSubmissions;
+    if (currentUser && currentUser.role === 'STUDENT') {
+      subs = examSubmissions.filter(s => s.studentCode === currentUser.nationalCode);
+    }
+    if (!subs.length) {
+      tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400">هنوز کارنامه‌ای ثبت نشده است.</td></tr>`;
+    } else {
+      tbody.innerHTML = subs.map(s => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="p-3 font-medium text-slate-200">${s.studentName}</td>
+          <td class="p-3">${s.className}</td>
+          <td class="p-3 text-cyan-300">${s.examTitle}</td>
+          <td class="p-3 font-extrabold ${s.score >= 10 ? 'text-emerald-400' : 'text-rose-400'}">${s.score.toLocaleString('fa-IR')} از ۲۰</td>
+          <td class="p-3 text-slate-300">${s.correctCount.toLocaleString('fa-IR')} از ${s.totalCount.toLocaleString('fa-IR')}</td>
+          <td class="p-3">
+            ${s.tabSwitches > 0
+              ? `<span class="bg-red-950 text-red-300 border border-red-800/60 px-2.5 py-0.5 rounded-full">⚠️ ${s.tabSwitches.toLocaleString('fa-IR')} بار خروج از صفحه</span>`
+              : `<span class="bg-emerald-950 text-emerald-300 px-2.5 py-0.5 rounded-full">✅ بدون تخلف</span>`}
+          </td>
+        </tr>
+      `).join('');
+    }
+  }
+
+  let activeExamObj = null;
+  let examTimerInterval = null;
+  let examRemainingSec = 0;
+  let examTabSwitchCount = 0;
+
+  function onExamVisibilityChange() {
+    if (document.hidden && activeExamObj) {
+      examTabSwitchCount++;
+      document.getElementById('activeExamWarning').textContent =
+        `🚨 هشدار تخلف (${examTabSwitchCount.toLocaleString('fa-IR')} بار خروج از صفحه آزمون ثبت شد و در کارنامه شما درج می‌شود!)`;
+    }
+  }
+
+  function startTakingExam(examId) {
+    const ex = examsList.find(e => e.id === examId);
+    if (!ex) return;
+
+    activeExamObj = ex;
+    examRemainingSec = ex.durationMin * 60;
+    examTabSwitchCount = 0;
+
+    document.getElementById('activeExamTitle').textContent = `${ex.title} (کلاس ${ex.className})`;
+    document.getElementById('activeExamWarning').textContent = '⚠️ هشدار ضدتقلب فعال است: خروج از این صفحه ثبت و به دبیر گزارش می‌شود.';
+
+    const container = document.getElementById('activeExamQuestionsContainer');
+    container.innerHTML = ex.questions.map((q, qIdx) => `
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+        <p class="font-bold text-xs text-slate-100">${(qIdx + 1).toLocaleString('fa-IR')}. ${q.qText}</p>
+        <div class="grid sm:grid-cols-2 gap-2 text-xs">
+          ${q.opts.map((opt, oIdx) => `
+            <label class="flex items-center gap-2 bg-slate-950 border border-slate-800 hover:border-cyan-500/60 px-3 py-2 rounded-xl cursor-pointer">
+              <input type="radio" name="exam_q_${qIdx}" value="${oIdx}" class="accent-cyan-500" />
+              <span>${opt}</span>
+            </label>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    document.getElementById('takeExamModal').classList.remove('hidden');
+    document.addEventListener('visibilitychange', onExamVisibilityChange);
+
+    clearInterval(examTimerInterval);
+    examTimerInterval = setInterval(() => {
+      examRemainingSec--;
+      const m = Math.floor(Math.max(0, examRemainingSec) / 60).toString().padStart(2, '0');
+      const s = (Math.max(0, examRemainingSec) % 60).toString().padStart(2, '0');
+      document.getElementById('examCountdownBadge').textContent = `${m}:${s}`;
+      if (examRemainingSec <= 0) {
+        submitActiveExam();
+      }
+    }, 1000);
+  }
+
+  function submitActiveExam() {
+    if (!activeExamObj) return;
+    clearInterval(examTimerInterval);
+    document.removeEventListener('visibilitychange', onExamVisibilityChange);
+
+    let correctCount = 0;
+    activeExamObj.questions.forEach((q, qIdx) => {
+      const checked = document.querySelector(`input[name="exam_q_${qIdx}"]:checked`);
+      if (checked && Number(checked.value) === q.correctIdx) {
+        correctCount++;
+      }
+    });
+
+    const totalCount = activeExamObj.questions.length;
+    const score = Number(((correctCount / totalCount) * 20).toFixed(2));
+
+    examSubmissions.unshift({
+      examId: activeExamObj.id,
+      examTitle: activeExamObj.title,
+      className: activeExamObj.className,
+      studentCode: currentUser.nationalCode,
+      studentName: currentUser.fullName,
+      score,
+      correctCount,
+      totalCount,
+      tabSwitches: examTabSwitchCount
+    });
+
+    activeExamObj = null;
+    document.getElementById('takeExamModal').classList.add('hidden');
+    saveExamsMetadata();
+    renderExamsTab();
+    alert(`✅ آزمون شما ثبت شد!\nنمره شما: ${score.toLocaleString('fa-IR')} از ۲۰`);
+  }
+
+  // --- اکسل سیدا ---
   async function processExcelFiles() {
     const input = document.getElementById('excelInput');
     if (!input.files.length) return alert('لطفاً حداقل یک فایل اکسل سیدا انتخاب کنید.');
@@ -1241,14 +1657,22 @@
     XLSX.writeFile(wb, filename);
   }
 
-  // --- اتاق کلاس زنده و استخراج جزوه منحصراً از مطالب دبیر ---
+  // --- اتاق کلاس زنده + دکمه‌های مستقیم صدا، تصویر، اشتراک صفحه و اجازه صحبت ---
   let currentRoomId = '';
   let currentRoomTitle = '';
   let currentRoomClass = '';
-  let videoActive = false;
   let roomInterval = null;
   let userSecondsInSession = 0;
   let activeRecord = null;
+
+  // وضعیت رسانه کاربر (میکروفون، دوربین، اشتراک صفحه، اجازه صحبت)
+  let localMediaStream = null;
+  let localScreenStream = null;
+  let myMicOn = false;
+  let myCamOn = false;
+  let myScreenOn = false;
+  let myHandRaised = false;
+  let groupVideoOpen = false;
 
   let mediaRecorder = null;
   let recordedChunks = [];
@@ -1263,6 +1687,196 @@
     const m = Math.floor(sec / 60).toString().padStart(2, '0');
     const s = (sec % 60).toString().padStart(2, '0');
     return `${m}:${s}`;
+  }
+
+  function updateMediaButtonsUI() {
+    const micBtn = document.getElementById('btnMyMic');
+    const micLbl = document.getElementById('lblMyMic');
+    if (myMicOn) {
+      micBtn.classList.replace('bg-slate-800', 'bg-emerald-600');
+      micLbl.textContent = 'میکروفون وصل است (قطع صدا)';
+    } else {
+      micBtn.classList.replace('bg-emerald-600', 'bg-slate-800');
+      micLbl.textContent = 'وصل کردن میکروفون (صدا)';
+    }
+
+    const camBtn = document.getElementById('btnMyCam');
+    const camLbl = document.getElementById('lblMyCam');
+    if (myCamOn) {
+      camBtn.classList.replace('bg-slate-800', 'bg-emerald-600');
+      camLbl.textContent = 'دوربین روشن است (قطع تصویر)';
+    } else {
+      camBtn.classList.replace('bg-emerald-600', 'bg-slate-800');
+      camLbl.textContent = 'وصل کردن دوربین (تصویر)';
+    }
+
+    const scrBtn = document.getElementById('btnMyScreen');
+    const scrLbl = document.getElementById('lblMyScreen');
+    if (myScreenOn) {
+      scrBtn.classList.replace('bg-slate-800', 'bg-cyan-600');
+      scrLbl.textContent = 'در حال اشتراک صفحه (توقف)';
+    } else {
+      scrBtn.classList.replace('bg-cyan-600', 'bg-slate-800');
+      scrLbl.textContent = 'اشتراک‌گذاری صفحه';
+    }
+
+    const handBtn = document.getElementById('btnRaiseHand');
+    const handLbl = document.getElementById('lblRaiseHand');
+    if (myHandRaised) {
+      handBtn.classList.replace('bg-slate-800', 'bg-amber-600');
+      handBtn.classList.replace('text-amber-300', 'text-white');
+      handLbl.textContent = 'دست شما بالاست (لغو)';
+    } else {
+      handBtn.classList.replace('bg-amber-600', 'bg-slate-800');
+      handBtn.classList.replace('text-white', 'text-amber-300');
+      handLbl.textContent = 'اجازه صحبت';
+    }
+
+    const stageWrap = document.getElementById('mediaStageWrapper');
+    const localBox = document.getElementById('localVideoBox');
+    const remoteBox = document.getElementById('remoteGroupVideoBox');
+
+    localBox.classList.toggle('hidden', !(myCamOn || myScreenOn));
+    remoteBox.classList.toggle('hidden', !groupVideoOpen);
+    stageWrap.classList.toggle('hidden', !(myCamOn || myScreenOn || groupVideoOpen));
+
+    if (activeRecord) {
+      activeRecord.micOn = myMicOn;
+      activeRecord.camOn = myCamOn;
+      activeRecord.handRaised = myHandRaised;
+      updateLiveParticipantsUI();
+    }
+  }
+
+  async function toggleMyMic() {
+    if (!myMicOn) {
+      try {
+        if (!localMediaStream) {
+          localMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        } else if (!localMediaStream.getAudioTracks().length) {
+          const aStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          aStream.getAudioTracks().forEach(t => localMediaStream.addTrack(t));
+        }
+        localMediaStream.getAudioTracks().forEach(t => t.enabled = true);
+        myMicOn = true;
+      } catch (e) {
+        alert('دسترسی به میکروفون توسط مرورگر مسدود شده است؛ روی آیکون قفل کنار آدرس سایت بزنید و Microphone را Allow کنید.');
+      }
+    } else {
+      if (localMediaStream) {
+        localMediaStream.getAudioTracks().forEach(t => t.enabled = false);
+      }
+      myMicOn = false;
+    }
+    updateMediaButtonsUI();
+  }
+
+  async function toggleMyCam() {
+    const videoEl = document.getElementById('localVideoElement');
+    if (!myCamOn) {
+      try {
+        const vStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: myMicOn });
+        if (localMediaStream) {
+          localMediaStream.getVideoTracks().forEach(t => t.stop());
+        }
+        localMediaStream = vStream;
+        videoEl.srcObject = localMediaStream;
+        document.getElementById('localVideoBadge').textContent = `📹 تصویر زنده: ${currentUser.fullName}`;
+        myCamOn = true;
+        myScreenOn = false;
+      } catch (e) {
+        alert('دسترسی به دوربین (وب‌کم) توسط مرورگر تایید نشد.');
+      }
+    } else {
+      if (localMediaStream) {
+        localMediaStream.getVideoTracks().forEach(t => t.stop());
+      }
+      if (!myScreenOn) videoEl.srcObject = null;
+      myCamOn = false;
+    }
+    updateMediaButtonsUI();
+  }
+
+  async function toggleScreenShareLive() {
+    const videoEl = document.getElementById('localVideoElement');
+    if (!myScreenOn) {
+      try {
+        localScreenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+        videoEl.srcObject = localScreenStream;
+        document.getElementById('localVideoBadge').textContent = `🖥️ اشتراک صفحه: ${currentUser.fullName}`;
+        myScreenOn = true;
+        myCamOn = false;
+        localScreenStream.getVideoTracks()[0].onended = () => {
+          myScreenOn = false;
+          videoEl.srcObject = null;
+          updateMediaButtonsUI();
+        };
+      } catch (e) {
+        alert('اشتراک‌گذاری صفحه لغو شد.');
+      }
+    } else {
+      if (localScreenStream) {
+        localScreenStream.getTracks().forEach(t => t.stop());
+        localScreenStream = null;
+      }
+      videoEl.srcObject = null;
+      myScreenOn = false;
+    }
+    updateMediaButtonsUI();
+  }
+
+  function toggleRaiseHand() {
+    myHandRaised = !myHandRaised;
+    updateMediaButtonsUI();
+  }
+
+  function muteAllStudents() {
+    attendanceRecords.forEach(r => {
+      if (r.roomId === currentRoomId && r.role === 'STUDENT') {
+        r.micOn = false;
+      }
+    });
+    if (currentUser.role === 'STUDENT' && myMicOn) {
+      toggleMyMic();
+    }
+    updateLiveParticipantsUI();
+    alert('🔇 میکروفون تمام دانش‌آموزان کلاس بسته شد.');
+  }
+
+  function toggleRoomVideoGrid() {
+    const remoteBox = document.getElementById('remoteGroupVideoBox');
+    const btn = document.getElementById('btnRoomStream');
+    if (!groupVideoOpen) {
+      groupVideoOpen = true;
+      const safeRoom = `NobelMeet${currentRoomId.replace(/[^a-zA-Z0-9]/g, '')}`;
+      const label = encodeURIComponent(currentUser.fullName);
+      remoteBox.innerHTML = `<iframe allow="camera; microphone; fullscreen; display-capture; autoplay" src="https://vdo.ninja/?room=${safeRoom}&label=${label}&autostart&cleanoutput" class="w-full h-full border-0"></iframe>`;
+      btn.textContent = 'بستن اتاق گروهی';
+      btn.classList.replace('bg-indigo-600', 'bg-slate-700');
+    } else {
+      groupVideoOpen = false;
+      remoteBox.innerHTML = '';
+      btn.textContent = '🌐 اتصال گروهی کلاس';
+      btn.classList.replace('bg-slate-700', 'bg-indigo-600');
+    }
+    updateMediaButtonsUI();
+  }
+
+  function stopAllLocalMedia() {
+    if (localMediaStream) {
+      localMediaStream.getTracks().forEach(t => t.stop());
+      localMediaStream = null;
+    }
+    if (localScreenStream) {
+      localScreenStream.getTracks().forEach(t => t.stop());
+      localScreenStream = null;
+    }
+    myMicOn = false;
+    myCamOn = false;
+    myScreenOn = false;
+    myHandRaised = false;
+    groupVideoOpen = false;
+    updateMediaButtonsUI();
   }
 
   function switchRoomStage(stage) {
@@ -1296,7 +1910,7 @@
     document.getElementById('liveRoomTitle').textContent = `کلاس زنده: ${title} (${currentUser.fullName})`;
     document.getElementById('sessionNotesInput').value = '';
     document.getElementById('chatMessages').innerHTML =
-      `<div class="bg-slate-900 p-2.5 rounded-xl text-slate-300">به کلاس خوش آمدید. مطالب تدریس‌شده توسط دبیر به‌طور خودکار در جزوه پایان جلسه ثبت می‌شود.</div>`;
+      `<div class="bg-slate-900 p-2.5 rounded-xl text-slate-300">به کلاس خوش آمدید. از نوار ابزار بالا می‌توانید صدا، تصویر یا اشتراک صفحه خود را وصل کنید.</div>`;
 
     const nowTime = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
     const userId = currentUser.nationalCode || currentUser.phoneNumber;
@@ -1312,7 +1926,10 @@
         role: currentUser.role,
         joinTime: nowTime,
         leaveTime: 'در حال حضور',
-        secondsPresent: 0
+        secondsPresent: 0,
+        micOn: false,
+        camOn: false,
+        handRaised: false
       };
       attendanceRecords.push(activeRecord);
     } else {
@@ -1323,6 +1940,7 @@
       classDurationSeconds.set(roomId, 1);
     }
 
+    updateMediaButtonsUI();
     switchRoomStage('board');
     initWhiteboard();
     updateLiveParticipantsUI();
@@ -1346,7 +1964,6 @@
     }, 1000);
   }
 
-  // استخراج خودکار جزوه فقط از مطالب گفته‌شده توسط معلم (پیام‌های دانش‌آموزان کاملاً حذف می‌شوند)
   function generateAiHandoutFromChat(showAlert = false) {
     const notesBox = document.getElementById('sessionNotesInput');
     const teacherOnlyMessages = roomChatHistory.filter(
@@ -1454,8 +2071,11 @@
     listEl.innerHTML = roomRecs.map(r => {
       const pct = Math.min(100, Math.round((r.secondsPresent / totalClassSec) * 100));
       return `
-        <div class="bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 rounded-lg flex items-center justify-between">
-          <span class="text-slate-200 truncate max-w-[130px]">${r.fullName}</span>
+        <div class="bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-1">
+          <div class="flex items-center gap-1.5 truncate">
+            <span>${r.handRaised ? '✋' : (r.micOn ? '🎙️' : '🔇')}</span>
+            <span class="text-slate-200 truncate max-w-[100px]">${r.fullName}</span>
+          </div>
           <span class="text-emerald-400 font-bold">${pct.toLocaleString('fa-IR')}٪</span>
         </div>
       `;
@@ -1473,7 +2093,7 @@
         lastRecordedVideoBlob = new Blob(recordedChunks, { type: mimeType });
         isRecording = false;
         const btn = document.getElementById('recordBtn');
-        btn.textContent = '⏺ شروع ضبط ویدیوی کلاس';
+        btn.textContent = '⏺ شروع ضبط کلاس';
         btn.classList.replace('bg-slate-700', 'bg-rose-600');
         activeStreams.forEach(s => s.getTracks().forEach(t => t.stop()));
         activeStreams = [];
@@ -1485,6 +2105,7 @@
 
   async function leaveLiveRoom() {
     clearInterval(roomInterval);
+    stopAllLocalMedia();
     if (activeRecord) {
       activeRecord.leaveTime = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
       saveAttendanceMetadata();
@@ -1492,9 +2113,7 @@
     if (isRecording) {
       await stopMediaRecorderSafe();
     }
-    videoActive = false;
-    document.getElementById('videoContainer').innerHTML = '';
-    document.getElementById('videoContainer').classList.add('hidden');
+    document.getElementById('remoteGroupVideoBox').innerHTML = '';
     document.getElementById('liveRoomView').classList.add('hidden');
     document.getElementById('dashboardView').classList.remove('hidden');
 
@@ -1640,7 +2259,7 @@
     }
 
     if (!list.length) {
-      grid.innerHTML = `<div class="col-span-full text-xs text-slate-400 bg-slate-900/60 border border-slate-800 rounded-xl p-4">هنوز جلسه‌ای در آرشیو ثبت نشده است. پس از برگزاری کلاس و زدن «پایان کلاس و ساخت جزوه هوشمند + ویدیو»، فایل‌ها در این بخش ظاهر می‌شوند.</div>`;
+      grid.innerHTML = `<div class="col-span-full text-xs text-slate-400 bg-slate-900/60 border border-slate-800 rounded-xl p-4">هنوز جلسه‌ای در آرشیو ثبت نشده است. پس از برگزاری کلاس و زدن «پایان کلاس و انتشار جزوه + ویدیو»، فایل‌ها در این بخش ظاهر می‌شوند.</div>`;
       return;
     }
 
@@ -1701,26 +2320,6 @@
     link.href = url;
     link.download = `جزوه-هوشمند-${a.courseTitle}.html`;
     link.click();
-  }
-
-  function toggleVideoConference() {
-    const container = document.getElementById('videoContainer');
-    const btn = document.getElementById('videoToggleBtn');
-    if (!videoActive) {
-      videoActive = true;
-      container.classList.remove('hidden');
-      const safeRoom = `NobelMeet${currentRoomId.replace(/[^a-zA-Z0-9]/g, '')}`;
-      const label = encodeURIComponent(currentUser.fullName);
-      container.innerHTML = `<iframe allow="camera; microphone; fullscreen; display-capture; autoplay" src="https://vdo.ninja/?room=${safeRoom}&label=${label}&autostart&cleanoutput" class="w-full h-full border-0"></iframe>`;
-      btn.textContent = 'بستن پنجره ویدیو';
-      btn.classList.replace('bg-emerald-600', 'bg-slate-700');
-    } else {
-      videoActive = false;
-      container.innerHTML = '';
-      container.classList.add('hidden');
-      btn.textContent = 'اتصال به ویدیو و صدای زنده';
-      btn.classList.replace('bg-slate-700', 'bg-emerald-600');
-    }
   }
 
   let penColor = '#ffffff';
@@ -1802,7 +2401,6 @@
     box.scrollTop = box.scrollHeight;
     input.value = '';
 
-    // جزوه فقط زمانی به‌روز می‌شود که فرستنده پیام معلم (یا کادر آموزشی) باشد، نه دانش‌آموز
     if (currentUser.role !== 'STUDENT') {
       generateAiHandoutFromChat(false);
     }
