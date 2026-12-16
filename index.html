@@ -8,32 +8,56 @@
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
   <style>
-    body { font-family: 'Vazirmatn', sans-serif; background-color: #0b0e17; transition: background-color 0.25s, color 0.25s; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
-    @keyframes slideInToast {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
+    :root {
+      --bg-canvas: #080b12;
+      --bg-surface: #0f1422;
+      --bg-elevated: #161d2f;
+      --border-subtle: rgba(148, 163, 184, 0.14);
     }
-    .toast-enter { animation: slideInToast 0.25s ease-out forwards; }
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+      background-color: var(--bg-canvas);
+      letter-spacing: -0.01em;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.4); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.7); }
+
+    @keyframes slideInToast {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter { animation: slideInToast 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
     @keyframes popupScale {
-      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      from { opacity: 0; transform: scale(0.97) translateY(8px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
     .popup-enter { animation: popupScale 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
-    /* تم روز (خورشید) */
-    html.light body { background-color: #f1f5f9 !important; color: #0f172a !important; }
-    html.light #loginView { background: radial-gradient(ellipse at top, #e0e7ff, #f8fafc, #f1f5f9) !important; }
+    .glass-card {
+      background: rgba(15, 20, 34, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* تم روز (خورشید) استاندارد */
+    html.light body { background-color: #f4f6fa !important; color: #0f172a !important; }
+    html.light #loginView { background: radial-gradient(circle at top, #e0e7ff, #f8fafc, #f1f5f9) !important; }
     html.light #liveRoomView { background-color: #e2e8f0 !important; }
     html.light header,
     html.light aside,
+    html.light .glass-card,
+    html.light .bg-\[\#0f1422\],
     html.light .bg-\[\#111625\],
     html.light .bg-\[\#111625\]\/95 {
       background-color: #ffffff !important;
-      border-color: #cbd5e1 !important;
+      border-color: #e2e8f0 !important;
       color: #0f172a !important;
+      box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.05) !important;
     }
     html.light .bg-slate-900,
     html.light .bg-slate-900\/90,
@@ -48,25 +72,23 @@
     html.light .text-slate-100,
     html.light .text-slate-200,
     html.light .text-slate-300,
-    html.light .text-white {
-      color: #0f172a !important;
-    }
+    html.light .text-white { color: #0f172a !important; }
     html.light .text-slate-400 { color: #475569 !important; }
     html.light input, html.light select, html.light textarea {
       background-color: #ffffff !important;
-      border-color: #94a3b8 !important;
+      border-color: #cbd5e1 !important;
       color: #0f172a !important;
     }
     html.light .mix-blend-lighten { mix-blend-mode: normal !important; filter: invert(1) hue-rotate(180deg); }
   </style>
 </head>
-<body class="text-slate-100 min-h-screen select-none">
+<body class="text-slate-100 min-h-screen select-none antialiased">
 
-  <div id="toastContainer" class="fixed bottom-20 left-5 z-[80] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+  <div id="toastContainer" class="fixed bottom-6 left-6 z-[90] flex flex-col gap-2.5 max-w-sm pointer-events-none"></div>
 
   <!-- ۱. صفحه ورود یکپارچه نوبل میت -->
-  <div id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950/40 via-[#0b0e17] to-[#0b0e17]">
-    <div class="w-full max-w-md bg-[#111625]/95 backdrop-blur border border-slate-800/80 rounded-3xl p-8 shadow-2xl">
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950/50 via-[#080b12] to-[#080b12]">
+    <div class="w-full max-w-md glass-card rounded-3xl p-8 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.75)]">
       <div class="flex flex-col items-center justify-center mb-6">
         <div class="w-80 h-44 overflow-hidden flex items-center justify-center">
           <img src="logo.jpg" alt="نوبل میت"
@@ -75,44 +97,52 @@
                class="w-full h-full object-contain scale-[1.68] mix-blend-lighten" />
         </div>
         <div id="fallbackSvgLogo" class="hidden flex flex-col items-center py-2">
-          <svg width="280" height="92" viewBox="0 0 320 105" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M22 24 L46 13 L70 24 L46 35 Z" stroke="#38bdf8" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
-            <path d="M24 25 V38" stroke="#38bdf8" stroke-width="2.8" stroke-linecap="round"/>
-            <path d="M33 56 V36 L55 56 V36" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <svg width="280" height="96" viewBox="0 0 320 105" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="nobelGrad" x1="0" y1="0" x2="320" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#8b5cf6"/>
+                <stop offset="45%" stop-color="#06b6d4"/>
+                <stop offset="80%" stop-color="#10b981"/>
+                <stop offset="100%" stop-color="#f59e0b"/>
+              </linearGradient>
+            </defs>
+            <path d="M22 24 L46 13 L70 24 L46 35 Z" stroke="url(#nobelGrad)" stroke-width="3" fill="none" stroke-linejoin="round"/>
+            <path d="M24 25 V38" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M33 56 V36 L55 56 V36" stroke="url(#nobelGrad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
             <text x="64" y="56" fill="#ffffff" font-family="sans-serif" font-weight="800" font-size="31">obel</text>
-            <rect x="135" y="30" width="38" height="27" rx="7" stroke="#10b981" stroke-width="3.5" fill="none"/>
-            <path d="M142 50 V37 L154 45 L166 37 V50" stroke="#10b981" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <text x="179" y="56" fill="#10b981" font-family="sans-serif" font-weight="800" font-size="31">eet</text>
+            <rect x="135" y="30" width="38" height="27" rx="7" stroke="url(#nobelGrad)" stroke-width="3.5" fill="none"/>
+            <path d="M142 50 V37 L154 45 L166 37 V50" stroke="url(#nobelGrad)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="179" y="56" fill="url(#nobelGrad)" font-family="sans-serif" font-weight="800" font-size="31">eet</text>
             <text x="160" y="90" text-anchor="middle" fill="#ffffff" font-family="Vazirmatn, sans-serif" font-weight="800" font-size="24">نوبل میت</text>
           </svg>
         </div>
-        <p class="text-xs text-slate-400 mt-2">نوبل میت | سامانه آموزش آنلاین</p>
+        <p class="text-xs font-medium text-slate-400 mt-2">نوبل میت | سامانه آموزش آنلاین</p>
       </div>
 
       <form id="loginForm" class="space-y-4">
         <div>
-          <label class="block text-xs text-slate-300 mb-1.5">شناسه کاربری (دانش‌آموز: کد ملی ۱۰ رقمی | پرسنل مدرسه: شماره موبایل)</label>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">شناسه کاربری (دانش‌آموز: کد ملی ۱۰ رقمی | پرسنل مدرسه: شماره موبایل)</label>
           <input id="loginId" type="text" dir="ltr" placeholder="کد ملی یا شماره موبایل" required
-            class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-4 py-3 text-left text-sm focus:outline-none focus:border-cyan-400 transition" />
+            class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-4 py-3 text-left text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-400 transition" />
         </div>
         <div>
-          <label class="block text-xs text-slate-300 mb-1.5">رمز عبور (پیش‌فرض دانش‌آموزان: کد ملی)</label>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">رمز عبور (پیش‌فرض دانش‌آموزان: کد ملی)</label>
           <input id="loginPass" type="password" dir="ltr" placeholder="••••••••" required
-            class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-4 py-3 text-left text-sm focus:outline-none focus:border-cyan-400 transition" />
+            class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-4 py-3 text-left text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-400 transition" />
         </div>
         <div id="loginError" class="hidden text-xs text-red-400 bg-red-950/50 border border-red-900/60 p-3 rounded-xl"></div>
-        <button type="submit" id="loginSubmitBtn" class="w-full bg-gradient-to-l from-indigo-600 via-cyan-600 to-teal-500 hover:opacity-95 py-3 rounded-xl font-bold text-sm text-white shadow-lg shadow-cyan-500/20 transition">
+        <button type="submit" id="loginSubmitBtn" class="w-full bg-gradient-to-l from-indigo-600 via-cyan-600 to-teal-500 hover:brightness-110 active:scale-[0.99] py-3 rounded-xl font-bold text-sm text-white shadow-lg shadow-cyan-500/20 transition">
           ورود به سامانه
         </button>
       </form>
 
       <div class="mt-6 pt-5 border-t border-slate-800/80">
         <p class="text-[11px] text-slate-400 mb-2.5 text-center">ورود سریع جهت تست (کلیک کنید):</p>
-        <div class="grid grid-cols-2 gap-2 text-xs">
-          <button type="button" onclick="quickFill('09120000001', '123456')" class="bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-800/60 text-emerald-300 py-2 px-3 rounded-xl transition">
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <button type="button" onclick="quickFill('09120000001', '123456')" class="bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-800/60 text-emerald-300 py-2.5 px-3 rounded-xl font-medium transition">
             مدیر مدرسه
           </button>
-          <button type="button" onclick="quickFill('09120000002', '123456')" class="bg-indigo-950/60 hover:bg-indigo-900/60 border border-indigo-800/60 text-indigo-300 py-2 px-3 rounded-xl transition">
+          <button type="button" onclick="quickFill('09120000002', '123456')" class="bg-indigo-950/60 hover:bg-indigo-900/60 border border-indigo-800/60 text-indigo-300 py-2.5 px-3 rounded-xl font-medium transition">
             دبیر نمونه (کلاس ۸۰۵)
           </button>
         </div>
@@ -122,7 +152,7 @@
 
   <!-- ۲. داشبورد اصلی -->
   <div id="dashboardView" class="hidden min-h-screen flex flex-col">
-    <header class="bg-[#111625]/95 backdrop-blur border-b border-slate-800/80 px-5 py-2 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30">
+    <header class="glass-card border-b border-slate-800/80 px-5 py-2.5 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30">
       <div class="flex items-center gap-3">
         <button id="sidebarToggleBtn" onclick="toggleSidebar()" class="hidden bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 p-2.5 rounded-xl text-xs transition" title="باز/بسته کردن منو">
           ☰
@@ -133,12 +163,19 @@
                onerror="const exts=['logo-en.jpg','logo-en.png','logo-en.jpeg.jpeg','Logo-en.jpeg']; let i=Number(this.dataset.try); if(i<exts.length){this.dataset.try=i+1; this.src=exts[i];} else {this.style.display='none'; document.getElementById('headerFallbackLogo').classList.remove('hidden');}"
                class="w-full h-full object-contain scale-[2.15] mix-blend-lighten" />
           <svg id="headerFallbackLogo" class="hidden w-48 h-14" viewBox="0 0 260 65" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 18 L32 9 L52 18 L32 27 Z" stroke="#38bdf8" stroke-width="2.8" fill="none"/>
-            <path d="M22 46 V28 L42 46 V28" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="hdrGrad" x1="0" y1="0" x2="260" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#8b5cf6"/>
+                <stop offset="50%" stop-color="#06b6d4"/>
+                <stop offset="100%" stop-color="#10b981"/>
+              </linearGradient>
+            </defs>
+            <path d="M12 18 L32 9 L52 18 L32 27 Z" stroke="url(#hdrGrad)" stroke-width="2.8" fill="none"/>
+            <path d="M22 46 V28 L42 46 V28" stroke="url(#hdrGrad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
             <text x="50" y="46" fill="#ffffff" font-family="sans-serif" font-weight="800" font-size="26">obel</text>
-            <rect x="110" y="23" width="32" height="23" rx="6" stroke="#10b981" stroke-width="3" fill="none"/>
-            <path d="M116 40 V29 L126 36 L136 29 V40" stroke="#10b981" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <text x="148" y="46" fill="#10b981" font-family="sans-serif" font-weight="800" font-size="26">eet</text>
+            <rect x="110" y="23" width="32" height="23" rx="6" stroke="url(#hdrGrad)" stroke-width="3" fill="none"/>
+            <path d="M116 40 V29 L126 36 L136 29 V40" stroke="url(#hdrGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="148" y="46" fill="url(#hdrGrad)" font-family="sans-serif" font-weight="800" font-size="26">eet</text>
           </svg>
         </div>
         <div class="flex flex-col gap-1">
@@ -149,7 +186,7 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2.5">
         <!-- دکمه‌های تغییر تم خورشید (روز) و ماه هلال (شب) -->
         <div class="flex items-center bg-slate-900 border border-slate-700 rounded-xl p-1 gap-1" title="تغییر تم ظاهری">
           <button onclick="setAppTheme('light')" id="btnThemeSun" class="px-2.5 py-1 rounded-lg text-xs transition hover:bg-amber-500/20" title="تم روشن (روز)">☀️</button>
@@ -167,19 +204,19 @@
           <span>پروفایل من</span>
         </button>
         <span id="userNameDisplay" class="text-sm font-medium text-slate-200 hidden md:inline"></span>
-        <button onclick="logout()" class="bg-slate-800 hover:bg-red-950 text-slate-300 hover:text-red-300 text-xs px-3.5 py-2 rounded-xl transition">
+        <button onclick="logout()" class="bg-slate-800 hover:bg-red-950 text-slate-300 hover:text-red-300 text-xs px-3.5 py-2 rounded-xl font-medium transition">
           خروج
         </button>
       </div>
     </header>
 
     <div class="flex flex-1 relative">
-      <!-- منوی کناری مدیر / معاون -->
-      <aside id="managementSidebar" class="hidden w-64 bg-[#111625] border-l border-slate-800/80 p-4 flex-col justify-between shrink-0 transition-all z-20">
+      <!-- منوی کناری مدیر / معاون (الهام‌گرفته از Linear) -->
+      <aside id="managementSidebar" class="hidden w-64 glass-card border-l border-slate-800/80 p-4 flex-col justify-between shrink-0 transition-all z-20">
         <div class="space-y-4">
           <div>
             <input id="sidebarQuickJump" oninput="quickFilterCoursesFromSidebar()" type="text" placeholder="🔍 پرش سریع به کلاس (مثلاً ۸۰۵)..."
-              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-cyan-500" />
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-cyan-500 transition" />
           </div>
 
           <div class="space-y-1">
@@ -214,7 +251,7 @@
           </div>
         </div>
 
-        <!-- انتهای منو: وضعیت اشتراک، نسبت اعشاری آنلاین به کل و روزهای باقی‌مانده -->
+        <!-- انتهای منو: وضعیت اشتراک مدرسه -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 text-[11px] space-y-2.5 mt-6">
           <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
             <span class="font-bold text-cyan-400">💎 وضعیت اشتراک مدرسه</span>
@@ -241,8 +278,41 @@
       <main class="flex-1 max-w-7xl w-full mx-auto p-6 space-y-6 overflow-x-hidden">
         <!-- تب ۱: پیشخوان و کلاس‌ها -->
         <div id="adminTab-overview" class="space-y-6">
-          <div id="adminToolsSection" class="hidden space-y-4">
-            <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div id="adminToolsSection" class="hidden space-y-5">
+            <!-- نوار شاخص‌های کلیدی عملکرد (KPI Summary Strip) -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] text-slate-400">کل دانش‌آموزان</p>
+                  <p id="kpiTotalStudents" class="text-xl font-extrabold text-white mt-1">۰ نفر</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-emerald-950/80 border border-emerald-700/40 flex items-center justify-center text-lg">🎓</div>
+              </div>
+              <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] text-slate-400">کلاس‌های فعال</p>
+                  <p id="kpiTotalClasses" class="text-xl font-extrabold text-cyan-400 mt-1">۱۵ کلاس</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-cyan-950/80 border border-cyan-700/40 flex items-center justify-center text-lg">🏫</div>
+              </div>
+              <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] text-slate-400">کاربران آنلاین اکنون</p>
+                  <p id="kpiOnlineNow" class="text-xl font-extrabold text-amber-400 mt-1">۰ نفر</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-amber-950/80 border border-amber-700/40 flex items-center justify-center text-lg">🟢</div>
+              </div>
+              <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] text-slate-400">پرسنل و دبیران</p>
+                  <p id="kpiTotalStaff" class="text-xl font-extrabold text-indigo-300 mt-1">۲ نفر</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-indigo-950/80 border border-indigo-700/40 flex items-center justify-center text-lg">👨‍🏫</div>
+              </div>
+            </div>
+
+            <!-- کارت بارگذاری اکسل سیدا + دکمه پاک‌سازی و ریست کامل -->
+            <div class="glass-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
               <div class="max-w-xl">
                 <h2 class="font-bold text-base text-emerald-400 mb-1">بارگذاری خروجی اکسل سیدا (تخصیص دانش‌آموزان به کلاس‌ها)</h2>
                 <p class="text-xs text-slate-400 leading-relaxed">
@@ -255,17 +325,20 @@
                   <p id="uploadStatusText" class="text-[11px] text-emerald-300"></p>
                 </div>
               </div>
-              <div class="flex flex-wrap items-center gap-3">
+              <div class="flex flex-wrap items-center gap-2.5">
                 <input id="excelInput" type="file" accept=".xlsx,.xls" multiple
                   class="text-xs text-slate-300 file:ml-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-emerald-600 file:text-white hover:file:bg-emerald-500 cursor-pointer bg-slate-900 rounded-xl p-2 border border-slate-700" />
-                <button onclick="processExcelFiles()" class="bg-emerald-600 hover:bg-emerald-500 px-5 py-2.5 rounded-xl text-xs font-bold text-white transition">
+                <button onclick="processExcelFiles()" class="bg-emerald-600 hover:bg-emerald-500 px-5 py-2.5 rounded-xl text-xs font-bold text-white transition shadow-lg shadow-emerald-600/20">
                   پردازش فایل‌های سیدا
+                </button>
+                <button onclick="resetAllSystemData()" class="bg-rose-950/90 hover:bg-rose-900 border border-rose-800/70 text-rose-200 px-4 py-2.5 rounded-xl text-xs font-bold transition" title="پاک کردن دانش‌آموزان قبلی و ریست کامل دیتابیس">
+                  🗑️ پاک‌سازی و ریست کامل داده‌ها
                 </button>
               </div>
             </div>
 
             <!-- افزودن کلاس جدید -->
-            <form id="addClassFormBox" onsubmit="event.preventDefault(); createNewClassRoom();" class="hidden bg-[#111625] border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center gap-3">
+            <form id="addClassFormBox" onsubmit="event.preventDefault(); createNewClassRoom();" class="hidden glass-card rounded-2xl p-4 flex flex-wrap items-center gap-3">
               <span class="text-xs font-bold text-cyan-400">➕ افزودن کلاس جدید:</span>
               <select id="newClsGrade" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs">
                 <option value="هفتم">پایه هفتم</option>
@@ -277,7 +350,7 @@
             </form>
           </div>
 
-          <!-- داشبورد دانش‌آموز -->
+          <!-- داشبورد دانش‌آموز (الهام‌گرفته از Google Classroom) -->
           <div id="studentHomeHub" class="hidden space-y-6">
             <div class="bg-gradient-to-l from-indigo-950/80 via-slate-900 to-cyan-950/60 border border-cyan-800/40 rounded-3xl p-6">
               <h2 id="studentWelcomeBanner" class="font-extrabold text-xl text-white">خوش آمدید</h2>
@@ -285,7 +358,7 @@
             </div>
 
             <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              <button onclick="studentEnterLiveClass()" class="group bg-[#111625] hover:bg-indigo-950/50 border-2 border-slate-800 hover:border-cyan-500 rounded-3xl p-6 text-right transition flex flex-col justify-between gap-4 shadow-xl">
+              <button onclick="studentEnterLiveClass()" class="group glass-card hover:bg-indigo-950/50 border-2 border-slate-800 hover:border-cyan-500 rounded-3xl p-6 text-right transition flex flex-col justify-between gap-4 shadow-xl">
                 <div class="w-14 h-14 rounded-2xl bg-cyan-950 border border-cyan-700/50 flex items-center justify-center text-3xl">🎥</div>
                 <div>
                   <h3 class="font-extrabold text-lg text-cyan-300 group-hover:text-white">کلاس زنده</h3>
@@ -293,7 +366,7 @@
                 </div>
               </button>
 
-              <button onclick="openStudentPopup('resources')" class="group bg-[#111625] hover:bg-emerald-950/40 border-2 border-slate-800 hover:border-emerald-500 rounded-3xl p-6 text-right transition flex flex-col justify-between gap-4 shadow-xl">
+              <button onclick="openStudentPopup('resources')" class="group glass-card hover:bg-emerald-950/40 border-2 border-slate-800 hover:border-emerald-500 rounded-3xl p-6 text-right transition flex flex-col justify-between gap-4 shadow-xl">
                 <div class="w-14 h-14 rounded-2xl bg-emerald-950 border border-emerald-700/50 flex items-center justify-center text-3xl">📚</div>
                 <div>
                   <h3 class="font-extrabold text-lg text-emerald-300 group-hover:text-white">منابع و جزوات</h3>
@@ -301,7 +374,7 @@
                 </div>
               </button>
 
-              <button onclick="openStudentPopup('exams')" class="group bg-[#111625] hover:bg-amber-950/40 border-2 border-slate-800 hover:border-amber-500 rounded-3xl p-6 text-right transition flex flex-col justify-between gap-4 shadow-xl">
+              <button onclick="openStudentPopup('exams')" class="group glass-card hover:bg-amber-950/40 border-2 border-slate-800 hover:border-amber-500 rounded-3xl p-6 text-right transition flex flex-col justify-between gap-4 shadow-xl">
                 <div class="w-14 h-14 rounded-2xl bg-amber-950 border border-amber-700/50 flex items-center justify-center text-3xl">📝</div>
                 <div>
                   <h3 class="font-extrabold text-lg text-amber-300 group-hover:text-white">آزمون‌ها</h3>
@@ -309,7 +382,7 @@
                 </div>
               </button>
 
-              <button onclick="openStudentPopup('schedule')" class="group bg-[#111625] hover:bg-purple-950/40 border-2 border-slate-800 hover:border-purple-500 rounded-3xl p-6 text-right transition flex flex-col justify-between gap-4 shadow-xl">
+              <button onclick="openStudentPopup('schedule')" class="group glass-card hover:bg-purple-950/40 border-2 border-slate-800 hover:border-purple-500 rounded-3xl p-6 text-right transition flex flex-col justify-between gap-4 shadow-xl">
                 <div class="w-14 h-14 rounded-2xl bg-purple-950 border border-purple-700/50 flex items-center justify-center text-3xl">📅</div>
                 <div>
                   <h3 class="font-extrabold text-lg text-purple-300 group-hover:text-white">برنامه هفتگی</h3>
@@ -335,7 +408,7 @@
 
         <!-- تب مانیتورینگ زنده تمام تخته‌های کلاس‌ها -->
         <div id="adminTab-monitor" class="hidden space-y-4">
-          <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+          <div class="glass-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-bold text-base text-cyan-400">🖥️ مانیتورینگ زنده تخته‌های تمام کلاس‌ها</h2>
               <p class="text-xs text-slate-400 mt-0.5">نمای هم‌زمان صفحه تخته سفید تمام کلاس‌های مدرسه به صورت زنده.</p>
@@ -348,7 +421,7 @@
         <!-- تب مدیریت پرسنل -->
         <div id="adminTab-staff" class="hidden space-y-6">
           <div class="grid lg:grid-cols-2 gap-5">
-            <form onsubmit="event.preventDefault(); addTeacherFromPersonnel();" class="bg-[#111625] border border-slate-800 rounded-2xl p-5 space-y-4">
+            <form onsubmit="event.preventDefault(); addTeacherFromPersonnel();" class="glass-card rounded-2xl p-5 space-y-4">
               <div>
                 <h2 class="font-bold text-base text-cyan-400">۱. افزودن دبیر جدید و تخصیص کلاس‌ها</h2>
                 <p class="text-xs text-slate-400 mt-1">دبیر ثبت‌شده فقط به کلاس‌های انتخاب‌شده دسترسی دارد.</p>
@@ -368,7 +441,7 @@
             </form>
 
             <!-- فرم افزودن معاون همراه با دکمه «امکانات» -->
-            <form onsubmit="event.preventDefault(); addVicePrincipal();" class="bg-[#111625] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <form onsubmit="event.preventDefault(); addVicePrincipal();" class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
               <div class="space-y-3">
                 <div>
                   <h2 class="font-bold text-base text-emerald-400">۲. افزودن معاون مدرسه (با تعیین سطح دسترسی)</h2>
@@ -417,20 +490,22 @@
             </form>
           </div>
 
-          <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5">
+          <div class="glass-card rounded-2xl p-5">
             <h3 class="font-bold text-base mb-3">فهرست کل پرسنل مدرسه</h3>
             <div id="allStaffList" class="grid md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
           </div>
         </div>
 
-        <!-- تب حضور و غیاب -->
-        <div id="adminTab-attendance" class="hidden bg-[#111625] border border-slate-800 rounded-2xl p-5 space-y-4">
+        <!-- تب حضور و غیاب با جستجوی زنده -->
+        <div id="adminTab-attendance" class="hidden glass-card rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-bold text-base text-cyan-400">گزارش حضور و غیاب و درصد حضور دانش‌آموزان</h2>
               <p class="text-xs text-slate-400 mt-0.5">فهرست دانش‌آموزان، وضعیت حضور و درصد حضور دقیق آن‌ها.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <input id="attendanceSearchInput" oninput="renderAttendanceTable()" type="text" placeholder="🔍 جستجوی نام یا کد ملی..."
+                class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-cyan-400" />
               <select id="attendanceCourseFilter" onchange="renderAttendanceTable()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs">
                 <option value="ALL">کل مدرسه (همه کلاس‌ها)</option>
               </select>
@@ -463,7 +538,7 @@
         </div>
 
         <!-- تب آرشیو -->
-        <div id="adminTab-archives" class="hidden bg-[#111625] border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div id="adminTab-archives" class="hidden glass-card rounded-2xl p-5 space-y-4">
           <h2 class="font-bold text-base text-amber-400">آرشیو ویدیوهای ضبط‌شده و جزوه‌های هوش مصنوعی</h2>
           <div id="archivesGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
@@ -472,9 +547,9 @@
   </div>
 
   <!-- ۳. مودال هاب مدیریتی کلاس -->
-  <div id="classHubModal" onclick="if(event.target===this) closeClassHub()" class="hidden fixed inset-0 z-40 bg-[#0b0e17]/95 backdrop-blur-md overflow-y-auto p-4 md:p-6">
+  <div id="classHubModal" onclick="if(event.target===this) closeClassHub()" class="hidden fixed inset-0 z-40 bg-[#080b12]/95 backdrop-blur-md overflow-y-auto p-4 md:p-6">
     <div class="popup-enter max-w-6xl mx-auto space-y-6">
-      <div class="bg-[#111625] border border-slate-800 rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+      <div class="glass-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
           <span id="hubClassGradeBadge" class="text-[11px] bg-indigo-950 text-cyan-300 px-3 py-1 rounded-full">پایه</span>
           <h2 id="hubClassTitle" class="font-extrabold text-xl text-white mt-2">پنل مدیریت کلاس</h2>
@@ -486,7 +561,7 @@
       </div>
 
       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <button id="hubBtnLiveClass" onclick="enterLiveFromHub()" class="bg-[#111625] hover:bg-cyan-950/40 border-2 border-slate-800 hover:border-cyan-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
+        <button id="hubBtnLiveClass" onclick="enterLiveFromHub()" class="glass-card hover:bg-cyan-950/40 border-2 border-slate-800 hover:border-cyan-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
           <span class="text-3xl">🎥</span>
           <div>
             <h3 class="font-extrabold text-base text-cyan-300">کلاس زنده</h3>
@@ -494,7 +569,7 @@
           </div>
         </button>
 
-        <button id="hubBtnSessionReport" onclick="openHubSectionPopup('sessionReport')" class="bg-[#111625] hover:bg-teal-950/40 border-2 border-slate-800 hover:border-teal-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
+        <button id="hubBtnSessionReport" onclick="openHubSectionPopup('sessionReport')" class="glass-card hover:bg-teal-950/40 border-2 border-slate-800 hover:border-teal-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
           <span class="text-3xl">📊</span>
           <div>
             <h3 class="font-extrabold text-base text-teal-300">گزارش</h3>
@@ -502,7 +577,7 @@
           </div>
         </button>
 
-        <button onclick="openHubSectionPopup('resources')" class="bg-[#111625] hover:bg-emerald-950/40 border-2 border-slate-800 hover:border-emerald-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
+        <button onclick="openHubSectionPopup('resources')" class="glass-card hover:bg-emerald-950/40 border-2 border-slate-800 hover:border-emerald-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
           <span class="text-3xl">📚</span>
           <div>
             <h3 class="font-extrabold text-base text-emerald-300">منابع</h3>
@@ -510,7 +585,7 @@
           </div>
         </button>
 
-        <button onclick="openHubSectionPopup('exams')" class="bg-[#111625] hover:bg-amber-950/40 border-2 border-slate-800 hover:border-amber-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
+        <button onclick="openHubSectionPopup('exams')" class="glass-card hover:bg-amber-950/40 border-2 border-slate-800 hover:border-amber-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
           <span class="text-3xl">📝</span>
           <div>
             <h3 class="font-extrabold text-base text-amber-300">آزمون‌ها</h3>
@@ -518,7 +593,7 @@
           </div>
         </button>
 
-        <button onclick="openHubSectionPopup('gradebook')" class="bg-[#111625] hover:bg-purple-950/40 border-2 border-slate-800 hover:border-purple-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
+        <button onclick="openHubSectionPopup('gradebook')" class="glass-card hover:bg-purple-950/40 border-2 border-slate-800 hover:border-purple-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
           <span class="text-3xl">📒</span>
           <div>
             <h3 class="font-extrabold text-base text-purple-300">دفتر نمره</h3>
@@ -526,7 +601,7 @@
           </div>
         </button>
 
-        <button id="hubBtnMembers" onclick="openHubSectionPopup('members')" class="bg-[#111625] hover:bg-sky-950/40 border-2 border-slate-800 hover:border-sky-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
+        <button id="hubBtnMembers" onclick="openHubSectionPopup('members')" class="glass-card hover:bg-sky-950/40 border-2 border-slate-800 hover:border-sky-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
           <span class="text-3xl">👥</span>
           <div>
             <h3 class="font-extrabold text-base text-sky-300">اعضای کلاس</h3>
@@ -534,7 +609,7 @@
           </div>
         </button>
 
-        <button onclick="openHubSectionPopup('schedule')" class="bg-[#111625] hover:bg-rose-950/40 border-2 border-slate-800 hover:border-rose-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
+        <button onclick="openHubSectionPopup('schedule')" class="glass-card hover:bg-rose-950/40 border-2 border-slate-800 hover:border-rose-500 rounded-2xl p-5 text-right transition flex flex-col justify-between gap-3">
           <span class="text-3xl">📅</span>
           <div>
             <h3 class="font-extrabold text-base text-rose-300">برنامه هفتگی</h3>
@@ -547,7 +622,7 @@
 
   <!-- ۳.ب بخش‌های داخلی کلاس -->
   <div id="hubSectionPopupModal" onclick="if(event.target===this) closeHubSectionPopup()" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="popup-enter bg-[#111625] border border-slate-700 rounded-3xl max-w-6xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6 shadow-2xl">
+    <div class="popup-enter glass-card border border-slate-700 rounded-3xl max-w-6xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-4">
         <div>
           <h3 id="hubPopupTitle" class="font-extrabold text-lg text-cyan-400">بخش کلاس</h3>
@@ -619,7 +694,7 @@
             </div>
           </div>
 
-          <form onsubmit="event.preventDefault(); addDraftQuestion();" class="bg-[#111625] border border-slate-800 rounded-2xl p-4 space-y-3">
+          <form onsubmit="event.preventDefault(); addDraftQuestion();" class="bg-[#0f1422] border border-slate-800 rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-cyan-400">افزودن سوال (تعداد سوالات فعلی: <span id="draftQuestionCountBadge">۰</span> سوال)</span>
             </div>
@@ -711,7 +786,7 @@
 
   <!-- ۳.ج بخش‌های داشبورد دانش‌آموز -->
   <div id="studentSectionPopupModal" onclick="if(event.target===this) closeStudentPopup()" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="popup-enter bg-[#111625] border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[88vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+    <div class="popup-enter glass-card border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[88vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
         <h3 id="studentPopupTitle" class="font-extrabold text-lg text-cyan-400">بخش دانش‌آموز</h3>
         <button onclick="closeStudentPopup()" class="bg-slate-800 hover:bg-red-950 text-slate-200 hover:text-red-300 px-3.5 py-2 rounded-xl text-xs font-bold transition">
@@ -726,10 +801,10 @@
 
   <!-- ۳.د مرکز نوتیفیکیشن -->
   <div id="notificationsPopupModal" onclick="if(event.target===this) closeNotificationsPopup()" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="popup-enter bg-[#111625] border border-slate-700 rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
+    <div class="popup-enter glass-card border border-slate-700 rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3.5">
         <div class="flex items-center gap-2">
-          <h3 class="font-extrabold text-lg text-amber-400">🔔 مرکز اعلان‌ها و نوتیفیکیشن</h3>
+          <h3 class="font-extrabold text-lg text-amber-400">🔔 مرکز اعلان‌ها</h3>
           <button onclick="requestBrowserNotificationPermission()" class="bg-indigo-950 hover:bg-indigo-900 border border-indigo-700/60 text-cyan-300 px-2.5 py-1 rounded-lg text-[11px] font-bold">
             فعال‌سازی اعلان مرورگر
           </button>
@@ -745,7 +820,7 @@
 
   <!-- ۴. مودال پروفایل جامع دانش‌آموز -->
   <div id="studentProfileModal" onclick="if(event.target===this) this.classList.add('hidden')" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="popup-enter bg-[#111625] border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6 shadow-2xl">
+    <div class="popup-enter glass-card border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-4">
         <div class="flex items-center gap-3">
           <div class="w-12 h-12 rounded-2xl bg-indigo-950 border border-cyan-500/40 flex items-center justify-center text-2xl">🎓</div>
@@ -812,7 +887,7 @@
 
   <!-- ۵. مودال آزمون -->
   <div id="takeExamModal" onclick="if(event.target===this) closeExamModalSafe()" class="hidden fixed inset-0 z-[60] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="popup-enter bg-[#111625] border border-slate-700 rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+    <div class="popup-enter glass-card border border-slate-700 rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-4">
         <div>
           <h2 id="activeExamTitle" class="font-bold text-lg text-cyan-400">آزمون آنلاین</h2>
@@ -837,8 +912,8 @@
   </div>
 
   <!-- ۶. اتاق کلاس زنده -->
-  <div id="liveRoomView" class="hidden min-h-screen flex flex-col bg-[#090d16]">
-    <header class="bg-[#111625]/95 backdrop-blur border-b border-slate-800 px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+  <div id="liveRoomView" class="hidden min-h-screen flex flex-col bg-[#080b12]">
+    <header class="glass-card border-b border-slate-800 px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
         <div>
@@ -856,14 +931,14 @@
     <div class="flex-1 grid lg:grid-cols-4 gap-4 p-4">
       <div class="lg:col-span-3 flex flex-col gap-3">
         <div id="mediaStageWrapper" class="hidden grid md:grid-cols-2 gap-3">
-          <div id="localVideoBox" class="hidden relative bg-[#111625] border border-cyan-700/60 rounded-2xl overflow-hidden h-64">
+          <div id="localVideoBox" class="hidden relative glass-card border border-cyan-700/60 rounded-2xl overflow-hidden h-64">
             <video id="localVideoElement" autoplay playsinline muted class="w-full h-full object-cover"></video>
             <div class="absolute bottom-2 right-2 bg-black/75 backdrop-blur px-3 py-1 rounded-lg text-[11px] text-cyan-300 font-bold" id="localVideoBadge">تصویر زنده شما</div>
           </div>
-          <div id="remoteGroupVideoBox" class="hidden bg-[#111625] border border-slate-800 rounded-2xl overflow-hidden h-64"></div>
+          <div id="remoteGroupVideoBox" class="hidden glass-card border border-slate-800 rounded-2xl overflow-hidden h-64"></div>
         </div>
 
-        <div class="bg-[#111625] border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="glass-card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 text-xs">
             <button onclick="switchRoomStage('board')" id="stageBtn-board" class="bg-indigo-600 text-white px-3.5 py-1.5 rounded-xl font-bold transition">✏️ تخته سفید لمسی</button>
             <button onclick="switchRoomStage('slides')" id="stageBtn-slides" class="bg-slate-800 text-slate-300 hover:bg-slate-700 px-3.5 py-1.5 rounded-xl font-medium transition">📑 ارائه جزوه و اسلاید</button>
@@ -874,7 +949,7 @@
           </label>
         </div>
 
-        <div id="roomStage-board" class="flex-1 bg-[#111625] border border-slate-800 rounded-2xl p-3 flex flex-col relative">
+        <div id="roomStage-board" class="flex-1 glass-card rounded-2xl p-3 flex flex-col relative">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-800 text-xs">
             <div class="flex flex-wrap items-center gap-2">
               <span class="font-bold text-cyan-400">قلم و ابزار:</span>
@@ -889,7 +964,7 @@
                   <span>پالت رنگ</span>
                   <span id="activeColorDot" class="w-3 h-3 rounded-full bg-white border border-slate-500 inline-block"></span>
                 </button>
-                <div id="colorPalettePopover" class="hidden absolute right-0 top-9 z-30 bg-[#111625] border border-slate-700 rounded-2xl p-3 shadow-2xl w-44">
+                <div id="colorPalettePopover" class="hidden absolute right-0 top-9 z-30 glass-card border border-slate-700 rounded-2xl p-3 shadow-2xl w-44">
                   <p class="text-[10px] text-slate-400 mb-2 font-bold">انتخاب رنگ قلم:</p>
                   <div class="grid grid-cols-5 gap-2">
                     <button type="button" onclick="selectPaletteColor('#ffffff')" class="w-6 h-6 rounded-full bg-[#ffffff] border border-slate-500"></button>
@@ -906,6 +981,11 @@
                 </div>
               </div>
 
+              <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 px-2.5 py-1 rounded-lg" title="ضخامت قلم">
+                <span class="text-[10px] text-slate-400">ضخامت:</span>
+                <input id="penWidthSlider" type="range" min="1" max="12" value="3" oninput="penWidth = Number(this.value)" class="w-16 accent-cyan-400 cursor-pointer" />
+              </div>
+
               <button type="button" onclick="activateEraserMode()" id="btnBoardEraser" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition" title="پاک کردن بخش دلخواه از روی تخته">
                 <span>🧽</span>
                 <span>پاک‌کن</span>
@@ -918,7 +998,7 @@
             </div>
           </div>
 
-          <canvas id="whiteboardCanvas" style="touch-action: none;" class="w-full flex-1 bg-[#090d16] rounded-xl cursor-crosshair min-h-[290px]"></canvas>
+          <canvas id="whiteboardCanvas" style="touch-action: none;" class="w-full flex-1 bg-[#080b12] rounded-xl cursor-crosshair min-h-[290px]"></canvas>
 
           <div class="mt-3 pt-3 border-t border-slate-800 bg-slate-950/90 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-center gap-2.5 text-xs">
             <button onclick="toggleMyMic()" id="btnMyMic" class="hidden bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-4 py-2 rounded-xl font-bold transition flex items-center gap-1.5">
@@ -941,7 +1021,7 @@
           </div>
         </div>
 
-        <div id="roomStage-slides" class="hidden flex-1 bg-[#111625] border border-slate-800 rounded-2xl p-3.5 flex flex-col gap-3">
+        <div id="roomStage-slides" class="hidden flex-1 glass-card rounded-2xl p-3.5 flex flex-col gap-3">
           <div class="flex items-center justify-between border-b border-slate-800 pb-2">
             <span class="text-xs font-bold text-amber-400">نمایشگر اسلاید و جزوه کلاسی</span>
             <div id="slideNavControls" class="hidden flex items-center gap-2 text-xs">
@@ -951,14 +1031,14 @@
               <button onclick="closeSlideViewer()" class="bg-red-950/70 text-red-300 px-2.5 py-1 rounded-lg">بستن ✕</button>
             </div>
           </div>
-          <div id="slideViewerArea" class="hidden bg-[#090d16] border border-slate-800 rounded-xl min-h-[300px] flex items-center justify-center overflow-hidden">
+          <div id="slideViewerArea" class="hidden bg-[#080b12] border border-slate-800 rounded-xl min-h-[300px] flex items-center justify-center overflow-hidden">
             <img id="slideImageDisplay" class="hidden max-h-[400px] w-auto object-contain" alt="اسلاید جزوه" />
             <iframe id="slidePdfDisplay" class="hidden w-full h-[400px] border-0"></iframe>
           </div>
           <p id="slideEmptyHint" class="text-xs text-slate-400 text-center py-12">هنوز فایلی بارگذاری نشده است.</p>
         </div>
 
-        <div class="bg-[#111625] border border-slate-800 rounded-2xl p-3.5 space-y-2">
+        <div class="glass-card rounded-2xl p-3.5 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-bold text-amber-400">🤖 جزوه هوشمند (استخراج خودکار فقط از مطالب تدریس‌شده توسط معلم):</span>
             <div class="flex items-center gap-2">
@@ -972,7 +1052,7 @@
       </div>
 
       <!-- ستون کناری کلاس -->
-      <div class="bg-[#111625] border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-4">
+      <div class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-4">
         <div class="space-y-3">
           <div class="bg-indigo-950/50 border border-cyan-800/50 rounded-xl p-2.5 space-y-1.5">
             <div class="flex items-center justify-between text-[11px]">
@@ -1110,7 +1190,7 @@
         staffByPhone.clear();
         data.staff.forEach(st => staffByPhone.set(st.phoneNumber, st));
       }
-      if (Array.isArray(data.students) && data.students.length) {
+      if (Array.isArray(data.students)) {
         studentByNationalCode.clear();
         allStudentsCache = [];
         data.students.forEach(stu => {
@@ -1127,6 +1207,47 @@
       if (Array.isArray(data.notificationsList) && data.notificationsList.length) notificationsList = data.notificationsList;
       if (Array.isArray(data.sessionEndReports)) sessionEndReports = data.sessionEndReports;
     } catch (e) {}
+  }
+
+  async function resetAllSystemData() {
+    studentByNationalCode.clear();
+    allStudentsCache = [];
+    attendanceRecords = [];
+    sessionArchives = [];
+    classResources = [];
+    gradebookEntries = [];
+    examsList = [];
+    examSubmissions = [];
+    sessionEndReports = [];
+    classDurationSeconds.clear();
+    coursesMemory = buildDefaultFifteenClasses();
+
+    try {
+      for (const k of ['nobel_attendance', 'nobel_class_durations', 'nobel_exams', 'nobel_exam_subs', 'nobel_gradebook', 'nobel_weekly_schedule', 'nobel_session_reports', 'nobel_courses_custom']) {
+        localStorage.removeItem(k);
+      }
+    } catch (e) {}
+
+    if (db) {
+      try {
+        const tx = db.transaction(['students', 'courses', 'archives', 'resources'], 'readwrite');
+        tx.objectStore('students').clear();
+        tx.objectStore('archives').clear();
+        tx.objectStore('resources').clear();
+        const cStore = tx.objectStore('courses');
+        cStore.clear();
+        for (const cls of coursesMemory) cStore.put(cls);
+        await new Promise((r) => { tx.oncomplete = r; tx.onerror = r; });
+      } catch (e) {}
+    }
+
+    await syncToCloudBackend();
+    updateStatsHeader();
+    populateFilters();
+    refreshAllReports();
+    await renderCoursesGrid();
+    renderArchivesGrid();
+    showToast('تمام داده‌ها و دانش‌آموزان قبلی پاک شدند. اکنون می‌توانید فایل اکسل سیدا را بارگذاری کنید.', 'success');
   }
 
   function showToast(message, type = 'success') {
@@ -1319,7 +1440,10 @@
         req.onupgradeneeded = (e) => {
           const database = e.target.result;
           for (const [name, kp] of [['students','nationalCode'],['staff','phoneNumber'],['courses','id'],['archives','id'],['resources','id']]) {
-            if (!database.objectStoreNames.contains(name)) database.createObjectStore(name, { keyPath: kp });
+            if (database.objectStoreNames.contains(name)) {
+              database.deleteObjectStore(name);
+            }
+            database.createObjectStore(name, { keyPath: kp });
           }
         };
         req.onsuccess = (e) => { db = e.target.result; resolve(db); };
@@ -1499,8 +1623,8 @@
       }
 
       return `
-        <div class="bg-[#111625] border ${isLiveNow ? 'border-emerald-500/70' : 'border-slate-800'} rounded-2xl overflow-hidden flex flex-col justify-between shadow-lg">
-          <div class="relative h-44 bg-[#090d16] flex items-center justify-center overflow-hidden border-b border-slate-800">
+        <div class="glass-card border ${isLiveNow ? 'border-emerald-500/70' : 'border-slate-800'} rounded-2xl overflow-hidden flex flex-col justify-between shadow-lg">
+          <div class="relative h-44 bg-[#080b12] flex items-center justify-center overflow-hidden border-b border-slate-800">
             ${previewSrc
               ? `<img src="${previewSrc}" alt="تخته ${c.title}" class="w-full h-full object-contain" />`
               : `<div class="text-center p-4 space-y-1"><span class="text-2xl">🧑‍🏫</span><p class="text-[11px] text-slate-500">تخته سفید آماده تدریس</p></div>`}
@@ -1550,6 +1674,8 @@
   function quickFilterCoursesFromSidebar() { switchAdminTab('overview'); renderCoursesGrid(); }
 
   function updateStatsHeader() {
+    const activeOnlineNow = attendanceRecords.filter(r => r.leaveTime === 'در حال حضور').length;
+
     document.getElementById('statsHeader').textContent =
       `دانش‌آموزان: ${allStudentsCache.length.toLocaleString('fa-IR')} نفر | کلاس‌ها: ${coursesMemory.length.toLocaleString('fa-IR')} | پرسنل: ${staffByPhone.size.toLocaleString('fa-IR')} نفر`;
     document.getElementById('sidebarStudentsCount').textContent = `${allStudentsCache.length.toLocaleString('fa-IR')} نفر`;
@@ -1557,7 +1683,14 @@
     document.getElementById('sidebarStaffBadge').textContent = staffByPhone.size.toLocaleString('fa-IR');
     document.getElementById('sidebarArchivesBadge').textContent = sessionArchives.length.toLocaleString('fa-IR');
 
-    const activeOnlineNow = attendanceRecords.filter(r => r.leaveTime === 'در حال حضور').length;
+    const kpiStu = document.getElementById('kpiTotalStudents');
+    if (kpiStu) {
+      kpiStu.textContent = `${allStudentsCache.length.toLocaleString('fa-IR')} نفر`;
+      document.getElementById('kpiTotalClasses').textContent = `${coursesMemory.length.toLocaleString('fa-IR')} کلاس`;
+      document.getElementById('kpiOnlineNow').textContent = `${activeOnlineNow.toLocaleString('fa-IR')} نفر`;
+      document.getElementById('kpiTotalStaff').textContent = `${staffByPhone.size.toLocaleString('fa-IR')} نفر`;
+    }
+
     const ratioDecimal = (activeOnlineNow / SUBSCRIPTION_CONFIG.totalCapacity).toFixed(2);
     const pctWidth = Math.min(100, Math.max(2, Math.round((activeOnlineNow / SUBSCRIPTION_CONFIG.totalCapacity) * 100)));
     document.getElementById('subPlanCapacityBadge').textContent = `${SUBSCRIPTION_CONFIG.totalCapacity.toLocaleString('fa-IR')} نفره`;
@@ -2182,9 +2315,9 @@
           const stuCount = allStudentsCache.filter(s => s.className === c.className).length;
           const presentCount = attendanceRecords.filter(r => r.roomId === c.id && r.role === 'STUDENT').length;
           const attPct = stuCount ? Math.round((presentCount / stuCount) * 100) : 0;
-          return `<div class="bg-[#111625] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between hover:border-cyan-500/60 transition shadow-lg"><div><div class="flex items-center justify-between"><span class="text-[11px] bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded-full font-medium">${c.gradeLevel} | کلاس ${c.className}</span><span class="text-[11px] text-slate-400">${stuCount.toLocaleString('fa-IR')} دانش‌آموز</span></div><h3 class="font-extrabold text-base mt-3 text-white">${c.title}</h3><p class="text-xs text-slate-400 mt-1.5 line-clamp-1">دبیران: <span class="text-slate-200">${tList}</span></p><div class="mt-3 pt-3 border-t border-slate-800/80 space-y-1"><div class="flex justify-between text-[11px]"><span class="text-slate-400">مشارکت کلاسی:</span><span class="text-emerald-400 font-bold">${attPct.toLocaleString('fa-IR')}٪</span></div><div class="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden"><div class="bg-gradient-to-l from-emerald-500 to-cyan-500 h-1.5" style="width:${attPct}%"></div></div></div></div><div class="mt-4"><button onclick="openClassHub('${c.id}')" class="w-full bg-gradient-to-l from-indigo-600 to-cyan-600 hover:brightness-110 text-white py-2.5 rounded-xl text-xs font-bold transition">📂 ورود به پنل کلاس</button></div></div>`;
+          return `<div class="glass-card rounded-2xl p-5 flex flex-col justify-between hover:border-cyan-500/60 transition shadow-lg"><div><div class="flex items-center justify-between"><span class="text-[11px] bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded-full font-medium">${c.gradeLevel} | کلاس ${c.className}</span><span class="text-[11px] text-slate-400">${stuCount.toLocaleString('fa-IR')} دانش‌آموز</span></div><h3 class="font-extrabold text-base mt-3 text-white">${c.title}</h3><p class="text-xs text-slate-400 mt-1.5 line-clamp-1">دبیران: <span class="text-slate-200">${tList}</span></p><div class="mt-3 pt-3 border-t border-slate-800/80 space-y-1"><div class="flex justify-between text-[11px]"><span class="text-slate-400">مشارکت کلاسی:</span><span class="text-emerald-400 font-bold">${attPct.toLocaleString('fa-IR')}٪</span></div><div class="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden"><div class="bg-gradient-to-l from-emerald-500 to-cyan-500 h-1.5" style="width:${attPct}%"></div></div></div></div><div class="mt-4"><button onclick="openClassHub('${c.id}')" class="w-full bg-gradient-to-l from-indigo-600 to-cyan-600 hover:brightness-110 text-white py-2.5 rounded-xl text-xs font-bold transition">📂 ورود به پنل کلاس</button></div></div>`;
         }).join('')
-      : `<div class="col-span-full bg-[#111625] border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">کلاسی یافت نشد.</div>`;
+      : `<div class="col-span-full glass-card rounded-2xl p-8 text-center text-xs text-slate-400">کلاسی یافت نشد.</div>`;
   }
 
   function populateFilters() { document.getElementById('attendanceCourseFilter').innerHTML = `<option value="ALL">کل مدرسه (همه کلاس‌ها)</option>` + coursesMemory.map(c => `<option value="${c.id}">${c.title}</option>`).join(''); }
@@ -2194,6 +2327,7 @@
     const tbody = document.getElementById('attendanceTableBody');
     const courseFilter = document.getElementById('attendanceCourseFilter').value;
     const statusFilter = document.getElementById('attendanceStatusFilter').value;
+    const searchQuery = (document.getElementById('attendanceSearchInput')?.value || '').trim();
     const targetCourses = courseFilter === 'ALL' ? coursesMemory : coursesMemory.filter(c => c.id === courseFilter);
     const presentIdsGlobal = new Set(attendanceRecords.filter(r => r.role === 'STUDENT').map(r => r.userId));
     let totalSchoolAbsentees = 0; for (const stu of allStudentsCache) if (!presentIdsGlobal.has(stu.nationalCode)) totalSchoolAbsentees++;
@@ -2204,6 +2338,7 @@
       const totalSec = Math.max(1, classDurationSeconds.get(crs.id) || 1);
       const presentMap = new Map(attendanceRecords.filter(r => r.roomId === crs.id && r.role === 'STUDENT').map(r => [r.userId, r]));
       for (const stu of getSortedClassStudents(crs.className)) {
+        if (searchQuery && !stu.fullName.includes(searchQuery) && !stu.nationalCode.includes(searchQuery)) continue;
         const rec = presentMap.get(stu.nationalCode); const isPresent = Boolean(rec);
         if ((statusFilter === 'ABSENT' && isPresent) || (statusFilter === 'PRESENT' && !isPresent)) continue;
         rows.push({ fullName: stu.fullName, nationalCode: stu.nationalCode, className: stu.className, present: isPresent, duration: rec ? formatDuration(rec.secondsPresent) : '۰۰:۰۰', percent: rec ? Math.min(100, Math.round((rec.secondsPresent / totalSec) * 100)) : 0 });
@@ -2211,7 +2346,7 @@
     }
     tbody.innerHTML = rows.length
       ? rows.slice(0, 400).map(r => `<tr class="hover:bg-slate-800/40"><td class="p-3 font-medium text-slate-200">${r.fullName}</td><td class="p-3 font-mono text-cyan-300" dir="ltr">${r.nationalCode}</td><td class="p-3">${r.className}</td><td class="p-3">${r.present ? `<span class="bg-emerald-950 text-emerald-300 border border-emerald-800/60 px-2.5 py-0.5 rounded-full">حاضر</span>` : `<span class="bg-red-950 text-red-300 border border-red-800/60 px-2.5 py-0.5 rounded-full">غایب</span>`}</td><td class="p-3 text-slate-300">${r.duration}</td><td class="p-3 font-bold ${r.percent >= 75 ? 'text-emerald-400' : r.percent > 0 ? 'text-amber-400' : 'text-red-400'}">${r.percent.toLocaleString('fa-IR')}٪</td></tr>`).join('')
-      : `<tr><td colspan="6" class="p-6 text-center text-slate-400">موردی یافت نشد.</td></tr>`;
+      : `<tr><td colspan="6" class="p-6 text-center text-slate-400">دانش‌آموزی ثبت نشده یا موردی یافت نشد. لطفاً ابتدا فایل اکسل سیدا را بارگذاری کنید.</td></tr>`;
   }
 
   function exportTableToExcel(tableId, filename) {
@@ -2767,6 +2902,7 @@
   }
 
   let penColor = '#ffffff';
+  let penWidth = 3;
   let isEraserActive = false;
 
   function setPenColor(c) {
@@ -2799,7 +2935,7 @@
     const ctx = canvas.getContext('2d');
     canvas.width = canvas.offsetWidth || 800;
     canvas.height = canvas.offsetHeight || 320;
-    ctx.fillStyle = '#090d16';
+    ctx.fillStyle = '#080b12';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     let drawing = false;
@@ -2824,8 +2960,8 @@
       if (!drawing) return;
       e.preventDefault();
       const p = getPos(e);
-      ctx.strokeStyle = isEraserActive ? '#090d16' : penColor;
-      ctx.lineWidth = isEraserActive ? 24 : (e.pressure && e.pressure > 0 ? Math.max(2, e.pressure * 5) : 2.8);
+      ctx.strokeStyle = isEraserActive ? '#080b12' : penColor;
+      ctx.lineWidth = isEraserActive ? 24 : (e.pressure && e.pressure > 0 ? Math.max(penWidth, e.pressure * 5) : penWidth);
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.lineTo(p.x, p.y);
@@ -2844,7 +2980,7 @@
   function clearCanvas() {
     const c = document.getElementById('whiteboardCanvas');
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#090d16';
+    ctx.fillStyle = '#080b12';
     ctx.fillRect(0, 0, c.width, c.height);
   }
 
