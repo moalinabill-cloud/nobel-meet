@@ -12,58 +12,81 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0f172a; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
-    @keyframes slideInToast { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideInToast {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .toast-enter { animation: slideInToast 0.25s ease-out forwards; }
-    @keyframes popupScale { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes popupScale {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
     .popup-enter { animation: popupScale 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
     /* تم روز (خورشید) */
     html.light body { background-color: #f1f5f9 !important; color: #0f172a !important; }
     html.light #loginView { background: radial-gradient(ellipse at top, #e0e7ff, #f8fafc, #f1f5f9) !important; }
     html.light #liveRoomView { background-color: #e2e8f0 !important; }
-    html.light header, html.light aside, html.light .bg-\[\#111625\], html.light .bg-\[\#111625\]\/95 {
-      background-color: #ffffff !important; border-color: #cbd5e1 !important; color: #0f172a !important;
+    html.light header,
+    html.light aside,
+    html.light .bg-\[\#111625\],
+    html.light .bg-\[\#111625\]\/95 {
+      background-color: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
     }
-    html.light .bg-slate-900, html.light .bg-slate-900\/90, html.light .bg-slate-950, html.light .bg-slate-950\/90, html.light .bg-slate-800 {
-      background-color: #f8fafc !important; border-color: #cbd5e1 !important; color: #0f172a !important;
+    html.light .bg-slate-900,
+    html.light .bg-slate-900\/90,
+    html.light .bg-slate-950,
+    html.light .bg-slate-950\/90,
+    html.light .bg-slate-800,
+    html.light .bg-slate-800\/90 {
+      background-color: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
     }
-    html.light .text-slate-100, html.light .text-slate-200, html.light .text-slate-300, html.light .text-white { color: #0f172a !important; }
+    html.light .text-slate-100,
+    html.light .text-slate-200,
+    html.light .text-slate-300,
+    html.light .text-white {
+      color: #0f172a !important;
+    }
     html.light .text-slate-400 { color: #475569 !important; }
     html.light input, html.light select, html.light textarea {
-      background-color: #ffffff !important; border-color: #94a3b8 !important; color: #0f172a !important;
+      background-color: #ffffff !important;
+      border-color: #94a3b8 !important;
+      color: #0f172a !important;
     }
+    html.light .mix-blend-lighten { mix-blend-mode: normal !important; filter: invert(1) hue-rotate(180deg); }
   </style>
 </head>
 <body class="text-slate-100 min-h-screen select-none">
 
-  <!-- کانتینر پیام‌های سیستمی -->
   <div id="toastContainer" class="fixed bottom-20 left-5 z-[80] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
   <!-- ۱. صفحه ورود یکپارچه نوبل میت -->
   <div id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950/40 via-[#0b0e17] to-[#0b0e17]">
     <div class="w-full max-w-md bg-[#111625]/95 backdrop-blur border border-slate-800/80 rounded-3xl p-8 shadow-2xl">
       <div class="flex flex-col items-center justify-center mb-6">
-        <div class="flex flex-col items-center py-2">
-          <svg width="260" height="86" viewBox="0 0 320 105" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="nobelGrad" x1="0" y1="0" x2="100%" y2="0">
-                <stop offset="0%" stop-color="#8b5cf6"/>
-                <stop offset="45%" stop-color="#06b6d4"/>
-                <stop offset="80%" stop-color="#10b981"/>
-                <stop offset="100%" stop-color="#f59e0b"/>
-              </linearGradient>
-            </defs>
-            <path d="M22 24 L46 13 L70 24 L46 35 Z" stroke="url(#nobelGrad)" stroke-width="3" fill="none" stroke-linejoin="round"/>
-            <path d="M24 25 V38" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M33 56 V36 L55 56 V36" stroke="url(#nobelGrad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-            <text x="64" y="56" fill="currentColor" font-family="sans-serif" font-weight="800" font-size="31">obel</text>
-            <rect x="135" y="30" width="38" height="27" rx="7" stroke="url(#nobelGrad)" stroke-width="3.5" fill="none"/>
-            <path d="M142 50 V37 L154 45 L166 37 V50" stroke="url(#nobelGrad)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <text x="179" y="56" fill="url(#nobelGrad)" font-family="sans-serif" font-weight="800" font-size="31">eet</text>
-            <text x="160" y="90" text-anchor="middle" fill="currentColor" font-family="Vazirmatn, sans-serif" font-weight="800" font-size="24">نوبل میت</text>
+        <div class="w-80 h-44 overflow-hidden flex items-center justify-center">
+          <img src="logo.jpg" alt="نوبل میت"
+               data-try="0"
+               onerror="const exts=['logo.jpeg','logo.png','logo.jpg.jpg','Logo.jpg']; let i=Number(this.dataset.try); if(i<exts.length){this.dataset.try=i+1; this.src=exts[i];} else {this.parentElement.style.display='none'; document.getElementById('fallbackSvgLogo').classList.remove('hidden');}"
+               class="w-full h-full object-contain scale-[1.68] mix-blend-lighten" />
+        </div>
+        <div id="fallbackSvgLogo" class="hidden flex flex-col items-center py-2">
+          <svg width="280" height="92" viewBox="0 0 320 105" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22 24 L46 13 L70 24 L46 35 Z" stroke="#38bdf8" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
+            <path d="M24 25 V38" stroke="#38bdf8" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M33 56 V36 L55 56 V36" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="64" y="56" fill="#ffffff" font-family="sans-serif" font-weight="800" font-size="31">obel</text>
+            <rect x="135" y="30" width="38" height="27" rx="7" stroke="#10b981" stroke-width="3.5" fill="none"/>
+            <path d="M142 50 V37 L154 45 L166 37 V50" stroke="#10b981" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="179" y="56" fill="#10b981" font-family="sans-serif" font-weight="800" font-size="31">eet</text>
+            <text x="160" y="90" text-anchor="middle" fill="#ffffff" font-family="Vazirmatn, sans-serif" font-weight="800" font-size="24">نوبل میت</text>
           </svg>
         </div>
-        <p class="text-xs text-cyan-400 font-bold mt-1">نوبل میت | سامانه آموزش آنلاین</p>
+        <p class="text-xs text-slate-400 mt-2">نوبل میت | سامانه آموزش آنلاین</p>
       </div>
 
       <form id="loginForm" class="space-y-4">
@@ -78,13 +101,13 @@
             class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-4 py-3 text-left text-sm focus:outline-none focus:border-cyan-400 transition" />
         </div>
         <div id="loginError" class="hidden text-xs text-red-400 bg-red-950/50 border border-red-900/60 p-3 rounded-xl"></div>
-        <button type="submit" class="w-full bg-gradient-to-l from-indigo-600 via-cyan-600 to-teal-500 hover:opacity-95 py-3 rounded-xl font-bold text-sm text-white shadow-lg shadow-cyan-500/20 transition">
+        <button type="submit" id="loginSubmitBtn" class="w-full bg-gradient-to-l from-indigo-600 via-cyan-600 to-teal-500 hover:opacity-95 py-3 rounded-xl font-bold text-sm text-white shadow-lg shadow-cyan-500/20 transition">
           ورود به سامانه
         </button>
       </form>
 
       <div class="mt-6 pt-5 border-t border-slate-800/80">
-        <p class="text-[11px] text-slate-400 mb-2.5 text-center">ورود سریع پرسنل (کلیک کنید):</p>
+        <p class="text-[11px] text-slate-400 mb-2.5 text-center">ورود سریع جهت تست (کلیک کنید):</p>
         <div class="grid grid-cols-2 gap-2 text-xs">
           <button type="button" onclick="quickFill('09120000001', '123456')" class="bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-800/60 text-emerald-300 py-2 px-3 rounded-xl transition">
             مدیر مدرسه
@@ -99,33 +122,41 @@
 
   <!-- ۲. داشبورد اصلی -->
   <div id="dashboardView" class="hidden min-h-screen flex flex-col">
-    <header class="bg-[#111625]/95 backdrop-blur border-b border-slate-800/80 px-5 py-2.5 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30">
+    <header class="bg-[#111625]/95 backdrop-blur border-b border-slate-800/80 px-5 py-2 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30">
       <div class="flex items-center gap-3">
         <button id="sidebarToggleBtn" onclick="toggleSidebar()" class="hidden bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 p-2.5 rounded-xl text-xs transition" title="باز/بسته کردن منو">
           ☰
         </button>
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-cyan-500 to-emerald-400 flex items-center justify-center text-white font-extrabold text-lg shadow-md">
-            N
+        <div class="w-48 sm:w-60 h-14 overflow-hidden flex items-center justify-center">
+          <img src="logo-en.jpeg" alt="NobelMeet"
+               data-try="0"
+               onerror="const exts=['logo-en.jpg','logo-en.png','logo-en.jpeg.jpeg','Logo-en.jpeg']; let i=Number(this.dataset.try); if(i<exts.length){this.dataset.try=i+1; this.src=exts[i];} else {this.style.display='none'; document.getElementById('headerFallbackLogo').classList.remove('hidden');}"
+               class="w-full h-full object-contain scale-[2.15] mix-blend-lighten" />
+          <svg id="headerFallbackLogo" class="hidden w-48 h-14" viewBox="0 0 260 65" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 18 L32 9 L52 18 L32 27 Z" stroke="#38bdf8" stroke-width="2.8" fill="none"/>
+            <path d="M22 46 V28 L42 46 V28" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="50" y="46" fill="#ffffff" font-family="sans-serif" font-weight="800" font-size="26">obel</text>
+            <rect x="110" y="23" width="32" height="23" rx="6" stroke="#10b981" stroke-width="3" fill="none"/>
+            <path d="M116 40 V29 L126 36 L136 29 V40" stroke="#10b981" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="148" y="46" fill="#10b981" font-family="sans-serif" font-weight="800" font-size="26">eet</text>
+          </svg>
+        </div>
+        <div class="flex flex-col gap-1">
+          <div class="flex items-center gap-2">
+            <span id="roleBadge" class="text-xs px-3 py-1 rounded-full bg-indigo-950 text-cyan-300 border border-cyan-800/50 font-medium"></span>
           </div>
-          <div>
-            <h1 class="font-extrabold text-sm md:text-base text-white">نوبل میت | سامانه آموزش آنلاین</h1>
-            <div class="flex flex-wrap items-center gap-2 mt-0.5">
-              <span id="roleBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-950 text-cyan-300 border border-cyan-800/50 font-medium"></span>
-              <span id="cloudSyncBadge" class="text-[10px] px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-400">در حال اتصال به سرور...</span>
-              <span class="text-[11px] text-slate-400" id="statsHeader"></span>
-            </div>
-          </div>
+          <p class="text-[11px] text-slate-400" id="statsHeader">در حال محاسبه آمار...</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
+        <!-- دکمه‌های تغییر تم خورشید (روز) و ماه هلال (شب) -->
         <div class="flex items-center bg-slate-900 border border-slate-700 rounded-xl p-1 gap-1" title="تغییر تم ظاهری">
           <button onclick="setAppTheme('light')" id="btnThemeSun" class="px-2.5 py-1 rounded-lg text-xs transition hover:bg-amber-500/20" title="تم روشن (روز)">☀️</button>
           <button onclick="setAppTheme('dark')" id="btnThemeMoon" class="px-2.5 py-1 rounded-lg text-xs bg-indigo-600 text-white transition" title="تم تاریک (شب)">🌙</button>
         </div>
 
-        <button onclick="openNotificationsPopup()" class="relative bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-amber-300 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+        <button onclick="openNotificationsPopup()" class="relative bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-amber-300 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5" title="مرکز اعلان‌ها">
           <span>🔔</span>
           <span class="hidden sm:inline">اعلان‌ها</span>
           <span id="unreadNotifBadge" class="bg-rose-600 text-white text-[10px] px-1.5 py-0.5 rounded-full font-extrabold">۰</span>
@@ -183,7 +214,7 @@
           </div>
         </div>
 
-        <!-- وضعیت اشتراک مدرسه -->
+        <!-- انتهای منو: وضعیت اشتراک، نسبت اعشاری آنلاین به کل و روزهای باقی‌مانده -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 text-[11px] space-y-2.5 mt-6">
           <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
             <span class="font-bold text-cyan-400">💎 وضعیت اشتراک مدرسه</span>
@@ -194,7 +225,7 @@
             <span id="subOnlineRatioText" class="text-emerald-400 font-bold" dir="ltr">0.00 (0/300)</span>
           </div>
           <div class="w-full bg-slate-950 rounded-full h-1.5 overflow-hidden">
-            <div id="subOnlineProgressBar" class="bg-emerald-500 h-1.5 transition-all" style="width: 2%"></div>
+            <div id="subOnlineProgressBar" class="bg-emerald-500 h-1.5 transition-all" style="width: 1%"></div>
           </div>
           <div class="flex justify-between text-slate-300 pt-1">
             <span>اعتبار باقی‌مانده اشتراک:</span>
@@ -527,6 +558,7 @@
         </button>
       </div>
 
+      <!-- بخش گزارش تفصیلی پایان زنگ کلاس -->
       <div id="hubSec-sessionReport" class="hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -697,7 +729,7 @@
     <div class="popup-enter bg-[#111625] border border-slate-700 rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3.5">
         <div class="flex items-center gap-2">
-          <h3 class="font-extrabold text-lg text-amber-400">🔔 مرکز اعلان‌ها</h3>
+          <h3 class="font-extrabold text-lg text-amber-400">🔔 مرکز اعلان‌ها و نوتیفیکیشن</h3>
           <button onclick="requestBrowserNotificationPermission()" class="bg-indigo-950 hover:bg-indigo-900 border border-indigo-700/60 text-cyan-300 px-2.5 py-1 rounded-lg text-[11px] font-bold">
             فعال‌سازی اعلان مرورگر
           </button>
@@ -985,10 +1017,10 @@
 
 <script>
   const DB_NAME = 'NobelMeetEnterpriseDB';
-  const DB_VERSION = 22;
+  const DB_VERSION = 25;
   let db = null;
 
-  // لیست دانش‌آموزان کاملاً خالی است تا مدیر مدرسه فایل اکسل سیدا را آپلود کند
+  // لیست دانش‌آموزان در ابتدا کاملاً خالی است تا مدیر مدرسه فایل اکسل سیدا را آپلود کند
   const studentByNationalCode = new Map();
   const staffByPhone = new Map();
   let coursesMemory = [];
@@ -1014,7 +1046,12 @@
   let isPrivateChatMode = false;
   let clientPublicIP = 'در حال شناسایی...';
 
-  const SUBSCRIPTION_CONFIG = { totalCapacity: 300, remainingDays: 248 };
+  const SUBSCRIPTION_CONFIG = {
+    totalCapacity: 300,
+    remainingDays: 248
+  };
+
+  // آدرس سرور بک‌اند متصل‌شده در Render (در پس‌زمینه همگام‌سازی می‌شود)
   const BACKEND_API_URL = 'https://nobel-meet-backend.onrender.com';
 
   fetch('https://api.ipify.org?format=json')
@@ -1040,19 +1077,10 @@
     localStorage.setItem('nobel_theme', mode);
   }
 
-  function setCloudBadgeStatus(isConnected, label) {
-    const el = document.getElementById('cloudSyncBadge');
-    if (!el) return;
-    el.textContent = label;
-    el.className = isConnected
-      ? 'text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-950 border border-emerald-700 text-emerald-300 font-bold'
-      : 'text-[10px] px-2.5 py-0.5 rounded-full bg-amber-950 border border-amber-700 text-amber-300 font-bold';
-  }
-
   async function syncToCloudBackend() {
     if (!BACKEND_API_URL) return;
     try {
-      const res = await fetch(`${BACKEND_API_URL}/api/state`, {
+      await fetch(`${BACKEND_API_URL}/api/state`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1068,10 +1096,7 @@
           sessionEndReports
         })
       });
-      if (res.ok) setCloudBadgeStatus(true, '🟢 متصل به سرور بک‌اند');
-    } catch (e) {
-      setCloudBadgeStatus(false, '🟡 سرور در حال بیدار شدن...');
-    }
+    } catch (e) {}
   }
 
   async function loadFromCloudBackend() {
@@ -1080,7 +1105,6 @@
       const res = await fetch(`${BACKEND_API_URL}/api/state`, { cache: 'no-store' });
       if (!res.ok) return;
       const data = await res.json();
-      setCloudBadgeStatus(true, '🟢 متصل به سرور بک‌اند');
 
       if (Array.isArray(data.staff) && data.staff.length) {
         staffByPhone.clear();
@@ -1102,9 +1126,7 @@
       if (Array.isArray(data.weeklyScheduleEntries)) weeklyScheduleEntries = data.weeklyScheduleEntries;
       if (Array.isArray(data.notificationsList) && data.notificationsList.length) notificationsList = data.notificationsList;
       if (Array.isArray(data.sessionEndReports)) sessionEndReports = data.sessionEndReports;
-    } catch (e) {
-      setCloudBadgeStatus(false, '🟡 سرور در حال بیدار شدن...');
-    }
+    } catch (e) {}
   }
 
   function showToast(message, type = 'success') {
@@ -1355,8 +1377,12 @@
   function hasPermission(permKey) {
     if (!currentUser) return false;
     if (currentUser.role === 'ADMIN') return true;
-    if (currentUser.role === 'VICE') return Boolean(currentUser.permissions && currentUser.permissions[permKey]);
-    if (currentUser.role === 'TEACHER') return ['viewReports', 'viewMembersProfile', 'enterLiveClass'].includes(permKey);
+    if (currentUser.role === 'VICE') {
+      return Boolean(currentUser.permissions && currentUser.permissions[permKey]);
+    }
+    if (currentUser.role === 'TEACHER') {
+      return ['viewReports', 'viewMembersProfile', 'enterLiveClass'].includes(permKey);
+    }
     return false;
   }
 
@@ -1375,7 +1401,7 @@
     } else if (/^\d{9,10}$/.test(id)) {
       const normCode = id.padStart(10, '0');
       const student = studentByNationalCode.get(normCode);
-      if (!student || student.password !== pass) { errBox.textContent = 'کد ملی یافت نشد یا رمز عبور اشتباه است (ابتدا اکسل سیدا باید بارگذاری شود).'; errBox.classList.remove('hidden'); return; }
+      if (!student || student.password !== pass) { errBox.textContent = 'کد ملی یافت نشد یا رمز عبور اشتباه است (ابتدا فایل اکسل سیدا را بارگذاری کنید).'; errBox.classList.remove('hidden'); return; }
       loginSuccess(student);
     } else {
       errBox.textContent = 'شناسه باید کد ملی ۱۰ رقمی یا شماره موبایل ۱۱ رقمی باشد.'; errBox.classList.remove('hidden');
@@ -2065,7 +2091,9 @@
     document.getElementById('staffClassCheckboxes').innerHTML = coursesMemory.map(c => `<label class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 px-2.5 py-1.5 rounded-lg text-[11px] cursor-pointer"><input type="checkbox" value="${c.id}" class="staff-class-cb accent-cyan-500" /><span>کلاس ${c.className}</span></label>`).join('');
   }
 
-  function toggleVicePermissionsPanel() { document.getElementById('vicePermissionsPanel').classList.toggle('hidden'); }
+  function toggleVicePermissionsPanel() {
+    document.getElementById('vicePermissionsPanel').classList.toggle('hidden');
+  }
 
   async function addTeacherFromPersonnel() {
     if (!hasPermission('addStaff')) return showToast('شما دسترسی افزودن پرسنل ندارید.', 'error');
@@ -2120,8 +2148,11 @@
   function renderAllStaffList() {
     const roleLabels = { ADMIN: 'مدیر مدرسه', VICE: 'معاون مدرسه', TEACHER: 'دبیر' };
     const permLabels = {
-      addClass: 'افزودن کلاس', viewReports: 'دیدن گزارشات', viewMembersProfile: 'اعضا و پروفایل',
-      addStaff: 'افزودن پرسنل', enterLiveClass: 'ورود به کلاس زنده'
+      addClass: 'افزودن کلاس',
+      viewReports: 'دیدن گزارشات',
+      viewMembersProfile: 'اعضا و پروفایل',
+      addStaff: 'افزودن پرسنل',
+      enterLiveClass: 'ورود به کلاس زنده'
     };
 
     document.getElementById('allStaffList').innerHTML = Array.from(staffByPhone.values()).map(st => {
@@ -2180,7 +2211,7 @@
     }
     tbody.innerHTML = rows.length
       ? rows.slice(0, 400).map(r => `<tr class="hover:bg-slate-800/40"><td class="p-3 font-medium text-slate-200">${r.fullName}</td><td class="p-3 font-mono text-cyan-300" dir="ltr">${r.nationalCode}</td><td class="p-3">${r.className}</td><td class="p-3">${r.present ? `<span class="bg-emerald-950 text-emerald-300 border border-emerald-800/60 px-2.5 py-0.5 rounded-full">حاضر</span>` : `<span class="bg-red-950 text-red-300 border border-red-800/60 px-2.5 py-0.5 rounded-full">غایب</span>`}</td><td class="p-3 text-slate-300">${r.duration}</td><td class="p-3 font-bold ${r.percent >= 75 ? 'text-emerald-400' : r.percent > 0 ? 'text-amber-400' : 'text-red-400'}">${r.percent.toLocaleString('fa-IR')}٪</td></tr>`).join('')
-      : `<tr><td colspan="6" class="p-6 text-center text-slate-400">موردی یافت نشد (ابتدا فایل اکسل سیدا را بارگذاری کنید).</td></tr>`;
+      : `<tr><td colspan="6" class="p-6 text-center text-slate-400">موردی یافت نشد.</td></tr>`;
   }
 
   function exportTableToExcel(tableId, filename) {
@@ -2196,7 +2227,9 @@
 
   function formatDuration(sec) { return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
 
-  function isCurrentUserStaff() { return currentUser && (currentUser.role === 'ADMIN' || currentUser.role === 'VICE' || currentUser.role === 'TEACHER'); }
+  function isCurrentUserStaff() {
+    return currentUser && (currentUser.role === 'ADMIN' || currentUser.role === 'VICE' || currentUser.role === 'TEACHER');
+  }
 
   function canCurrentUserBroadcast() {
     if (isCurrentUserStaff()) return true;
@@ -2254,7 +2287,9 @@
         localMediaStream.getAudioTracks().forEach(t => t.enabled = true);
         myMicOn = true;
         showToast('صدای میکروفون باز شد و برای کلاس ارسال می‌شود.', 'success');
-      } catch (e) { showToast('دسترسی به میکروفون در مرورگر تایید نشد.', 'error'); }
+      } catch (e) {
+        showToast('دسترسی به میکروفون در مرورگر تایید نشد.', 'error');
+      }
     } else {
       if (localMediaStream) localMediaStream.getAudioTracks().forEach(t => t.enabled = false);
       myMicOn = false;
@@ -2327,7 +2362,9 @@
   function muteAllStudents() {
     attendanceRecords.forEach(r => {
       if (r.roomId === currentRoomId && r.role === 'STUDENT') {
-        r.micOn = false; r.camOn = false; r.mediaGranted = false;
+        r.micOn = false;
+        r.camOn = false;
+        r.mediaGranted = false;
       }
     });
     saveAllMetadata();
@@ -2384,9 +2421,13 @@
         fullName: currentUser.fullName, role: currentUser.role,
         joinTime: nowTimeStr, leaveTime: 'در حال حضور',
         persianDayOfMonth: persianDayNum, secondsPresent: 0,
-        joinCount: 1, leaveCount: 0, sessionDurations: [0],
-        ipAddress: clientPublicIP, lastExitReason: 'در حال حضور',
-        tabSwitches: 0, openWindowsCount: 1, mediaGranted: false
+        joinCount: 1, leaveCount: 0,
+        sessionDurations: [0],
+        ipAddress: clientPublicIP,
+        lastExitReason: 'در حال حضور',
+        tabSwitches: 0,
+        openWindowsCount: 1,
+        mediaGranted: false
       };
       attendanceRecords.push(activeRecord);
     } else {
@@ -2437,7 +2478,9 @@
   function updateLiveParticipantsUI() {
     const roomRecs = attendanceRecords.filter(r => r.roomId === currentRoomId && r.leaveTime === 'در حال حضور');
     const officials = roomRecs.filter(r => r.role === 'ADMIN' || r.role === 'VICE' || r.role === 'TEACHER');
-    const studentsOnly = roomRecs.filter(r => r.role === 'STUDENT').sort((a, b) => a.fullName.localeCompare(b.fullName, 'fa'));
+    const studentsOnly = roomRecs
+      .filter(r => r.role === 'STUDENT')
+      .sort((a, b) => a.fullName.localeCompare(b.fullName, 'fa'));
 
     const myId = currentUser.nationalCode || currentUser.phoneNumber;
     const roleFa = { ADMIN: 'مدیر', VICE: 'معاون', TEACHER: 'دبیر' };
@@ -2523,7 +2566,13 @@
     const text = input.value.trim();
     if (!text) return;
     const myId = currentUser.nationalCode || currentUser.phoneNumber;
-    roomChatHistory.push({ senderId: myId, sender: currentUser.fullName, senderRole: currentUser.role, text, isPrivate: isPrivateChatMode });
+    roomChatHistory.push({
+      senderId: myId,
+      sender: currentUser.fullName,
+      senderRole: currentUser.role,
+      text,
+      isPrivate: isPrivateChatMode
+    });
     input.value = '';
     renderChatMessagesList();
     if (currentUser.role !== 'STUDENT') generateAiHandoutFromChat(false);
@@ -2538,18 +2587,28 @@
     const rows = classStudents.map(r => {
       const durs = (r.sessionDurations && r.sessionDurations.length) ? r.sessionDurations : [r.secondsPresent || 0];
       return {
-        fullName: r.fullName, nationalCode: r.userId,
-        joinCount: r.joinCount || 1, leaveCount: (r.leaveCount || 0) + 1,
+        fullName: r.fullName,
+        nationalCode: r.userId,
+        joinCount: r.joinCount || 1,
+        leaveCount: (r.leaveCount || 0) + 1,
         durationsList: durs.map((s, idx) => `بار ${(idx + 1).toLocaleString('fa-IR')}: ${formatDuration(s)}`).join(' | '),
         ipAddress: r.ipAddress || clientPublicIP,
         exitReason: r.lastExitReason === 'در حال حضور' ? 'پایان زنگ و خروج مدرس' : (r.lastExitReason || 'پایان زنگ'),
-        tabSwitches: r.tabSwitches || 0, openWindows: r.openWindowsCount || 1
+        tabSwitches: r.tabSwitches || 0,
+        openWindows: r.openWindowsCount || 1
       };
     });
 
     sessionEndReports.unshift({
-      id: 'rep-' + Date.now(), roomId, courseTitle: roomTitle, className: roomClass,
-      teacherName: currentUser.fullName, date: dateStr, endedAt, totalDurationSec: totalDur, rows
+      id: 'rep-' + Date.now(),
+      roomId,
+      courseTitle: roomTitle,
+      className: roomClass,
+      teacherName: currentUser.fullName,
+      date: dateStr,
+      endedAt,
+      totalDurationSec: totalDur,
+      rows
     });
 
     attendanceRecords.forEach(r => {
@@ -2561,7 +2620,9 @@
   }
 
   async function leaveLiveRoom(exitReason = 'خروج اختیاری توسط کاربر') {
-    const leavingRoomId = currentRoomId, leavingRoomTitle = currentRoomTitle, leavingRoomClass = currentRoomClass;
+    const leavingRoomId = currentRoomId;
+    const leavingRoomTitle = currentRoomTitle;
+    const leavingRoomClass = currentRoomClass;
     const wasStaff = isCurrentUserStaff();
 
     clearInterval(roomInterval);
@@ -2573,7 +2634,9 @@
       activeRecord.lastExitReason = exitReason;
     }
 
-    if (wasStaff && leavingRoomId) finalizeAndSaveEndOfPeriodReport(leavingRoomId, leavingRoomTitle, leavingRoomClass);
+    if (wasStaff && leavingRoomId) {
+      finalizeAndSaveEndOfPeriodReport(leavingRoomId, leavingRoomTitle, leavingRoomClass);
+    }
 
     currentRoomId = '';
     saveAllMetadata();
@@ -2687,7 +2750,7 @@
   async function deleteArchiveItem(archiveId) {
     sessionArchives = sessionArchives.filter(a => a.id !== archiveId);
     if (db) { try { db.transaction('archives', 'readwrite').objectStore('archives').delete(archiveId); } catch (e) {} }
-    updateStatsHeader(); renderArchivesGrid(); showToast('آیتم از آرشیو حذف شد.', 'info');
+    updateStatsHeader(); renderArchivesGrid(); showToast('آیتم حذف شد.', 'info');
   }
 
   function renderArchivesGrid() {
@@ -2707,14 +2770,21 @@
   let isEraserActive = false;
 
   function setPenColor(c) {
-    penColor = c; isEraserActive = false;
+    penColor = c;
+    isEraserActive = false;
     document.getElementById('btnBoardEraser').classList.remove('bg-rose-600', 'text-white');
     const dot = document.getElementById('activeColorDot');
     if (dot) dot.style.backgroundColor = c;
   }
 
-  function toggleColorPalettePopover() { document.getElementById('colorPalettePopover').classList.toggle('hidden'); }
-  function selectPaletteColor(hex) { setPenColor(hex); document.getElementById('colorPalettePopover').classList.add('hidden'); }
+  function toggleColorPalettePopover() {
+    document.getElementById('colorPalettePopover').classList.toggle('hidden');
+  }
+
+  function selectPaletteColor(hex) {
+    setPenColor(hex);
+    document.getElementById('colorPalettePopover').classList.add('hidden');
+  }
 
   function activateEraserMode() {
     isEraserActive = !isEraserActive;
@@ -2735,12 +2805,19 @@
     let drawing = false;
     const getPos = (e) => {
       const r = canvas.getBoundingClientRect();
-      return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
+      return {
+        x: (e.clientX - r.left) * (canvas.width / r.width),
+        y: (e.clientY - r.top) * (canvas.height / r.height)
+      };
     };
 
     canvas.onpointerdown = (e) => {
-      e.preventDefault(); canvas.setPointerCapture(e.pointerId); drawing = true;
-      const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y);
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      drawing = true;
+      const p = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
     };
 
     canvas.onpointermove = (e) => {
@@ -2749,8 +2826,10 @@
       const p = getPos(e);
       ctx.strokeStyle = isEraserActive ? '#090d16' : penColor;
       ctx.lineWidth = isEraserActive ? 24 : (e.pressure && e.pressure > 0 ? Math.max(2, e.pressure * 5) : 2.8);
-      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.lineTo(p.x, p.y); ctx.stroke();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
     };
 
     const stopDraw = (e) => {
@@ -2765,7 +2844,8 @@
   function clearCanvas() {
     const c = document.getElementById('whiteboardCanvas');
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(0, 0, c.width, c.height);
   }
 
   function downloadWhiteboardImage() {
