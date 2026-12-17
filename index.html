@@ -44,7 +44,7 @@
       border: 1px solid var(--border-subtle);
     }
 
-    /* تم روز (خورشید) استاندارد */
+    /* تم روز (خورشید) */
     html.light body { background-color: #f4f6fa !important; color: #0f172a !important; }
     html.light #loginView { background: radial-gradient(circle at top, #e0e7ff, #f8fafc, #f1f5f9) !important; }
     html.light #liveRoomView { background-color: #e2e8f0 !important; }
@@ -84,7 +84,8 @@
 </head>
 <body class="text-slate-100 min-h-screen select-none antialiased">
 
-  <div id="toastContainer" class="fixed bottom-6 left-6 z-[90] flex flex-col gap-2.5 max-w-sm pointer-events-none"></div>
+  <!-- کانتینر پیام‌های شناور -->
+  <div id="toastContainer" class="fixed bottom-6 left-6 z-[95] flex flex-col gap-2.5 max-w-sm pointer-events-none"></div>
 
   <!-- ۱. صفحه ورود یکپارچه نوبل میت -->
   <div id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950/50 via-[#080b12] to-[#080b12]">
@@ -97,33 +98,44 @@
                class="w-full h-full object-contain scale-[1.68] mix-blend-lighten" />
         </div>
         <div id="fallbackSvgLogo" class="hidden flex flex-col items-center py-2">
-          <svg width="280" height="96" viewBox="0 0 320 105" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg width="300" height="102" viewBox="0 0 340 112" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <linearGradient id="nobelGrad" x1="0" y1="0" x2="320" y2="0" gradientUnits="userSpaceOnUse">
+              <linearGradient id="nobelGrad" x1="0" y1="0" x2="340" y2="0" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#8b5cf6"/>
                 <stop offset="45%" stop-color="#06b6d4"/>
                 <stop offset="80%" stop-color="#10b981"/>
                 <stop offset="100%" stop-color="#f59e0b"/>
               </linearGradient>
             </defs>
-            <path d="M22 24 L46 13 L70 24 L46 35 Z" stroke="url(#nobelGrad)" stroke-width="3" fill="none" stroke-linejoin="round"/>
-            <path d="M24 25 V38" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M33 56 V36 L55 56 V36" stroke="url(#nobelGrad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-            <text x="64" y="56" fill="#ffffff" font-family="sans-serif" font-weight="800" font-size="31">obel</text>
-            <rect x="135" y="30" width="38" height="27" rx="7" stroke="url(#nobelGrad)" stroke-width="3.5" fill="none"/>
-            <path d="M142 50 V37 L154 45 L166 37 V50" stroke="url(#nobelGrad)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <text x="179" y="56" fill="url(#nobelGrad)" font-family="sans-serif" font-weight="800" font-size="31">eet</text>
-            <text x="160" y="90" text-anchor="middle" fill="#ffffff" font-family="Vazirmatn, sans-serif" font-weight="800" font-size="24">نوبل میت</text>
+            <path d="M20 22 L44 11 L68 22 L44 33 Z" stroke="url(#nobelGrad)" stroke-width="3" fill="none" stroke-linejoin="round"/>
+            <path d="M22 23 V36" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M18 58 V36 L40 58 V36" stroke="url(#nobelGrad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="48" y="58" fill="#ffffff" font-family="sans-serif" font-weight="800" font-size="25">obel</text>
+            <rect x="112" y="32" width="40" height="26" rx="7" stroke="url(#nobelGrad)" stroke-width="3.2" fill="none"/>
+            <path d="M118 51 V38 L132 46 L146 38 V51" stroke="url(#nobelGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="158" y="58" fill="#ffffff" font-family="sans-serif" font-weight="800" font-size="25">eet</text>
+            <text x="170" y="95" text-anchor="middle" fill="#ffffff" font-family="Vazirmatn, sans-serif" font-weight="800" font-size="22">نوبل میت</text>
           </svg>
         </div>
         <p class="text-xs font-medium text-slate-400 mt-2">نوبل میت | سامانه آموزش آنلاین</p>
+
+        <!-- بنر ورود اختصاصی دانش‌آموز از طریق لینک یکتای کلاس -->
+        <div id="classLinkBanner" class="hidden mt-3 w-full bg-indigo-950/85 border border-cyan-500/40 rounded-2xl p-3.5 text-center space-y-1.5">
+          <p id="classLinkBannerTitle" class="text-xs font-extrabold text-cyan-300">ورود دانش‌آموز به کلاس</p>
+          <p id="classLinkBannerDesc" class="text-[11px] text-slate-300 leading-relaxed">
+            نام و نام خانوادگی یا کد ملی خود را وارد کنید و رمز عبور را کد ملی قرار دهید.
+          </p>
+          <button type="button" onclick="clearActiveClassLink()" class="text-[10px] text-amber-300 hover:underline mt-1">
+            بازگشت به ورود عادی
+          </button>
+        </div>
       </div>
 
       <form id="loginForm" class="space-y-4">
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1.5">شناسه کاربری (دانش‌آموز: کد ملی ۱۰ رقمی | پرسنل مدرسه: شماره موبایل)</label>
-          <input id="loginId" type="text" dir="ltr" placeholder="کد ملی یا شماره موبایل" required
-            class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-4 py-3 text-left text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-400 transition" />
+          <label id="loginIdLabel" class="block text-xs font-medium text-slate-300 mb-1.5">شناسه کاربری (دانش‌آموز: نام و نام خانوادگی یا کد ملی | پرسنل: شماره موبایل)</label>
+          <input id="loginId" type="text" placeholder="نام و نام خانوادگی، کد ملی یا شماره موبایل" required
+            class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-400 transition" />
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1.5">رمز عبور (پیش‌فرض دانش‌آموزان: کد ملی)</label>
@@ -139,11 +151,11 @@
       <div class="mt-6 pt-5 border-t border-slate-800/80">
         <p class="text-[11px] text-slate-400 mb-2.5 text-center">ورود سریع جهت تست (کلیک کنید):</p>
         <div class="grid grid-cols-2 gap-2.5 text-xs">
-          <button type="button" onclick="quickFill('09120000001', '123456')" class="bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-800/60 text-emerald-300 py-2.5 px-3 rounded-xl font-medium transition">
+          <button type="button" onclick="quickLoginStaff('09120000001', '123456')" class="bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-800/60 text-emerald-300 py-2.5 px-3 rounded-xl font-medium transition">
             مدیر مدرسه
           </button>
-          <button type="button" onclick="quickFill('09120000002', '123456')" class="bg-indigo-950/60 hover:bg-indigo-900/60 border border-indigo-800/60 text-indigo-300 py-2.5 px-3 rounded-xl font-medium transition">
-            دبیر نمونه (کلاس ۸۰۵)
+          <button type="button" onclick="quickLoginStaff('09120000002', '123456')" class="bg-indigo-950/60 hover:bg-indigo-900/60 border border-indigo-800/60 text-indigo-300 py-2.5 px-3 rounded-xl font-medium transition">
+            دبیر نمونه
           </button>
         </div>
       </div>
@@ -171,11 +183,11 @@
               </linearGradient>
             </defs>
             <path d="M12 18 L32 9 L52 18 L32 27 Z" stroke="url(#hdrGrad)" stroke-width="2.8" fill="none"/>
-            <path d="M22 46 V28 L42 46 V28" stroke="url(#hdrGrad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <text x="50" y="46" fill="#ffffff" font-family="sans-serif" font-weight="800" font-size="26">obel</text>
-            <rect x="110" y="23" width="32" height="23" rx="6" stroke="url(#hdrGrad)" stroke-width="3" fill="none"/>
-            <path d="M116 40 V29 L126 36 L136 29 V40" stroke="url(#hdrGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <text x="148" y="46" fill="url(#hdrGrad)" font-family="sans-serif" font-weight="800" font-size="26">eet</text>
+            <path d="M12 46 V28 L34 46 V28" stroke="url(#hdrGrad)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="42" y="46" fill="#ffffff" font-family="sans-serif" font-weight="800" font-size="24">obel</text>
+            <rect x="104" y="23" width="34" height="23" rx="6" stroke="url(#hdrGrad)" stroke-width="3" fill="none"/>
+            <path d="M110 40 V29 L121 36 L132 29 V40" stroke="url(#hdrGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="144" y="46" fill="#ffffff" font-family="sans-serif" font-weight="800" font-size="24">eet</text>
           </svg>
         </div>
         <div class="flex flex-col gap-1">
@@ -187,7 +199,6 @@
       </div>
 
       <div class="flex items-center gap-2.5">
-        <!-- دکمه‌های تغییر تم خورشید (روز) و ماه هلال (شب) -->
         <div class="flex items-center bg-slate-900 border border-slate-700 rounded-xl p-1 gap-1" title="تغییر تم ظاهری">
           <button onclick="setAppTheme('light')" id="btnThemeSun" class="px-2.5 py-1 rounded-lg text-xs transition hover:bg-amber-500/20" title="تم روشن (روز)">☀️</button>
           <button onclick="setAppTheme('dark')" id="btnThemeMoon" class="px-2.5 py-1 rounded-lg text-xs bg-indigo-600 text-white transition" title="تم تاریک (شب)">🌙</button>
@@ -211,11 +222,11 @@
     </header>
 
     <div class="flex flex-1 relative">
-      <!-- منوی کناری مدیر / معاون (الهام‌گرفته از Linear) -->
+      <!-- منوی کناری مدیر / معاون -->
       <aside id="managementSidebar" class="hidden w-64 glass-card border-l border-slate-800/80 p-4 flex-col justify-between shrink-0 transition-all z-20">
         <div class="space-y-4">
           <div>
-            <input id="sidebarQuickJump" oninput="quickFilterCoursesFromSidebar()" type="text" placeholder="🔍 پرش سریع به کلاس (مثلاً ۸۰۵)..."
+            <input id="sidebarQuickJump" oninput="quickFilterCoursesFromSidebar()" type="text" placeholder="🔍 پرش سریع به کلاس..."
               class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-cyan-500 transition" />
           </div>
 
@@ -223,7 +234,7 @@
             <p class="text-[10px] font-bold text-slate-500 px-3 uppercase tracking-wider mb-1.5">منوی اصلی</p>
             <button onclick="switchAdminTab('overview')" id="tabBtn-overview" class="admin-tab-btn w-full text-right px-3.5 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition flex items-center justify-between">
               <span>🏠 پیشخوان و کلاس‌ها</span>
-              <span id="sidebarClassesBadge" class="bg-black/30 px-2 py-0.5 rounded-full text-[10px]">۱۵</span>
+              <span id="sidebarClassesBadge" class="bg-black/30 px-2 py-0.5 rounded-full text-[10px]">۰</span>
             </button>
 
             <button onclick="switchAdminTab('monitor')" id="tabBtn-monitor" class="admin-tab-btn w-full text-right px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800/70 transition flex items-center justify-between">
@@ -279,7 +290,7 @@
         <!-- تب ۱: پیشخوان و کلاس‌ها -->
         <div id="adminTab-overview" class="space-y-6">
           <div id="adminToolsSection" class="hidden space-y-5">
-            <!-- نوار شاخص‌های کلیدی عملکرد (KPI Summary Strip) -->
+            <!-- نوار شاخص‌های کلیدی عملکرد -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
               <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
                 <div>
@@ -291,7 +302,7 @@
               <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
                 <div>
                   <p class="text-[11px] text-slate-400">کلاس‌های فعال</p>
-                  <p id="kpiTotalClasses" class="text-xl font-extrabold text-cyan-400 mt-1">۱۵ کلاس</p>
+                  <p id="kpiTotalClasses" class="text-xl font-extrabold text-cyan-400 mt-1">۰ کلاس</p>
                 </div>
                 <div class="w-10 h-10 rounded-xl bg-cyan-950/80 border border-cyan-700/40 flex items-center justify-center text-lg">🏫</div>
               </div>
@@ -314,9 +325,9 @@
             <!-- کارت بارگذاری اکسل سیدا + دکمه پاک‌سازی و ریست کامل -->
             <div class="glass-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
               <div class="max-w-xl">
-                <h2 class="font-bold text-base text-emerald-400 mb-1">بارگذاری خروجی اکسل سیدا (تخصیص دانش‌آموزان به کلاس‌ها)</h2>
+                <h2 class="font-bold text-base text-emerald-400 mb-1">بارگذاری خروجی اکسل سیدا (تخصیص دانش‌آموزان و کلاس‌ها)</h2>
                 <p class="text-xs text-slate-400 leading-relaxed">
-                  فایل‌های خام سیدا (هفتم، هشتم، نهم) را انتخاب کنید تا دانش‌آموزان هر کلاس (۷۰۱ تا ۷۰۵، ۸۰۱ تا ۸۰۵ و ۹۰۱ تا ۹۰۵) به‌صورت خودکار ثبت شوند.
+                  فایل‌های خام اکسل سیدا را بارگذاری کنید تا کلاس‌ها و لینک اختصاصی هر کلاس، همراه با اسامی و کد ملی دانش‌آموزان (در هر یک از ۱۲ پایه تحصیلی) به‌صورت خودکار ساخته شوند.
                 </p>
                 <div id="uploadProgressWrap" class="hidden mt-3 space-y-1">
                   <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
@@ -331,62 +342,85 @@
                 <button onclick="processExcelFiles()" class="bg-emerald-600 hover:bg-emerald-500 px-5 py-2.5 rounded-xl text-xs font-bold text-white transition shadow-lg shadow-emerald-600/20">
                   پردازش فایل‌های سیدا
                 </button>
-                <button onclick="resetAllSystemData()" class="bg-rose-950/90 hover:bg-rose-900 border border-rose-800/70 text-rose-200 px-4 py-2.5 rounded-xl text-xs font-bold transition" title="پاک کردن دانش‌آموزان قبلی و ریست کامل دیتابیس">
+                <button onclick="resetAllSystemData()" class="bg-rose-950/90 hover:bg-rose-900 border border-rose-800/70 text-rose-200 px-4 py-2.5 rounded-xl text-xs font-bold transition" title="پاک کردن دانش‌آموزان و کلاس‌ها و ریست کامل دیتابیس">
                   🗑️ پاک‌سازی و ریست کامل داده‌ها
                 </button>
               </div>
             </div>
 
-            <!-- افزودن کلاس جدید -->
+            <!-- افزودن کلاس جدید (تمام ۱۲ پایه تحصیلی) -->
             <form id="addClassFormBox" onsubmit="event.preventDefault(); createNewClassRoom();" class="hidden glass-card rounded-2xl p-4 flex flex-wrap items-center gap-3">
               <span class="text-xs font-bold text-cyan-400">➕ افزودن کلاس جدید:</span>
               <select id="newClsGrade" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs">
+                <option value="اول">پایه اول</option>
+                <option value="دوم">پایه دوم</option>
+                <option value="سوم">پایه سوم</option>
+                <option value="چهارم">پایه چهارم</option>
+                <option value="پنجم">پایه پنجم</option>
+                <option value="ششم">پایه ششم</option>
                 <option value="هفتم">پایه هفتم</option>
-                <option value="هشتم">پایه هشتم</option>
+                <option value="هشتم" selected>پایه هشتم</option>
                 <option value="نهم">پایه نهم</option>
+                <option value="دهم">پایه دهم</option>
+                <option value="یازدهم">پایه یازدهم</option>
+                <option value="دوازدهم">پایه دوازدهم</option>
               </select>
-              <input id="newClsCode" type="text" placeholder="کد کلاس (مثلاً: ۸۰۶)" class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs" />
+              <input id="newClsCode" type="text" placeholder="نام یا کد کلاس (مثلاً: ۸۰۶)" class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs" />
               <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-bold transition">+ ایجاد کلاس</button>
             </form>
           </div>
 
-          <!-- داشبورد دانش‌آموز (الهام‌گرفته از Google Classroom) -->
+          <!-- فضای اختصاصی دانش‌آموز -->
           <div id="studentHomeHub" class="hidden space-y-6">
-            <div class="bg-gradient-to-l from-indigo-950/80 via-slate-900 to-cyan-950/60 border border-cyan-800/40 rounded-3xl p-6">
-              <h2 id="studentWelcomeBanner" class="font-extrabold text-xl text-white">خوش آمدید</h2>
-              <p class="text-xs text-slate-300 mt-1">یکی از بخش‌های زیر را انتخاب کنید تا باز شود.</p>
+            <div class="bg-gradient-to-l from-indigo-950/90 via-slate-900 to-cyan-950/70 border border-cyan-700/40 rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 id="studentWelcomeBanner" class="font-extrabold text-xl text-white">خوش آمدید</h2>
+                <p id="studentClassSubtitle" class="text-xs text-cyan-200 mt-1">کلاس اختصاصی شما آماده است.</p>
+              </div>
+              <button onclick="openMyStudentProfile()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-2xl text-xs font-bold shadow-lg shadow-indigo-600/25 transition flex items-center gap-2">
+                <span>👤</span>
+                <span>پروفایل من</span>
+              </button>
             </div>
 
-            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              <button onclick="studentEnterLiveClass()" class="group glass-card hover:bg-indigo-950/50 border-2 border-slate-800 hover:border-cyan-500 rounded-3xl p-6 text-right transition flex flex-col justify-between gap-4 shadow-xl">
-                <div class="w-14 h-14 rounded-2xl bg-cyan-950 border border-cyan-700/50 flex items-center justify-center text-3xl">🎥</div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              <button onclick="openMyStudentProfile()" class="group glass-card hover:bg-indigo-950/50 border-2 border-slate-800 hover:border-indigo-400 rounded-3xl p-5 text-right transition flex flex-col justify-between gap-4 shadow-xl">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-950 border border-indigo-700/50 flex items-center justify-center text-2xl">👤</div>
                 <div>
-                  <h3 class="font-extrabold text-lg text-cyan-300 group-hover:text-white">کلاس زنده</h3>
-                  <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">ورود به کلاس پس از حضور معلم یا کادر مدرسه.</p>
+                  <h3 class="font-extrabold text-base text-indigo-300 group-hover:text-white">پروفایل من</h3>
+                  <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">نام، حضور و غیاب، مشارکت و دفتر نمره شخصی.</p>
                 </div>
               </button>
 
-              <button onclick="openStudentPopup('resources')" class="group glass-card hover:bg-emerald-950/40 border-2 border-slate-800 hover:border-emerald-500 rounded-3xl p-6 text-right transition flex flex-col justify-between gap-4 shadow-xl">
-                <div class="w-14 h-14 rounded-2xl bg-emerald-950 border border-emerald-700/50 flex items-center justify-center text-3xl">📚</div>
+              <button onclick="studentEnterLiveClass()" class="group glass-card hover:bg-cyan-950/50 border-2 border-slate-800 hover:border-cyan-500 rounded-3xl p-5 text-right transition flex flex-col justify-between gap-4 shadow-xl">
+                <div class="w-12 h-12 rounded-2xl bg-cyan-950 border border-cyan-700/50 flex items-center justify-center text-2xl">🎥</div>
                 <div>
-                  <h3 class="font-extrabold text-lg text-emerald-300 group-hover:text-white">منابع و جزوات</h3>
-                  <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">مشاهده و دانلود فایل‌های PDF و جزوه‌های کلاس.</p>
+                  <h3 class="font-extrabold text-base text-cyan-300 group-hover:text-white">کلاس زنده</h3>
+                  <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">ورود مستقیم به کلاس زنده همین کلاس.</p>
                 </div>
               </button>
 
-              <button onclick="openStudentPopup('exams')" class="group glass-card hover:bg-amber-950/40 border-2 border-slate-800 hover:border-amber-500 rounded-3xl p-6 text-right transition flex flex-col justify-between gap-4 shadow-xl">
-                <div class="w-14 h-14 rounded-2xl bg-amber-950 border border-amber-700/50 flex items-center justify-center text-3xl">📝</div>
+              <button onclick="openStudentPopup('resources')" class="group glass-card hover:bg-emerald-950/40 border-2 border-slate-800 hover:border-emerald-500 rounded-3xl p-5 text-right transition flex flex-col justify-between gap-4 shadow-xl">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-950 border border-emerald-700/50 flex items-center justify-center text-2xl">📚</div>
                 <div>
-                  <h3 class="font-extrabold text-lg text-amber-300 group-hover:text-white">آزمون‌ها</h3>
-                  <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">شرکت در آزمون‌های فعال و دیدن نمره آزمون‌های غیرفعال.</p>
+                  <h3 class="font-extrabold text-base text-emerald-300 group-hover:text-white">منابع و جزوات</h3>
+                  <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">مشاهده و دانلود فایل‌های PDF و جزوه‌های کلاس.</p>
                 </div>
               </button>
 
-              <button onclick="openStudentPopup('schedule')" class="group glass-card hover:bg-purple-950/40 border-2 border-slate-800 hover:border-purple-500 rounded-3xl p-6 text-right transition flex flex-col justify-between gap-4 shadow-xl">
-                <div class="w-14 h-14 rounded-2xl bg-purple-950 border border-purple-700/50 flex items-center justify-center text-3xl">📅</div>
+              <button onclick="openStudentPopup('exams')" class="group glass-card hover:bg-amber-950/40 border-2 border-slate-800 hover:border-amber-500 rounded-3xl p-5 text-right transition flex flex-col justify-between gap-4 shadow-xl">
+                <div class="w-12 h-12 rounded-2xl bg-amber-950 border border-amber-700/50 flex items-center justify-center text-2xl">📝</div>
                 <div>
-                  <h3 class="font-extrabold text-lg text-purple-300 group-hover:text-white">برنامه هفتگی</h3>
-                  <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">مشاهده برنامه زمانی دروس از شنبه تا چهارشنبه.</p>
+                  <h3 class="font-extrabold text-base text-amber-300 group-hover:text-white">آزمون‌ها</h3>
+                  <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">شرکت در آزمون‌های فعال و دیدن نمرات.</p>
+                </div>
+              </button>
+
+              <button onclick="openStudentPopup('schedule')" class="group glass-card hover:bg-purple-950/40 border-2 border-slate-800 hover:border-purple-500 rounded-3xl p-5 text-right transition flex flex-col justify-between gap-4 shadow-xl">
+                <div class="w-12 h-12 rounded-2xl bg-purple-950 border border-purple-700/50 flex items-center justify-center text-2xl">📅</div>
+                <div>
+                  <h3 class="font-extrabold text-base text-purple-300 group-hover:text-white">برنامه هفتگی</h3>
+                  <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">برنامه زمانی دروس از شنبه تا چهارشنبه.</p>
                 </div>
               </button>
             </div>
@@ -394,12 +428,21 @@
 
           <div id="staffCoursesContainer">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <h2 class="font-bold text-lg" id="coursesSectionTitle">کلاس‌های درسی</h2>
-              <div id="gradeFilterTabs" class="hidden flex items-center gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs">
-                <button onclick="setGradeFilter('ALL')" id="gTab-ALL" class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-bold">همه</button>
-                <button onclick="setGradeFilter('هفتم')" id="gTab-هفتم" class="px-3 py-1 rounded-lg text-slate-400 hover:text-white">هفتم</button>
-                <button onclick="setGradeFilter('هشتم')" id="gTab-هشتم" class="px-3 py-1 rounded-lg text-slate-400 hover:text-white">هشتم</button>
-                <button onclick="setGradeFilter('نهم')" id="gTab-نهم" class="px-3 py-1 rounded-lg text-slate-400 hover:text-white">نهم</button>
+              <h2 class="font-bold text-lg" id="coursesSectionTitle">مدیریت کلاس‌ها</h2>
+              <div id="gradeFilterTabs" class="hidden flex flex-wrap items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-[11px]">
+                <button onclick="setGradeFilter('ALL')" id="gTab-ALL" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold">همه</button>
+                <button onclick="setGradeFilter('اول')" id="gTab-اول" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">اول</button>
+                <button onclick="setGradeFilter('دوم')" id="gTab-دوم" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">دوم</button>
+                <button onclick="setGradeFilter('سوم')" id="gTab-سوم" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">سوم</button>
+                <button onclick="setGradeFilter('چهارم')" id="gTab-چهارم" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">چهارم</button>
+                <button onclick="setGradeFilter('پنجم')" id="gTab-پنجم" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">پنجم</button>
+                <button onclick="setGradeFilter('ششم')" id="gTab-ششم" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">ششم</button>
+                <button onclick="setGradeFilter('هفتم')" id="gTab-هفتم" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">هفتم</button>
+                <button onclick="setGradeFilter('هشتم')" id="gTab-هشتم" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">هشتم</button>
+                <button onclick="setGradeFilter('نهم')" id="gTab-نهم" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">نهم</button>
+                <button onclick="setGradeFilter('دهم')" id="gTab-دهم" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">دهم</button>
+                <button onclick="setGradeFilter('یازدهم')" id="gTab-یازدهم" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">یازدهم</button>
+                <button onclick="setGradeFilter('دوازدهم')" id="gTab-دوازدهم" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">دوازدهم</button>
               </div>
             </div>
             <div id="coursesGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -543,6 +586,34 @@
           <div id="archivesGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
       </main>
+    </div>
+  </div>
+
+  <!-- مودال نمایش لینک یکتای کلاس -->
+  <div id="classLinkModal" onclick="if(event.target===this) closeClassLinkModal()" class="hidden fixed inset-0 z-[70] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="popup-enter glass-card border border-cyan-700/50 rounded-3xl max-w-xl w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
+        <div>
+          <h3 id="classLinkModalTitle" class="font-extrabold text-base text-cyan-400">لینک یکتای کلاس</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">لینک اختصاصی و واقعی این کلاس با شناسه nobel_meet آماده اشتراک‌گذاری است.</p>
+        </div>
+        <button onclick="closeClassLinkModal()" class="bg-slate-800 hover:bg-red-950 text-slate-200 hover:text-red-300 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+          بستن ✕
+        </button>
+      </div>
+      <div class="space-y-3">
+        <input id="generatedClassLinkInput" type="text" readonly dir="ltr"
+          class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-3 text-xs text-cyan-300 font-mono select-all focus:outline-none" />
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <button onclick="copyGeneratedClassLink()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition">
+            📋 کپی لینک
+          </button>
+          <a id="directOpenClassLinkAnchor" href="#nobel_meet" onclick="handleDirectAnchorOpen(event)" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5">
+            <span>🔗</span>
+            <span>باز کردن لینک</span>
+          </a>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -844,9 +915,27 @@
           <p class="text-[11px] text-slate-400 mt-1">میانگین تمام دروس</p>
         </div>
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <p class="text-xs text-slate-400">تعداد روزهای غیبت در این ماه</p>
-          <p id="profAbsentDaysCount" class="text-2xl font-extrabold text-rose-400 mt-1">۰ روز</p>
-          <p class="text-[11px] text-slate-400 mt-1">در روزهای آموزشی ماه</p>
+          <p class="text-xs text-slate-400">وضعیت حضور و غیاب زنگ‌ها</p>
+          <p id="profAbsentDaysCount" class="text-2xl font-extrabold text-rose-400 mt-1">۰ غایب</p>
+          <p id="profPresentDaysDetail" class="text-[11px] text-emerald-400 mt-1">حاضر: ۰ زنگ</p>
+        </div>
+      </div>
+
+      <!-- لیست واقعی زنگ‌های حاضر و غایب دانش‌آموز -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <h3 class="font-bold text-sm text-emerald-400">🕒 وضعیت زنگ‌های حاضر و غایب (بر اساس ثبت واقعی)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs">
+            <thead class="bg-slate-950 text-slate-300">
+              <tr>
+                <th class="p-3 rounded-r-xl">عنوان زنگ / کلاس</th>
+                <th class="p-3">تاریخ و ساعت</th>
+                <th class="p-3">مدت حضور</th>
+                <th class="p-3 rounded-l-xl">وضعیت</th>
+              </tr>
+            </thead>
+            <tbody id="profSessionsTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
         </div>
       </div>
 
@@ -867,7 +956,7 @@
       </div>
 
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <h3 class="font-bold text-sm text-amber-400">📊 کارنامه و جدول نمرات (به تفکیک درس و تاریخ)</h3>
+        <h3 class="font-bold text-sm text-amber-400">📒 دفتر نمره دانش‌آموز (به تفکیک درس و تاریخ)</h3>
         <div class="overflow-x-auto">
           <table class="w-full text-right text-xs">
             <thead class="bg-slate-950 text-slate-300">
@@ -1097,15 +1186,16 @@
 
 <script>
   const DB_NAME = 'NobelMeetEnterpriseDB';
-  const DB_VERSION = 25;
+  const DB_VERSION = 35;
   let db = null;
 
-  // لیست دانش‌آموزان در ابتدا کاملاً خالی است تا مدیر مدرسه فایل اکسل سیدا را آپلود کند
+  // لیست دانش‌آموزان و کلاس‌ها در ابتدا کاملاً خالی است تا مدیر فایل اکسل سیدا را آپلود یا کلاس را دستی اضافه کند
   const studentByNationalCode = new Map();
   const staffByPhone = new Map();
   let coursesMemory = [];
   let allStudentsCache = [];
   let currentUser = null;
+  let linkedClassContext = null;
 
   let attendanceRecords = [];
   let sessionArchives = [];
@@ -1125,13 +1215,14 @@
   let roomChatHistory = [];
   let isPrivateChatMode = false;
   let clientPublicIP = 'در حال شناسایی...';
+  let studentChatMsgCount = 0;
 
   const SUBSCRIPTION_CONFIG = {
     totalCapacity: 300,
     remainingDays: 248
   };
 
-  // آدرس سرور بک‌اند متصل‌شده در Render (در پس‌زمینه همگام‌سازی می‌شود)
+  // آدرس سرور بک‌اند متصل‌شده در Render (همگام‌سازی بی‌صدا در پس‌زمینه)
   const BACKEND_API_URL = 'https://nobel-meet-backend.onrender.com';
 
   fetch('https://api.ipify.org?format=json')
@@ -1187,7 +1278,6 @@
       const data = await res.json();
 
       if (Array.isArray(data.staff) && data.staff.length) {
-        staffByPhone.clear();
         data.staff.forEach(st => staffByPhone.set(st.phoneNumber, st));
       }
       if (Array.isArray(data.students)) {
@@ -1198,7 +1288,16 @@
           allStudentsCache.push(stu);
         });
       }
-      if (Array.isArray(data.courses) && data.courses.length) coursesMemory = data.courses;
+      if (Array.isArray(data.courses)) {
+        coursesMemory = data.courses.map((c, idx) => {
+          const updated = {
+            ...c,
+            uniqueToken: c.uniqueToken || generateUniqueClassToken(c.className, idx)
+          };
+          updated.shortLink = buildUniqueClassUrl(updated);
+          return updated;
+        });
+      }
       if (Array.isArray(data.attendanceRecords)) attendanceRecords = data.attendanceRecords;
       if (Array.isArray(data.examsList)) examsList = data.examsList;
       if (Array.isArray(data.examSubmissions)) examSubmissions = data.examSubmissions;
@@ -1208,6 +1307,238 @@
       if (Array.isArray(data.sessionEndReports)) sessionEndReports = data.sessionEndReports;
     } catch (e) {}
   }
+
+  // ساخت توکن کوتاه و یکتا برای هر کلاس
+  function generateUniqueClassToken(classCode, seedOffset = 0) {
+    const clean = String(classCode || 'cls').replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, '');
+    const partA = Math.random().toString(36).substring(2, 5);
+    const partB = ((seedOffset + 1) * 13 + Math.floor(Math.random() * 89)).toString(36);
+    return `${clean}_${partA}${partB}`;
+  }
+
+  function ensureClassHasUniqueToken(cls, index = 0) {
+    if (!cls.uniqueToken) {
+      cls.uniqueToken = generateUniqueClassToken(cls.className, index);
+    }
+    if (!cls.shortLink) {
+      cls.shortLink = buildUniqueClassUrl(cls);
+    }
+    return cls.uniqueToken;
+  }
+
+  // ساخت لینک کوتاه، واقعی و قابل کلیک با nobel_meet
+  function buildUniqueClassUrl(cls) {
+    if (!cls.uniqueToken) {
+      cls.uniqueToken = generateUniqueClassToken(cls.className, 0);
+    }
+    const loc = window.location;
+    const isBlobOrFile = loc.protocol === 'blob:' || loc.protocol === 'file:';
+    const base = isBlobOrFile
+      ? `${loc.origin && loc.origin !== 'null' ? loc.origin : 'https://nobel-meet.app'}/`
+      : `${loc.origin}${loc.pathname}`;
+    const cleanCode = encodeURIComponent(String(cls.className || 'cls').trim());
+    const cleanTok = encodeURIComponent(String(cls.uniqueToken || 'id').trim());
+    const finalUrl = `${base}?nobel_meet=${cleanCode}_${cleanTok}#nobel_meet_${cleanCode}_${cleanTok}`;
+    cls.shortLink = finalUrl;
+    return finalUrl;
+  }
+
+  function parseNobelMeetLink(rawUrlStr) {
+    try {
+      const targetStr = String(rawUrlStr || window.location.href || '');
+      const hashIdx = targetStr.indexOf('#');
+      const searchIdx = targetStr.indexOf('?');
+
+      const hashPart = hashIdx >= 0 ? decodeURIComponent(targetStr.slice(hashIdx)) : '';
+      const queryPart = searchIdx >= 0
+        ? decodeURIComponent(targetStr.slice(searchIdx, hashIdx >= 0 ? hashIdx : undefined))
+        : '';
+
+      const m1 = hashPart.match(/#?nobel_meet_([^_#&]+)_(.+)$/);
+      if (m1) return { className: m1[1], token: m1[2] };
+
+      const m2 = queryPart.match(/nobel_meet=([^_#&]+)_(.+)$/);
+      if (m2) return { className: m2[1], token: m2[2] };
+
+      if (searchIdx >= 0) {
+        const sp = new URLSearchParams(targetStr.slice(searchIdx, hashIdx >= 0 ? hashIdx : undefined));
+        const c = sp.get('class');
+        const t = sp.get('token');
+        if (c || t) return { className: c || '', token: t || '' };
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  let activeLinkModalCourse = null;
+
+  function openClassLinkModal(courseId) {
+    const crs = coursesMemory.find(c => c.id === courseId);
+    if (!crs) return;
+    ensureClassHasUniqueToken(crs);
+    const linkStr = buildUniqueClassUrl(crs);
+    saveAllMetadata();
+
+    activeLinkModalCourse = crs;
+    document.getElementById('classLinkModalTitle').textContent = `لینک یکتای ${crs.title}`;
+    document.getElementById('generatedClassLinkInput').value = linkStr;
+
+    const anchor = document.getElementById('directOpenClassLinkAnchor');
+    anchor.href = linkStr;
+
+    document.getElementById('classLinkModal').classList.remove('hidden');
+  }
+
+  function closeClassLinkModal() {
+    activeLinkModalCourse = null;
+    document.getElementById('classLinkModal').classList.add('hidden');
+  }
+
+  function copyGeneratedClassLink() {
+    const input = document.getElementById('generatedClassLinkInput');
+    if (!input) return;
+    input.focus();
+    input.select();
+    try {
+      document.execCommand('copy');
+      showToast('لینک کوتاه کلاس کپی شد.', 'success');
+    } catch (e) {
+      showToast('لینک را کپی کنید.', 'info');
+    }
+  }
+
+  function handleDirectAnchorOpen(ev) {
+    if (!activeLinkModalCourse) return;
+    ev.preventDefault();
+    activateStudentLinkSession(activeLinkModalCourse);
+  }
+
+  function activateStudentLinkSession(courseObj) {
+    const cls = courseObj || activeLinkModalCourse;
+    if (!cls) return;
+    ensureClassHasUniqueToken(cls);
+    const fullUrl = buildUniqueClassUrl(cls);
+
+    linkedClassContext = {
+      id: cls.id,
+      className: cls.className,
+      gradeLevel: cls.gradeLevel || detectGradeFromClassCode(cls.className),
+      title: cls.title || `کلاس ${cls.className}`,
+      uniqueToken: cls.uniqueToken,
+      shortLink: fullUrl
+    };
+
+    try {
+      if (window.location.protocol !== 'blob:' && window.location.protocol !== 'file:') {
+        window.history.replaceState({}, '', fullUrl);
+      } else {
+        window.location.hash = `nobel_meet_${encodeURIComponent(cls.className)}_${encodeURIComponent(cls.uniqueToken)}`;
+      }
+    } catch (e) {}
+
+    closeClassLinkModal();
+    applyClassLinkBannerUI();
+
+    // اگر کاربر فعلی مدیر یا دبیر بود، از پنل مدیریت خارج شود تا صفحه ورود دانش‌آموز این کلاس باز شود
+    if (currentUser && currentUser.role !== 'STUDENT') {
+      currentUser = null;
+    }
+    ['dashboardView', 'liveRoomView', 'classHubModal', 'hubSectionPopupModal', 'studentSectionPopupModal', 'notificationsPopupModal']
+      .forEach(id => document.getElementById(id).classList.add('hidden'));
+    document.getElementById('loginView').classList.remove('hidden');
+    document.getElementById('loginId').value = '';
+    document.getElementById('loginPass').value = '';
+    document.getElementById('loginError').classList.add('hidden');
+    showToast(`صفحه ورود دانش‌آموز به ${linkedClassContext.title} باز شد.`, 'info');
+  }
+
+  function applyClassLinkBannerUI() {
+    if (linkedClassContext && (linkedClassContext.className || linkedClassContext.token)) {
+      document.getElementById('classLinkBanner').classList.remove('hidden');
+      document.getElementById('classLinkBannerTitle').textContent = `🎓 ورود دانش‌آموز به ${linkedClassContext.title}`;
+      document.getElementById('loginId').placeholder = 'نام و نام خانوادگی یا کد ملی دانش‌آموز';
+    } else {
+      document.getElementById('classLinkBanner').classList.add('hidden');
+      document.getElementById('loginId').placeholder = 'نام و نام خانوادگی، کد ملی یا شماره موبایل';
+    }
+  }
+
+  function clearActiveClassLink() {
+    linkedClassContext = null;
+    try {
+      if (window.location.protocol !== 'blob:' && window.location.protocol !== 'file:') {
+        window.history.replaceState({}, '', window.location.pathname);
+      } else {
+        window.location.hash = '';
+      }
+    } catch (e) {}
+    applyClassLinkBannerUI();
+  }
+
+  function detectClassLinkFromUrl() {
+    const parsed = parseNobelMeetLink(window.location.href);
+    if (parsed && (parsed.className || parsed.token)) {
+      const matched = coursesMemory.find(c =>
+        (parsed.token && c.uniqueToken === parsed.token) ||
+        (parsed.className && String(c.className) === String(parsed.className))
+      );
+      linkedClassContext = matched || {
+        id: `cls-${parsed.className || 'custom'}`,
+        className: parsed.className || 'عمومی',
+        gradeLevel: detectGradeFromClassCode(parsed.className || ''),
+        title: `کلاس ${parsed.className || ''}`,
+        uniqueToken: parsed.token || generateUniqueClassToken(parsed.className || 'cls')
+      };
+    } else {
+      linkedClassContext = null;
+    }
+    applyClassLinkBannerUI();
+  }
+
+  window.addEventListener('hashchange', detectClassLinkFromUrl);
+
+  async function renameClassRoom(courseId) {
+    const crs = coursesMemory.find(c => c.id === courseId);
+    if (!crs) return;
+    const newCode = prompt('نام یا کد جدید کلاس را وارد کنید:', crs.className);
+    if (!newCode || !newCode.trim()) return;
+    const trimmed = newCode.trim();
+    crs.className = trimmed;
+    crs.gradeLevel = detectGradeFromClassCode(trimmed);
+    crs.title = `کلاس ${trimmed} (پایه ${crs.gradeLevel})`;
+    crs.shortLink = buildUniqueClassUrl(crs);
+    if (db) { try { db.transaction('courses', 'readwrite').objectStore('courses').put(crs); } catch (e) {} }
+    saveAllMetadata();
+    populateFilters();
+    await renderCoursesGrid();
+    showToast(`نام کلاس به «${trimmed}» تغییر کرد.`, 'success');
+  }
+
+  async function deleteClassRoom(courseId) {
+    const crs = coursesMemory.find(c => c.id === courseId);
+    if (!crs) return;
+    coursesMemory = coursesMemory.filter(c => c.id !== courseId);
+    if (db) { try { db.transaction('courses', 'readwrite').objectStore('courses').delete(courseId); } catch (e) {} }
+    saveAllMetadata();
+    updateStatsHeader();
+    populateFilters();
+    await renderCoursesGrid();
+    showToast(`کلاس ${crs.className} حذف شد.`, 'info');
+  }
+
+  function toggleClassCardMenu(courseId) {
+    document.querySelectorAll('.class-card-dropdown').forEach(el => {
+      if (el.id !== `cardMenu-${courseId}`) el.classList.add('hidden');
+    });
+    const target = document.getElementById(`cardMenu-${courseId}`);
+    if (target) target.classList.toggle('hidden');
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.class-card-menu-wrap')) {
+      document.querySelectorAll('.class-card-dropdown').forEach(el => el.classList.add('hidden'));
+    }
+  });
 
   async function resetAllSystemData() {
     studentByNationalCode.clear();
@@ -1220,7 +1551,7 @@
     examSubmissions = [];
     sessionEndReports = [];
     classDurationSeconds.clear();
-    coursesMemory = buildDefaultFifteenClasses();
+    coursesMemory = [];
 
     try {
       for (const k of ['nobel_attendance', 'nobel_class_durations', 'nobel_exams', 'nobel_exam_subs', 'nobel_gradebook', 'nobel_weekly_schedule', 'nobel_session_reports', 'nobel_courses_custom']) {
@@ -1232,11 +1563,9 @@
       try {
         const tx = db.transaction(['students', 'courses', 'archives', 'resources'], 'readwrite');
         tx.objectStore('students').clear();
+        tx.objectStore('courses').clear();
         tx.objectStore('archives').clear();
         tx.objectStore('resources').clear();
-        const cStore = tx.objectStore('courses');
-        cStore.clear();
-        for (const cls of coursesMemory) cStore.put(cls);
         await new Promise((r) => { tx.oncomplete = r; tx.onerror = r; });
       } catch (e) {}
     }
@@ -1247,7 +1576,7 @@
     refreshAllReports();
     await renderCoursesGrid();
     renderArchivesGrid();
-    showToast('تمام داده‌ها و دانش‌آموزان قبلی پاک شدند. اکنون می‌توانید فایل اکسل سیدا را بارگذاری کنید.', 'success');
+    showToast('تمام داده‌ها، کلاس‌ها و دانش‌آموزان پاک شدند. اکنون فایل اکسل سیدا را بارگذاری یا کلاس جدید ایجاد کنید.', 'success');
   }
 
   function showToast(message, type = 'success') {
@@ -1344,7 +1673,7 @@
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      for (const id of ['studentProfileModal', 'takeExamModal', 'notificationsPopupModal', 'hubSectionPopupModal', 'studentSectionPopupModal', 'classHubModal']) {
+      for (const id of ['studentProfileModal', 'takeExamModal', 'notificationsPopupModal', 'hubSectionPopupModal', 'studentSectionPopupModal', 'classHubModal', 'classLinkModal']) {
         const el = document.getElementById(id);
         if (el && !el.classList.contains('hidden')) {
           if (id === 'takeExamModal') closeExamModalSafe();
@@ -1374,28 +1703,46 @@
     return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
   }
 
-  function buildDefaultFifteenClasses() {
-    const grades = [{ prefix: '7', label: 'هفتم' }, { prefix: '8', label: 'هشتم' }, { prefix: '9', label: 'نهم' }];
-    const list = [];
-    for (const g of grades) {
-      for (let num = 1; num <= 5; num++) {
-        const clsCode = `${g.prefix}0${num}`;
-        list.push({
-          id: `cls-${clsCode}`, title: `کلاس ${clsCode} (پایه ${g.label})`, gradeLevel: g.label, className: clsCode,
-          teachers: clsCode === '805' ? [{ phoneNumber: '09120000002', fullName: 'دبیر ریاضی', subject: 'ریاضی' }] : []
-        });
-      }
+  function detectGradeFromClassCode(codeStr) {
+    const s = String(codeStr || '').trim();
+    if (s.startsWith('1') && s.length <= 3) return 'اول';
+    if (s.startsWith('2') && s.length <= 3) return 'دوم';
+    if (s.startsWith('3') && s.length <= 3) return 'سوم';
+    if (s.startsWith('4') && s.length <= 3) return 'چهارم';
+    if (s.startsWith('5') && s.length <= 3) return 'پنجم';
+    if (s.startsWith('6') && s.length <= 3) return 'ششم';
+    if (s.startsWith('7')) return 'هفتم';
+    if (s.startsWith('8')) return 'هشتم';
+    if (s.startsWith('9')) return 'نهم';
+    if (s.startsWith('10')) return 'دهم';
+    if (s.startsWith('11')) return 'یازدهم';
+    if (s.startsWith('12')) return 'دوازدهم';
+    for (const g of ['اول','دوم','سوم','چهارم','پنجم','ششم','هفتم','هشتم','نهم','دهم','یازدهم','دوازدهم']) {
+      if (s.includes(g)) return g;
     }
-    return list;
+    return 'هشتم';
+  }
+
+  function ensureDefaultStaffAccounts() {
+    if (!staffByPhone.has('09120000001')) {
+      staffByPhone.set('09120000001', {
+        phoneNumber: '09120000001', fullName: 'مدیر مدرسه', role: 'ADMIN', password: '123456',
+        permissions: { addClass: true, viewReports: true, viewMembersProfile: true, addStaff: true, enterLiveClass: true }
+      });
+    } else {
+      const adm = staffByPhone.get('09120000001');
+      adm.password = adm.password || '123456';
+      adm.role = 'ADMIN';
+      adm.fullName = adm.fullName || 'مدیر مدرسه';
+    }
+    if (!staffByPhone.has('09120000002')) {
+      staffByPhone.set('09120000002', { phoneNumber: '09120000002', fullName: 'دبیر ریاضی', role: 'TEACHER', password: '123456' });
+    }
   }
 
   function loadFallbackMemory() {
-    staffByPhone.set('09120000001', {
-      phoneNumber: '09120000001', fullName: 'مدیر مدرسه', role: 'ADMIN', password: '123456',
-      permissions: { addClass: true, viewReports: true, viewMembersProfile: true, addStaff: true, enterLiveClass: true }
-    });
-    staffByPhone.set('09120000002', { phoneNumber: '09120000002', fullName: 'دبیر ریاضی', role: 'TEACHER', password: '123456' });
-    coursesMemory = buildDefaultFifteenClasses();
+    ensureDefaultStaffAccounts();
+    coursesMemory = [];
     try {
       const sAtt = localStorage.getItem('nobel_attendance'); if (sAtt) attendanceRecords = JSON.parse(sAtt);
       const sDur = localStorage.getItem('nobel_class_durations'); if (sDur) classDurationSeconds = new Map(JSON.parse(sDur));
@@ -1405,7 +1752,17 @@
       const sSch = localStorage.getItem('nobel_weekly_schedule'); if (sSch) weeklyScheduleEntries = JSON.parse(sSch);
       const sNtf = localStorage.getItem('nobel_notifications'); if (sNtf) notificationsList = JSON.parse(sNtf);
       const sRep = localStorage.getItem('nobel_session_reports'); if (sRep) sessionEndReports = JSON.parse(sRep);
-      const sCrs = localStorage.getItem('nobel_courses_custom'); if (sCrs) { const parsed = JSON.parse(sCrs); if (parsed.length) coursesMemory = parsed; }
+      const sCrs = localStorage.getItem('nobel_courses_custom');
+      if (sCrs) {
+        const parsed = JSON.parse(sCrs);
+        if (Array.isArray(parsed)) {
+          coursesMemory = parsed.map((c, idx) => {
+            const u = { ...c, uniqueToken: c.uniqueToken || generateUniqueClassToken(c.className, idx) };
+            u.shortLink = buildUniqueClassUrl(u);
+            return u;
+          });
+        }
+      }
     } catch (e) {}
     if (!notificationsList.length) {
       notificationsList = [{
@@ -1440,10 +1797,9 @@
         req.onupgradeneeded = (e) => {
           const database = e.target.result;
           for (const [name, kp] of [['students','nationalCode'],['staff','phoneNumber'],['courses','id'],['archives','id'],['resources','id']]) {
-            if (database.objectStoreNames.contains(name)) {
-              database.deleteObjectStore(name);
+            if (!database.objectStoreNames.contains(name)) {
+              database.createObjectStore(name, { keyPath: kp });
             }
-            database.createObjectStore(name, { keyPath: kp });
           }
         };
         req.onsuccess = (e) => { db = e.target.result; resolve(db); };
@@ -1455,6 +1811,7 @@
   async function seedDefaultData() {
     loadFallbackMemory();
     await loadFromCloudBackend();
+    ensureDefaultStaffAccounts();
     if (!db) return;
     try {
       const tx = db.transaction(['staff', 'courses'], 'readwrite');
@@ -1477,13 +1834,23 @@
 
       await new Promise((resolve) => {
         tx.oncomplete = () => {
-          if (stReq.result.length) { staffByPhone.clear(); for (const st of stReq.result) staffByPhone.set(st.phoneNumber, st); }
+          if (stReq.result.length) {
+            staffByPhone.clear();
+            for (const st of stReq.result) staffByPhone.set(st.phoneNumber, st);
+          }
+          ensureDefaultStaffAccounts();
           if (sReq.result.length) {
             studentByNationalCode.clear(); allStudentsCache = [];
             for (const stu of sReq.result) { studentByNationalCode.set(stu.nationalCode, stu); allStudentsCache.push(stu); }
           }
           if (cReq.result.length) {
-            coursesMemory = cReq.result.map(c => ({ ...c, teachers: c.teachers || [] })).sort((a, b) => String(a.className).localeCompare(String(b.className), 'fa'));
+            coursesMemory = cReq.result
+              .map((c, idx) => {
+                const u = { ...c, teachers: c.teachers || [], uniqueToken: c.uniqueToken || generateUniqueClassToken(c.className, idx) };
+                u.shortLink = buildUniqueClassUrl(u);
+                return u;
+              })
+              .sort((a, b) => String(a.className).localeCompare(String(b.className), 'fa'));
           }
           if (aReq.result.length) {
             sessionArchives = aReq.result.sort((a, b) => b.createdAt - a.createdAt).map(item => ({ ...item, videoUrl: item.videoBlob ? URL.createObjectURL(item.videoBlob) : null }));
@@ -1510,9 +1877,15 @@
     return false;
   }
 
-  function quickFill(id, pass) { document.getElementById('loginId').value = id; document.getElementById('loginPass').value = pass; }
+  function quickLoginStaff(phone, pass) {
+    ensureDefaultStaffAccounts();
+    document.getElementById('loginId').value = phone;
+    document.getElementById('loginPass').value = pass;
+    handleLoginSubmit();
+  }
 
   function handleLoginSubmit() {
+    ensureDefaultStaffAccounts();
     const id = document.getElementById('loginId').value.trim();
     const pass = document.getElementById('loginPass').value.trim();
     const errBox = document.getElementById('loginError');
@@ -1520,33 +1893,75 @@
 
     if (/^09\d{9}$/.test(id)) {
       const staff = staffByPhone.get(id);
-      if (!staff || staff.password !== pass) { errBox.textContent = 'شماره موبایل یا رمز عبور اشتباه است.'; errBox.classList.remove('hidden'); return; }
+      if (!staff || staff.password !== pass) {
+        errBox.textContent = 'شماره موبایل یا رمز عبور اشتباه است.';
+        errBox.classList.remove('hidden');
+        return;
+      }
       loginSuccess(staff);
-    } else if (/^\d{9,10}$/.test(id)) {
-      const normCode = id.padStart(10, '0');
-      const student = studentByNationalCode.get(normCode);
-      if (!student || student.password !== pass) { errBox.textContent = 'کد ملی یافت نشد یا رمز عبور اشتباه است (ابتدا فایل اکسل سیدا را بارگذاری کنید).'; errBox.classList.remove('hidden'); return; }
-      loginSuccess(student);
-    } else {
-      errBox.textContent = 'شناسه باید کد ملی ۱۰ رقمی یا شماره موبایل ۱۱ رقمی باشد.'; errBox.classList.remove('hidden');
+      return;
     }
+
+    const digitsOnly = id.replace(/\s+/g, '');
+    if (/^\d{9,10}$/.test(digitsOnly)) {
+      const normCode = digitsOnly.padStart(10, '0');
+      const student = studentByNationalCode.get(normCode);
+      if (!student || student.password !== pass) {
+        errBox.textContent = 'کد ملی یافت نشد یا رمز عبور اشتباه است (ابتدا فایل اکسل سیدا را بارگذاری کنید).';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (linkedClassContext && linkedClassContext.className && String(student.className) !== String(linkedClassContext.className)) {
+        errBox.textContent = `این دانش‌آموز عضو کلاس «${student.className}» است و به کلاس «${linkedClassContext.className}» تعلق ندارد.`;
+        errBox.classList.remove('hidden');
+        return;
+      }
+      loginSuccess(student);
+      return;
+    }
+
+    // جستجوی دانش‌آموز بر اساس نام و نام خانوادگی (با رمز عبور کد ملی)
+    const matchedStudent = allStudentsCache.find(s =>
+      s.fullName.trim() === id &&
+      s.password === pass &&
+      (!linkedClassContext || !linkedClassContext.className || String(s.className) === String(linkedClassContext.className))
+    );
+    if (matchedStudent) {
+      loginSuccess(matchedStudent);
+      return;
+    }
+
+    errBox.textContent = 'شناسه (نام و نام خانوادگی، کد ملی یا شماره موبایل) یا رمز عبور صحیح نیست.';
+    errBox.classList.remove('hidden');
   }
 
   document.getElementById('loginForm').addEventListener('submit', (e) => { e.preventDefault(); handleLoginSubmit(); });
 
   async function loginSuccess(user) {
-    currentUser = user;
+    currentUser = { ...user };
+    if (currentUser.role === 'STUDENT' && linkedClassContext) {
+      currentUser.className = linkedClassContext.className;
+      if (linkedClassContext.gradeLevel && linkedClassContext.gradeLevel !== 'عمومی') {
+        currentUser.gradeLevel = linkedClassContext.gradeLevel;
+      }
+    }
+
     document.getElementById('loginView').classList.add('hidden');
     document.getElementById('dashboardView').classList.remove('hidden');
-    document.getElementById('userNameDisplay').textContent = user.fullName;
+    document.getElementById('userNameDisplay').textContent = currentUser.fullName;
 
-    const isManager = (user.role === 'ADMIN' || user.role === 'VICE');
-    const roleNames = { ADMIN: 'مدیر مدرسه', VICE: 'معاون مدرسه', TEACHER: 'دبیر', STUDENT: `دانش‌آموز (${user.gradeLevel} - کلاس ${user.className})` };
-    document.getElementById('roleBadge').textContent = roleNames[user.role] || 'دانش‌آموز';
+    const isManager = (currentUser.role === 'ADMIN' || currentUser.role === 'VICE');
+    const roleNames = {
+      ADMIN: 'مدیر مدرسه',
+      VICE: 'معاون مدرسه',
+      TEACHER: 'دبیر',
+      STUDENT: `دانش‌آموز (${currentUser.gradeLevel} - کلاس ${currentUser.className})`
+    };
+    document.getElementById('roleBadge').textContent = roleNames[currentUser.role] || 'دانش‌آموز';
 
-    document.getElementById('studentProfileHeaderBtn').classList.toggle('hidden', user.role !== 'STUDENT');
-    document.getElementById('studentHomeHub').classList.toggle('hidden', user.role !== 'STUDENT');
-    document.getElementById('staffCoursesContainer').classList.toggle('hidden', user.role === 'STUDENT');
+    document.getElementById('studentProfileHeaderBtn').classList.toggle('hidden', currentUser.role !== 'STUDENT');
+    document.getElementById('studentHomeHub').classList.toggle('hidden', currentUser.role !== 'STUDENT');
+    document.getElementById('staffCoursesContainer').classList.toggle('hidden', currentUser.role === 'STUDENT');
     document.getElementById('gradeFilterTabs').classList.toggle('hidden', !isManager);
 
     if (isManager) {
@@ -1559,7 +1974,7 @@
       document.getElementById('tabBtn-attendance').classList.toggle('hidden', !hasPermission('viewReports'));
       document.getElementById('tabBtn-staff').classList.toggle('hidden', !hasPermission('addStaff'));
 
-      document.getElementById('coursesSectionTitle').textContent = `مدیریت ${coursesMemory.length.toLocaleString('fa-IR')} کلاس مدرسه`;
+      document.getElementById('coursesSectionTitle').textContent = `مدیریت کلاس‌ها (${coursesMemory.length.toLocaleString('fa-IR')})`;
       switchAdminTab('overview');
       populateFilters(); refreshAllReports(); renderStaffClassCheckboxes(); renderAllStaffList();
     } else {
@@ -1568,12 +1983,16 @@
       document.getElementById('managementSidebar').classList.remove('flex');
       document.getElementById('adminToolsSection').classList.add('hidden');
       switchAdminTab('overview');
-      if (user.role === 'TEACHER') document.getElementById('coursesSectionTitle').textContent = 'کلاس‌های اختصاص‌داده‌شده به شما';
-      else document.getElementById('studentWelcomeBanner').textContent = `سلام ${user.fullName} 👋 (کلاس ${user.className})`;
+      if (currentUser.role === 'TEACHER') {
+        document.getElementById('coursesSectionTitle').textContent = 'کلاس‌های اختصاص‌داده‌شده به شما';
+      } else {
+        document.getElementById('studentWelcomeBanner').textContent = `${currentUser.fullName} 👋`;
+        document.getElementById('studentClassSubtitle').textContent = `پایه ${currentUser.gradeLevel} | کلاس ${currentUser.className}`;
+      }
     }
 
     updateStatsHeader(); updateUnreadNotifBadge(); await renderCoursesGrid(); renderArchivesGrid();
-    showToast(`خوش آمدید، ${user.fullName}`, 'info');
+    showToast(`خوش آمدید، ${currentUser.fullName}`, 'info');
   }
 
   function toggleSidebar() {
@@ -1612,7 +2031,7 @@
 
   function renderBoardsMonitorGrid() {
     const grid = document.getElementById('boardsMonitorGrid');
-    grid.innerHTML = coursesMemory.map(c => {
+    grid.innerHTML = coursesMemory.length ? coursesMemory.map(c => {
       const latestArchive = sessionArchives.find(a => a.roomId === c.id);
       const isLiveNow = (currentRoomId === c.id) || attendanceRecords.some(r => r.roomId === c.id && r.leaveTime === 'در حال حضور' && r.role !== 'STUDENT');
       let previewSrc = '';
@@ -1642,16 +2061,23 @@
               : ''}
           </div>
         </div>`;
-    }).join('');
+    }).join('') : `<div class="col-span-full glass-card rounded-2xl p-8 text-center text-xs text-slate-400">کلاسی ثبت نشده است. ابتدا اکسل سیدا را بارگذاری یا کلاس جدید اضافه کنید.</div>`;
   }
 
   function createNewClassRoom() {
     if (!hasPermission('addClass')) return showToast('شما دسترسی افزودن کلاس جدید ندارید.', 'error');
     const gradeLevel = document.getElementById('newClsGrade').value;
     const className = document.getElementById('newClsCode').value.trim();
-    if (!className) return showToast('کد کلاس را وارد کنید.', 'error');
-    if (coursesMemory.some(c => c.className === className)) return showToast('این کلاس قبلاً ثبت شده است.', 'error');
-    const newCls = { id: `cls-${className}`, title: `کلاس ${className} (پایه ${gradeLevel})`, gradeLevel, className, teachers: [] };
+    if (!className) return showToast('کد یا نام کلاس را وارد کنید.', 'error');
+    const newCls = {
+      id: `cls-${className}-${Date.now().toString(36)}`,
+      title: `کلاس ${className} (پایه ${gradeLevel})`,
+      gradeLevel,
+      className,
+      uniqueToken: generateUniqueClassToken(className, coursesMemory.length),
+      teachers: []
+    };
+    newCls.shortLink = buildUniqueClassUrl(newCls);
     coursesMemory.push(newCls);
     if (db) { try { db.transaction('courses', 'readwrite').objectStore('courses').put(newCls); } catch (e) {} }
     document.getElementById('newClsCode').value = '';
@@ -1661,13 +2087,13 @@
 
   function setGradeFilter(grade) {
     selectedGradeFilter = grade;
-    ['ALL', 'هفتم', 'هشتم', 'نهم'].forEach(g => {
+    for (const g of ['ALL','اول','دوم','سوم','چهارم','پنجم','ششم','هفتم','هشتم','نهم','دهم','یازدهم','دوازدهم']) {
       const btn = document.getElementById(`gTab-${g}`);
-      if (!btn) return;
+      if (!btn) continue;
       btn.classList.toggle('bg-indigo-600', g === grade);
       btn.classList.toggle('text-white', g === grade);
       btn.classList.toggle('font-bold', g === grade);
-    });
+    }
     renderCoursesGrid();
   }
 
@@ -1699,12 +2125,18 @@
     document.getElementById('subRemainingDaysText').textContent = `${SUBSCRIPTION_CONFIG.remainingDays.toLocaleString('fa-IR')} روز`;
   }
 
-  function studentEnterLiveClass() {
-    const cls = coursesMemory.find(c => c.className === currentUser.className) || coursesMemory[0];
-    if (!cls) return showToast('کلاسی برای شما یافت نشد.', 'error');
+  function resolveStudentClassRoom() {
+    return coursesMemory.find(c => String(c.className) === String(currentUser.className)) || {
+      id: `cls-${currentUser.className}`,
+      title: `کلاس ${currentUser.className} (پایه ${currentUser.gradeLevel})`,
+      className: currentUser.className
+    };
+  }
 
+  function studentEnterLiveClass() {
+    const cls = resolveStudentClassRoom();
     const staffInside = attendanceRecords.some(r =>
-      r.roomId === cls.id &&
+      (r.roomId === cls.id || String(r.className) === String(cls.className)) &&
       r.leaveTime === 'در حال حضور' &&
       (r.role === 'TEACHER' || r.role === 'ADMIN' || r.role === 'VICE')
     );
@@ -1730,8 +2162,8 @@
 
     if (sec === 'resources') {
       titleEl.textContent = `📚 منابع درسی و جزوه‌های کلاس ${currentUser.className}`;
-      const myRes = classResources.filter(r => r.className === currentUser.className);
-      const myArcs = sessionArchives.filter(a => a.className === currentUser.className);
+      const myRes = classResources.filter(r => String(r.className) === String(currentUser.className));
+      const myArcs = sessionArchives.filter(a => String(a.className) === String(currentUser.className));
       let html = myRes.map(r => `
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
           <div>
@@ -1753,12 +2185,12 @@
             <button onclick="downloadArchiveHandout(${idx})" class="bg-amber-600 hover:bg-amber-500 text-white py-2.5 rounded-xl text-xs font-bold">📄 دانلود جزوه</button>
           </div>`;
       }).join('');
-      resPanel.innerHTML = html || `<div class="col-span-full text-xs text-slate-400 p-6 text-center bg-slate-950 rounded-2xl">هنوز جزوه یا فایل PDF توسط معلم آپلود نشده است.</div>`;
+      resPanel.innerHTML = html || `<div class="col-span-full text-xs text-slate-400 p-6 text-center bg-slate-950 rounded-2xl">هنوز جزوه یا فایل PDF برای این کلاس ثبت نشده است.</div>`;
     }
 
     if (sec === 'exams') {
       titleEl.textContent = `📝 آزمون‌های کلاس ${currentUser.className} (فعال و غیرفعال)`;
-      const myExams = examsList.filter(e => e.className === currentUser.className);
+      const myExams = examsList.filter(e => String(e.className) === String(currentUser.className));
       exPanel.innerHTML = myExams.length
         ? myExams.map(ex => {
             const isActive = isExamCurrentlyActive(ex);
@@ -1783,7 +2215,7 @@
                 </div>
               </div>`;
           }).join('')
-        : `<div class="col-span-full text-xs text-slate-400 p-6 text-center bg-slate-950 rounded-2xl">هنوز آزمونی برای کلاس شما ثبت نشده است.</div>`;
+        : `<div class="col-span-full text-xs text-slate-400 p-6 text-center bg-slate-950 rounded-2xl">هنوز آزمونی برای این کلاس ثبت نشده است.</div>`;
     }
 
     if (sec === 'schedule') {
@@ -1811,17 +2243,72 @@
     const stu = studentByNationalCode.get(nationalCode);
     if (!stu) return;
 
-    document.getElementById('profStudentName').textContent = stu.fullName;
-    document.getElementById('profStudentMeta').textContent = `کد ملی: ${stu.nationalCode} | پایه ${stu.gradeLevel} - کلاس ${stu.className}`;
+    const displayClass = (currentUser && currentUser.role === 'STUDENT' && currentUser.nationalCode === nationalCode)
+      ? currentUser.className
+      : stu.className;
 
+    document.getElementById('profStudentName').textContent = stu.fullName;
+    document.getElementById('profStudentMeta').textContent = `کد ملی: ${stu.nationalCode} | پایه ${stu.gradeLevel} - کلاس ${displayClass}`;
+
+    // محاسبه واقعی وضعیت زنگ‌های حاضر و غایب از روی attendanceRecords و sessionEndReports
     const stuAtt = attendanceRecords.filter(r => r.userId === stu.nationalCode);
     const totalSec = stuAtt.reduce((acc, r) => acc + (r.secondsPresent || 0), 0);
     const stuSubs = examSubmissions.filter(s => s.studentCode === stu.nationalCode);
-    const partPct = Math.min(100, (stuAtt.length > 0 ? 60 : 0) + Math.min(25, Math.floor(totalSec / 10)) + (stuSubs.length * 15));
-    const partLabel = partPct >= 80 ? 'عالی' : partPct >= 50 ? 'خوب' : 'نیاز به تلاش بیشتر';
+
+    const completedClassSessions = sessionEndReports.filter(rep => String(rep.className) === String(displayClass));
+    const sessionRowsHtml = [];
+    let presentSessionsCount = 0;
+    let absentSessionsCount = 0;
+
+    for (const rep of completedClassSessions) {
+      const matchedRow = (rep.rows || []).find(rw => rw.nationalCode === stu.nationalCode);
+      if (matchedRow) {
+        presentSessionsCount++;
+        sessionRowsHtml.push(`
+          <tr>
+            <td class="p-3 font-bold text-slate-200">${rep.courseTitle}</td>
+            <td class="p-3 text-slate-300">${rep.date} - ${rep.endedAt}</td>
+            <td class="p-3 text-cyan-300">${matchedRow.durationsList || 'ثبت‌شده'}</td>
+            <td class="p-3"><span class="bg-emerald-950 text-emerald-300 border border-emerald-700/60 px-2.5 py-0.5 rounded-full font-bold">حاضر</span></td>
+          </tr>`);
+      } else {
+        absentSessionsCount++;
+        sessionRowsHtml.push(`
+          <tr>
+            <td class="p-3 font-bold text-slate-200">${rep.courseTitle}</td>
+            <td class="p-3 text-slate-300">${rep.date} - ${rep.endedAt}</td>
+            <td class="p-3 text-slate-500">۰۰:۰۰</td>
+            <td class="p-3"><span class="bg-red-950 text-red-300 border border-red-700/60 px-2.5 py-0.5 rounded-full font-bold">غایب</span></td>
+          </tr>`);
+      }
+    }
+
+    for (const rec of stuAtt) {
+      if (rec.leaveTime === 'در حال حضور') {
+        presentSessionsCount++;
+        sessionRowsHtml.unshift(`
+          <tr>
+            <td class="p-3 font-bold text-slate-200">${rec.courseTitle}</td>
+            <td class="p-3 text-slate-300">امروز - ورود ${rec.joinTime}</td>
+            <td class="p-3 text-emerald-400 font-bold">${formatDuration(rec.secondsPresent || 0)}</td>
+            <td class="p-3"><span class="bg-emerald-950 text-emerald-300 border border-emerald-700/60 px-2.5 py-0.5 rounded-full font-bold">حاضر (در کلاس)</span></td>
+          </tr>`);
+      }
+    }
+
+    document.getElementById('profSessionsTableBody').innerHTML = sessionRowsHtml.length
+      ? sessionRowsHtml.join('')
+      : `<tr><td colspan="4" class="p-4 text-center text-slate-400">هنوز زنگی برای این کلاس برگزار یا ثبت نشده است.</td></tr>`;
+
+    // مشارکت واقعی بر اساس حضور در جلسات، مدت زمان حضور، آزمون‌ها و فعالیت گفتگو
+    const rawPart = (presentSessionsCount * 20) + Math.min(35, Math.floor(totalSec / 15)) + (stuSubs.length * 15) + (studentChatMsgCount * 5);
+    const partPct = (presentSessionsCount === 0 && totalSec === 0 && stuSubs.length === 0 && studentChatMsgCount === 0)
+      ? 0
+      : Math.min(100, Math.max(10, rawPart));
+    const partLabel = partPct >= 80 ? 'عالی' : partPct >= 50 ? 'خوب' : partPct > 0 ? 'متوسط' : 'ثبت‌نشده';
 
     document.getElementById('profParticipationScore').textContent = `${partPct.toLocaleString('fa-IR')}٪ (${partLabel})`;
-    document.getElementById('profParticipationDetail').textContent = `مدت حضور ثبت‌شده: ${formatDuration(totalSec)} | آزمون‌های شرکت‌کرده: ${stuSubs.length.toLocaleString('fa-IR')}`;
+    document.getElementById('profParticipationDetail').textContent = `حضور: ${formatDuration(totalSec)} | زنگ‌های حاضر: ${presentSessionsCount.toLocaleString('fa-IR')} | آزمون‌ها: ${stuSubs.length.toLocaleString('fa-IR')}`;
 
     const manualGrades = gradebookEntries.filter(g => g.studentCode === stu.nationalCode);
     const examGrades = stuSubs.map(s => ({ subject: `آزمون: ${s.examTitle}`, score: s.score, date: s.date || new Date().toLocaleDateString('fa-IR'), teacherName: 'سیستم آزمون آنلاین' }));
@@ -1843,7 +2330,8 @@
 
     let cellsHtml = '';
     for (let empty = 0; empty < firstDayWeekday; empty++) cellsHtml += `<div class="p-2 rounded-xl bg-slate-950/30 border border-transparent"></div>`;
-    let monthlyAbsentDays = 0;
+    let calAbsentDays = 0;
+    let calPresentDays = 0;
     for (let day = 1; day <= 30; day++) {
       const weekday = (firstDayWeekday + day - 1) % 7;
       const isWeekend = (weekday === 5 || weekday === 6);
@@ -1851,13 +2339,16 @@
       let badgeHtml = '';
       if (isWeekend) badgeHtml = `<span class="text-[10px] text-slate-500">تعطیل</span>`;
       else if (day > todayDayOfMonth) badgeHtml = `<span class="text-[10px] text-slate-600">-</span>`;
-      else if (attendedDaysSet.has(day)) badgeHtml = `<span class="text-[11px] font-bold text-emerald-400">✅ حاضر</span>`;
-      else { monthlyAbsentDays++; badgeHtml = `<span class="text-[11px] font-bold text-rose-400">❌ غایب</span>`; }
+      else if (attendedDaysSet.has(day)) { calPresentDays++; badgeHtml = `<span class="text-[11px] font-bold text-emerald-400">✅ حاضر</span>`; }
+      else { calAbsentDays++; badgeHtml = `<span class="text-[11px] font-bold text-rose-400">❌ غایب</span>`; }
 
       cellsHtml += `<div class="border ${isToday ? 'border-cyan-500 bg-indigo-950/40' : 'border-slate-800 bg-slate-950'} rounded-xl p-2 flex flex-col items-center justify-center gap-1"><span class="text-xs font-bold ${isToday ? 'text-cyan-300' : 'text-slate-300'}">${day.toLocaleString('fa-IR')}</span>${badgeHtml}</div>`;
     }
     document.getElementById('profMonthlyCalendar').innerHTML = cellsHtml;
-    document.getElementById('profAbsentDaysCount').textContent = `${monthlyAbsentDays.toLocaleString('fa-IR')} روز`;
+    const totalAbsentShown = absentSessionsCount > 0 ? absentSessionsCount : calAbsentDays;
+    const totalPresentShown = presentSessionsCount > 0 ? presentSessionsCount : calPresentDays;
+    document.getElementById('profAbsentDaysCount').textContent = `${totalAbsentShown.toLocaleString('fa-IR')} غایب`;
+    document.getElementById('profPresentDaysDetail').textContent = `حاضر: ${totalPresentShown.toLocaleString('fa-IR')} زنگ/روز`;
 
     const gBody = document.getElementById('profGradesTableBody');
     gBody.innerHTML = allGrades.length
@@ -1928,7 +2419,7 @@
 
   function renderSessionReportSelector() {
     if (!activeHubClassObj) return;
-    const logs = sessionEndReports.filter(rep => rep.roomId === activeHubClassObj.id);
+    const logs = sessionEndReports.filter(rep => rep.roomId === activeHubClassObj.id || String(rep.className) === String(activeHubClassObj.className));
     const sel = document.getElementById('sessionReportLogSelect');
     if (!logs.length) {
       sel.innerHTML = `<option value="">هنوز زنگی پایان نیافته است</option>`;
@@ -1986,7 +2477,7 @@
   function renderScheduleCardsInto(containerEl, className, allowDelete = false) {
     const days = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه'];
     containerEl.innerHTML = days.map(d => {
-      const slots = weeklyScheduleEntries.filter(s => s.className === className && s.day === d).sort((a, b) => a.startTime.localeCompare(b.startTime));
+      const slots = weeklyScheduleEntries.filter(s => String(s.className) === String(className) && s.day === d).sort((a, b) => a.startTime.localeCompare(b.startTime));
       return `
         <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-2">
           <div class="font-bold text-center text-cyan-300 border-b border-slate-800 pb-2">${d}</div>
@@ -2023,7 +2514,7 @@
 
   function renderHubResources() {
     if (!activeHubClassObj) return;
-    const list = classResources.filter(r => r.className === activeHubClassObj.className);
+    const list = classResources.filter(r => String(r.className) === String(activeHubClassObj.className));
     document.getElementById('hubResourcesGrid').innerHTML = list.length
       ? list.map(r => `<div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-2"><div><span class="text-[10px] text-emerald-400">${r.date} | ${r.uploader}</span><h4 class="font-bold text-sm text-white mt-1">${r.title}</h4><p class="text-[11px] text-slate-400 mt-0.5">${r.fileName}</p></div>${r.fileUrl ? `<a href="${r.fileUrl}" download="${r.fileName}" class="bg-emerald-600 hover:bg-emerald-500 text-white text-center py-2 rounded-xl text-xs font-bold mt-2">دانلود فایل</a>` : ''}</div>`).join('')
       : `<div class="col-span-full text-xs text-slate-400 p-6 text-center bg-slate-950 rounded-2xl">هنوز فایلی آپلود نشده است.</div>`;
@@ -2083,7 +2574,7 @@
     if (!document.getElementById('examStartDateTimeInput').value) document.getElementById('examStartDateTimeInput').value = toLocalInputDateTime(now);
     if (!document.getElementById('examEndDateTimeInput').value) document.getElementById('examEndDateTimeInput').value = toLocalInputDateTime(new Date(now.getTime() + 3600000));
 
-    const list = examsList.filter(e => e.className === activeHubClassObj.className);
+    const list = examsList.filter(e => String(e.className) === String(activeHubClassObj.className));
     document.getElementById('hubExamsListGrid').innerHTML = list.length
       ? list.map(ex => {
           const isAct = isExamCurrentlyActive(ex);
@@ -2092,7 +2583,11 @@
       : `<div class="col-span-full text-xs text-slate-400 p-6 text-center bg-slate-950 rounded-2xl">آزمونی ثبت نشده است.</div>`;
   }
 
-  function getSortedClassStudents(className) { return allStudentsCache.filter(s => s.className === className).sort((a, b) => a.fullName.localeCompare(b.fullName, 'fa')); }
+  function getSortedClassStudents(className) {
+    return allStudentsCache
+      .filter(s => String(s.className) === String(className))
+      .sort((a, b) => a.fullName.localeCompare(b.fullName, 'fa'));
+  }
 
   function renderHubGradebook() {
     if (!activeHubClassObj) return;
@@ -2187,22 +2682,47 @@
     const wrap = document.getElementById('uploadProgressWrap'); const bar = document.getElementById('uploadProgressBar'); const statusText = document.getElementById('uploadStatusText');
     wrap.classList.remove('hidden');
     const extractedStudents = [];
+    const detectedClassCodes = new Set();
+
     for (const file of input.files) {
       const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
       for (const sheetName of wb.SheetNames) {
         const cleanSheet = String(sheetName).trim();
-        const gradeLevel = cleanSheet.startsWith('7') ? 'هفتم' : cleanSheet.startsWith('8') ? 'هشتم' : cleanSheet.startsWith('9') ? 'نهم' : 'متوسطه اول';
+        const defaultGradeLevel = detectGradeFromClassCode(cleanSheet);
         for (const row of XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1 })) {
           if (!row || row.length < 4) continue;
           const rawCode = String(row[1] || '').replace(/\.0$/, '').trim();
-          const firstName = String(row[2] || '').trim(); const lastName = String(row[3] || '').trim();
+          const firstName = String(row[2] || '').trim();
+          const lastName = String(row[3] || '').trim();
+          const rowClassCode = String(row[4] || cleanSheet).trim() || cleanSheet;
           if (!/^\d{9,10}$/.test(rawCode) || !firstName || !lastName) continue;
           const nationalCode = rawCode.padStart(10, '0');
-          const stuObj = { nationalCode, fullName: `${firstName} ${lastName}`, role: 'STUDENT', gradeLevel, className: cleanSheet, password: nationalCode };
-          extractedStudents.push(stuObj); studentByNationalCode.set(nationalCode, stuObj);
+          const gradeLevel = detectGradeFromClassCode(rowClassCode) || defaultGradeLevel;
+          const stuObj = { nationalCode, fullName: `${firstName} ${lastName}`, role: 'STUDENT', gradeLevel, className: rowClassCode, password: nationalCode };
+          extractedStudents.push(stuObj);
+          studentByNationalCode.set(nationalCode, stuObj);
+          detectedClassCodes.add(JSON.stringify({ className: rowClassCode, gradeLevel }));
         }
       }
     }
+
+    for (const rawJson of detectedClassCodes) {
+      const info = JSON.parse(rawJson);
+      if (!coursesMemory.some(c => String(c.className) === String(info.className))) {
+        const newCls = {
+          id: `cls-${info.className}-${Date.now().toString(36)}`,
+          title: `کلاس ${info.className} (پایه ${info.gradeLevel})`,
+          gradeLevel: info.gradeLevel,
+          className: info.className,
+          uniqueToken: generateUniqueClassToken(info.className, coursesMemory.length),
+          teachers: []
+        };
+        newCls.shortLink = buildUniqueClassUrl(newCls);
+        coursesMemory.push(newCls);
+        if (db) { try { db.transaction('courses', 'readwrite').objectStore('courses').put(newCls); } catch (e) {} }
+      }
+    }
+
     if (db) {
       for (let i = 0; i < extractedStudents.length; i += 2000) {
         const chunk = extractedStudents.slice(i, i + 2000);
@@ -2217,7 +2737,7 @@
       await hydrateMemoryIndexes();
     } else { allStudentsCache = Array.from(studentByNationalCode.values()); bar.style.width = '100%'; }
     saveAllMetadata(); updateStatsHeader(); populateFilters(); refreshAllReports(); await renderCoursesGrid();
-    showToast(`${extractedStudents.length.toLocaleString('fa-IR')} دانش‌آموز ثبت شدند.`, 'success');
+    showToast(`${extractedStudents.length.toLocaleString('fa-IR')} دانش‌آموز و کلاس‌های اکسل ثبت شدند.`, 'success');
   }
 
   function renderStaffClassCheckboxes() {
@@ -2310,14 +2830,54 @@
       if (q) courses = courses.filter(c => c.title.includes(q) || c.className.includes(q));
     }
     document.getElementById('coursesGrid').innerHTML = courses.length
-      ? courses.map(c => {
+      ? courses.map((c, idx) => {
+          ensureClassHasUniqueToken(c, idx);
           const tList = (c.teachers && c.teachers.length) ? c.teachers.map(t => `${t.fullName} (${t.subject})`).join('، ') : 'بدون دبیر ثبت‌شده';
-          const stuCount = allStudentsCache.filter(s => s.className === c.className).length;
+          const stuCount = allStudentsCache.filter(s => String(s.className) === String(c.className)).length;
           const presentCount = attendanceRecords.filter(r => r.roomId === c.id && r.role === 'STUDENT').length;
           const attPct = stuCount ? Math.round((presentCount / stuCount) * 100) : 0;
-          return `<div class="glass-card rounded-2xl p-5 flex flex-col justify-between hover:border-cyan-500/60 transition shadow-lg"><div><div class="flex items-center justify-between"><span class="text-[11px] bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded-full font-medium">${c.gradeLevel} | کلاس ${c.className}</span><span class="text-[11px] text-slate-400">${stuCount.toLocaleString('fa-IR')} دانش‌آموز</span></div><h3 class="font-extrabold text-base mt-3 text-white">${c.title}</h3><p class="text-xs text-slate-400 mt-1.5 line-clamp-1">دبیران: <span class="text-slate-200">${tList}</span></p><div class="mt-3 pt-3 border-t border-slate-800/80 space-y-1"><div class="flex justify-between text-[11px]"><span class="text-slate-400">مشارکت کلاسی:</span><span class="text-emerald-400 font-bold">${attPct.toLocaleString('fa-IR')}٪</span></div><div class="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden"><div class="bg-gradient-to-l from-emerald-500 to-cyan-500 h-1.5" style="width:${attPct}%"></div></div></div></div><div class="mt-4"><button onclick="openClassHub('${c.id}')" class="w-full bg-gradient-to-l from-indigo-600 to-cyan-600 hover:brightness-110 text-white py-2.5 rounded-xl text-xs font-bold transition">📂 ورود به پنل کلاس</button></div></div>`;
+          return `
+            <div class="class-card-menu-wrap relative glass-card rounded-2xl p-5 flex flex-col justify-between hover:border-cyan-500/60 transition shadow-lg">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded-full font-medium">${c.gradeLevel} | کلاس ${c.className}</span>
+                  <div class="flex items-center gap-2">
+                    <span class="text-[11px] text-slate-400">${stuCount.toLocaleString('fa-IR')} دانش‌آموز</span>
+                    <button type="button" onclick="event.stopPropagation(); toggleClassCardMenu('${c.id}')" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 w-7 h-7 rounded-lg flex items-center justify-center text-sm font-bold transition" title="گزینه‌های کلاس">⋮</button>
+                  </div>
+                </div>
+
+                <!-- منوی سه‌نقطه: لینک کلاس، ویرایش نام کلاس، حذف کلاس -->
+                <div id="cardMenu-${c.id}" class="class-card-dropdown hidden absolute left-4 top-12 z-30 w-44 bg-[#0f1422] border border-slate-700 rounded-2xl p-1.5 shadow-2xl text-xs space-y-1">
+                  <button type="button" onclick="openClassLinkModal('${c.id}')" class="w-full text-right px-3 py-2 rounded-xl hover:bg-cyan-950/70 text-cyan-300 font-bold flex items-center gap-2">
+                    <span>🔗</span><span>لینک کلاس</span>
+                  </button>
+                  <button type="button" onclick="renameClassRoom('${c.id}')" class="w-full text-right px-3 py-2 rounded-xl hover:bg-amber-950/70 text-amber-300 font-medium flex items-center gap-2">
+                    <span>✏️</span><span>ویرایش نام کلاس</span>
+                  </button>
+                  <button type="button" onclick="deleteClassRoom('${c.id}')" class="w-full text-right px-3 py-2 rounded-xl hover:bg-red-950/80 text-red-300 font-medium flex items-center gap-2">
+                    <span>🗑️</span><span>حذف کلاس</span>
+                  </button>
+                </div>
+
+                <h3 class="font-extrabold text-base mt-3 text-white">${c.title}</h3>
+                <p class="text-xs text-slate-400 mt-1.5 line-clamp-1">دبیران: <span class="text-slate-200">${tList}</span></p>
+                <div class="mt-3 pt-3 border-t border-slate-800/80 space-y-1">
+                  <div class="flex justify-between text-[11px]">
+                    <span class="text-slate-400">مشارکت کلاسی:</span>
+                    <span class="text-emerald-400 font-bold">${attPct.toLocaleString('fa-IR')}٪</span>
+                  </div>
+                  <div class="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden">
+                    <div class="bg-gradient-to-l from-emerald-500 to-cyan-500 h-1.5" style="width:${attPct}%"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-4">
+                <button onclick="openClassHub('${c.id}')" class="w-full bg-gradient-to-l from-indigo-600 to-cyan-600 hover:brightness-110 text-white py-2.5 rounded-xl text-xs font-bold transition">📂 ورود به پنل کلاس</button>
+              </div>
+            </div>`;
         }).join('')
-      : `<div class="col-span-full glass-card rounded-2xl p-8 text-center text-xs text-slate-400">کلاسی یافت نشد.</div>`;
+      : `<div class="col-span-full glass-card rounded-2xl p-8 text-center text-xs text-slate-400">هنوز کلاسی در این بخش ثبت نشده است. فایل اکسل سیدا را بارگذاری کنید یا از بخش افزودن کلاس، کلاس جدید بسازید.</div>`;
   }
 
   function populateFilters() { document.getElementById('attendanceCourseFilter').innerHTML = `<option value="ALL">کل مدرسه (همه کلاس‌ها)</option>` + coursesMemory.map(c => `<option value="${c.id}">${c.title}</option>`).join(''); }
@@ -2479,7 +3039,7 @@
 
   function toggleStudentMediaPermission(studentUserId) {
     if (!isCurrentUserStaff()) return;
-    const rec = attendanceRecords.find(r => r.roomId === currentRoomId && r.userId === studentUserId);
+    const rec = attendanceRecords.find(r => (r.roomId === currentRoomId || String(r.className) === String(currentRoomClass)) && r.userId === studentUserId);
     if (!rec) return;
     rec.mediaGranted = !rec.mediaGranted;
     if (rec.mediaGranted) {
@@ -2496,7 +3056,7 @@
 
   function muteAllStudents() {
     attendanceRecords.forEach(r => {
-      if (r.roomId === currentRoomId && r.role === 'STUDENT') {
+      if ((r.roomId === currentRoomId || String(r.className) === String(currentRoomClass)) && r.role === 'STUDENT') {
         r.micOn = false;
         r.camOn = false;
         r.mediaGranted = false;
@@ -2527,7 +3087,7 @@
     const faDayMap = { 6: 'شنبه', 0: 'یکشنبه', 1: 'دوشنبه', 2: 'سه‌شنبه', 3: 'چهارشنبه' };
     const todayFa = faDayMap[now.getDay()]; if (!todayFa) return null;
     const cur = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-    const m = weeklyScheduleEntries.find(s => s.className === className && s.day === todayFa && cur >= s.startTime && cur <= s.endTime);
+    const m = weeklyScheduleEntries.find(s => String(s.className) === String(className) && s.day === todayFa && cur >= s.startTime && cur <= s.endTime);
     return m ? m.subject : null;
   }
 
@@ -2549,7 +3109,7 @@
     const userId = currentUser.nationalCode || currentUser.phoneNumber;
     const nowTimeStr = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
 
-    activeRecord = attendanceRecords.find(r => r.roomId === roomId && r.userId === userId);
+    activeRecord = attendanceRecords.find(r => (r.roomId === roomId || String(r.className) === String(currentRoomClass)) && r.userId === userId);
     if (!activeRecord) {
       activeRecord = {
         roomId, courseTitle: currentRoomTitle, className: currentRoomClass, userId,
@@ -2566,6 +3126,8 @@
       };
       attendanceRecords.push(activeRecord);
     } else {
+      activeRecord.roomId = roomId;
+      activeRecord.className = currentRoomClass;
       activeRecord.leaveTime = 'در حال حضور';
       activeRecord.persianDayOfMonth = persianDayNum;
       activeRecord.joinCount = (activeRecord.joinCount || 1) + 1;
@@ -2582,7 +3144,8 @@
     roomInterval = setInterval(() => {
       if (currentUser.role === 'STUDENT') {
         const staffStillInside = attendanceRecords.some(r =>
-          r.roomId === roomId && r.leaveTime === 'در حال حضور' &&
+          (r.roomId === roomId || String(r.className) === String(currentRoomClass)) &&
+          r.leaveTime === 'در حال حضور' &&
           (r.role === 'TEACHER' || r.role === 'ADMIN' || r.role === 'VICE')
         );
         if (!staffStillInside) {
@@ -2611,7 +3174,10 @@
   }
 
   function updateLiveParticipantsUI() {
-    const roomRecs = attendanceRecords.filter(r => r.roomId === currentRoomId && r.leaveTime === 'در حال حضور');
+    const roomRecs = attendanceRecords.filter(r =>
+      (r.roomId === currentRoomId || String(r.className) === String(currentRoomClass)) &&
+      r.leaveTime === 'در حال حضور'
+    );
     const officials = roomRecs.filter(r => r.role === 'ADMIN' || r.role === 'VICE' || r.role === 'TEACHER');
     const studentsOnly = roomRecs
       .filter(r => r.role === 'STUDENT')
@@ -2701,6 +3267,7 @@
     const text = input.value.trim();
     if (!text) return;
     const myId = currentUser.nationalCode || currentUser.phoneNumber;
+    if (currentUser.role === 'STUDENT') studentChatMsgCount++;
     roomChatHistory.push({
       senderId: myId,
       sender: currentUser.fullName,
@@ -2714,7 +3281,7 @@
   }
 
   function finalizeAndSaveEndOfPeriodReport(roomId, roomTitle, roomClass) {
-    const classStudents = attendanceRecords.filter(r => r.roomId === roomId && r.role === 'STUDENT');
+    const classStudents = attendanceRecords.filter(r => (r.roomId === roomId || String(r.className) === String(roomClass)) && r.role === 'STUDENT');
     const totalDur = classDurationSeconds.get(roomId) || 1;
     const endedAt = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
     const dateStr = new Date().toLocaleDateString('fa-IR');
@@ -2747,7 +3314,7 @@
     });
 
     attendanceRecords.forEach(r => {
-      if (r.roomId === roomId && r.leaveTime === 'در حال حضور') {
+      if ((r.roomId === roomId || String(r.className) === String(roomClass)) && r.leaveTime === 'در حال حضور') {
         r.leaveTime = endedAt;
         r.leaveCount = (r.leaveCount || 0) + 1;
       }
@@ -3007,6 +3574,8 @@
     await initDB();
     await seedDefaultData();
     await hydrateMemoryIndexes();
+    detectClassLinkFromUrl();
+    updateStatsHeader();
     updateUnreadNotifBadge();
   })();
 </script>
