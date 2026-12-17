@@ -97,7 +97,7 @@
   <!-- کانتینر پیام‌های شناور -->
   <div id="toastContainer" class="fixed bottom-5 left-5 z-[100] flex flex-col gap-2.5 max-w-sm pointer-events-none"></div>
 
-  <!-- ۱. صفحه ورود یکپارچه (بدون هیچ دکمه ورود سریع) -->
+  <!-- ۱. صفحه ورود یکپارچه (بدون هیچ دکمه ورود سریع جهت تست) -->
   <div id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950/60 via-[#080b12] to-[#080b12]">
     <div class="w-full max-w-md glass-card rounded-3xl p-7 sm:p-8 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.75)]">
       <div class="flex flex-col items-center justify-center mb-6">
@@ -183,11 +183,11 @@
     </header>
 
     <main class="max-w-6xl w-full mx-auto p-4 sm:p-6 space-y-6">
-      <!-- کارت‌های آمار کل -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- ۳ کارت آمار KPI: کل مدارس، مدارس فعال، مدارس تمام‌شده -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="glass-card rounded-2xl p-5 flex items-center justify-between">
           <div>
-            <p class="text-xs text-slate-400">تعداد کل مدارس</p>
+            <p class="text-xs text-slate-400">کل مدارس</p>
             <p id="saTotalSchools" class="text-2xl font-extrabold text-white mt-1">۰</p>
           </div>
           <div class="w-11 h-11 rounded-2xl bg-indigo-950 border border-indigo-700/50 flex items-center justify-center text-xl">🏫</div>
@@ -206,19 +206,12 @@
           </div>
           <div class="w-11 h-11 rounded-2xl bg-rose-950 border border-rose-700/50 flex items-center justify-center text-xl">⏳</div>
         </div>
-        <div class="glass-card rounded-2xl p-5 flex items-center justify-between">
-          <div>
-            <p class="text-xs text-slate-400">کل کاربران آنلاین</p>
-            <p id="saTotalOnline" class="text-2xl font-extrabold text-cyan-400 mt-1">۰</p>
-          </div>
-          <div class="w-11 h-11 rounded-2xl bg-cyan-950 border border-cyan-700/50 flex items-center justify-center text-xl">🟢</div>
-        </div>
       </div>
 
       <!-- فرم افزودن مدرسه جدید -->
       <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
         <h2 class="text-sm sm:text-base font-extrabold text-cyan-400">افزودن مدرسه جدید</h2>
-        <form id="addSchoolForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <form id="addSchoolForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <input id="newSchoolName" type="text" placeholder="نام مدرسه" required
             class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-cyan-400" />
           <input id="newManagerName" type="text" placeholder="نام مدیر" required
@@ -227,10 +220,8 @@
             class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-left focus:outline-none focus:border-cyan-400" />
           <input id="newSchoolCap" type="number" min="1" value="100" placeholder="ظرفیت همزمان (مثلا 100)" required
             class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-cyan-400" />
-          <input id="newSchoolDays" type="number" min="1" value="30" placeholder="مدت اشتراک (روز)" required
-            class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-cyan-400" />
-          <button type="submit" class="sm:col-span-2 lg:col-span-5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl text-sm transition shadow-lg shadow-emerald-600/20">
-            + افزودن مدرسه
+          <button type="submit" class="sm:col-span-2 lg:col-span-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl text-sm transition shadow-lg shadow-emerald-600/20">
+            + افزودن مدرسه با اشتراک ۳۰ روزه
           </button>
         </form>
       </div>
@@ -255,7 +246,7 @@
     <div id="impersonationBanner" class="hidden sticky top-0 z-50 bg-indigo-700 text-white px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 shadow-lg">
       <span id="impersonationText" class="font-bold">در حال مشاهده پنل مدرسه...</span>
       <button onclick="returnToSuperAdmin()" class="bg-white text-indigo-800 hover:bg-slate-100 px-3 py-1 rounded-lg font-extrabold transition">
-        بازگشت به پنل مدیریت کل
+        بازگشت به پنل کل
       </button>
     </div>
 
@@ -303,14 +294,14 @@
 
           <div class="space-y-1.5">
             <button onclick="switchAdminTab('classes')" id="tabBtn-classes" class="admin-tab-btn w-full text-right px-3.5 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition flex items-center justify-between">
-              <span>🏠 پیشخوان و کلاس‌ها</span>
+              <span>🏠 کلاس‌ها و مدیریت</span>
               <span id="sidebarClassesBadge" class="bg-black/30 px-2 py-0.5 rounded-full text-[10px]">۰</span>
-            </button>
-            <button onclick="switchAdminTab('attendance')" id="tabBtn-attendance" class="admin-tab-btn w-full text-right px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800/70 transition flex items-center justify-between">
-              <span>📊 حضور و غیاب و درصدها</span>
             </button>
             <button onclick="switchAdminTab('whiteboard')" id="tabBtn-whiteboard" class="admin-tab-btn w-full text-right px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800/70 transition flex items-center justify-between">
               <span>🎥 کلاس زنده و تخته سفید</span>
+            </button>
+            <button onclick="switchAdminTab('attendance')" id="tabBtn-attendance" class="admin-tab-btn w-full text-right px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800/70 transition flex items-center justify-between">
+              <span>📊 حضور و غیاب و درصدها</span>
             </button>
             <button onclick="switchAdminTab('resources')" id="tabBtn-resources" class="admin-tab-btn w-full text-right px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800/70 transition flex items-center justify-between">
               <span>📚 منابع و جزوات</span>
@@ -331,7 +322,7 @@
           </div>
           <div class="flex justify-between">
             <span class="text-slate-400">ظرفیت اشتراک:</span>
-            <span id="sidebarCapCount" class="text-amber-300 font-bold">۳۰۰ نفر</span>
+            <span id="sidebarCapCount" class="text-amber-300 font-bold">۱۰۰ نفر</span>
           </div>
           <div class="flex justify-between">
             <span class="text-slate-400">دانش‌آموزان:</span>
@@ -347,7 +338,7 @@
       <!-- محتوای اصلی -->
       <main class="flex-1 w-full max-w-7xl mx-auto p-4 sm:p-6 space-y-6 overflow-x-hidden">
 
-        <!-- تب ۱: پیشخوان و مدیریت کلاس‌ها -->
+        <!-- تب ۱: کلاس‌ها و مدیریت -->
         <div id="adminTab-classes" class="hidden space-y-5">
           <!-- کارت‌های KPI -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
@@ -375,7 +366,7 @@
             <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
               <div>
                 <p class="text-[11px] text-slate-400">ظرفیت اشتراک</p>
-                <p id="kpiCapacity" class="text-xl font-extrabold text-indigo-300 mt-1">۳۰۰ کاربر</p>
+                <p id="kpiCapacity" class="text-xl font-extrabold text-indigo-300 mt-1">۱۰۰ کاربر</p>
               </div>
               <div class="w-10 h-10 rounded-xl bg-indigo-950 flex items-center justify-center text-lg">💎</div>
             </div>
@@ -923,27 +914,23 @@
     const manager = document.getElementById('newManagerName').value.trim();
     const managerPhone = normalizePass(document.getElementById('newManagerPhone').value);
     const capacity = Number(document.getElementById('newSchoolCap').value) || 100;
-    const daysLeft = Number(document.getElementById('newSchoolDays').value) || 30;
     state.schools.push({
       id: 'sch_' + Date.now(),
-      name, manager, managerPhone, capacity, online: 0, daysLeft
+      name, manager, managerPhone, capacity, online: 0, daysLeft: 30
     });
     saveState();
     e.target.reset();
     document.getElementById('newSchoolCap').value = '100';
-    document.getElementById('newSchoolDays').value = '30';
     renderSuperAdminLists();
-    showToast(`مدرسه «${name}» با موفقیت ثبت شد.`, 'success');
+    showToast(`مدرسه «${name}» با اشتراک ۳۰ روزه ثبت شد.`, 'success');
   });
 
   function renderSuperAdminLists() {
     const active = state.schools.filter(s => s.daysLeft > 0);
     const expired = state.schools.filter(s => s.daysLeft <= 0);
-    const totalOnline = state.schools.reduce((sum, s) => sum + (Number(s.online) || 0), 0);
     document.getElementById('saTotalSchools').textContent = state.schools.length.toLocaleString('fa-IR');
     document.getElementById('saActiveSchools').textContent = active.length.toLocaleString('fa-IR');
     document.getElementById('saExpiredSchools').textContent = expired.length.toLocaleString('fa-IR');
-    document.getElementById('saTotalOnline').textContent = totalOnline.toLocaleString('fa-IR');
 
     const card = (s) => `
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/70 border border-slate-800 p-4 rounded-2xl">
@@ -997,7 +984,7 @@
     document.getElementById('sidebarBackdrop').classList.add('hidden');
 
     document.getElementById('sidebarSchoolName').textContent = activeSchool ? activeSchool.name : 'مدرسه';
-    document.getElementById('sidebarCapCount').textContent = `${activeSchool ? activeSchool.capacity : 300} نفر`;
+    document.getElementById('sidebarCapCount').textContent = `${activeSchool ? activeSchool.capacity : 100} نفر`;
     renderGradeFilterTabs();
     refreshManagerUI();
     switchAdminTab('classes');
@@ -1038,7 +1025,7 @@
   function refreshManagerUI() {
     document.getElementById('kpiTotalStudents').textContent = `${state.students.length.toLocaleString('fa-IR')} نفر`;
     document.getElementById('kpiTotalClasses').textContent = `${state.classes.length.toLocaleString('fa-IR')} کلاس`;
-    document.getElementById('kpiCapacity').textContent = `${(activeSchool ? activeSchool.capacity : 300).toLocaleString('fa-IR')} کاربر`;
+    document.getElementById('kpiCapacity').textContent = `${(activeSchool ? activeSchool.capacity : 100).toLocaleString('fa-IR')} کاربر`;
     document.getElementById('sidebarStudentsCount').textContent = `${state.students.length.toLocaleString('fa-IR')} نفر`;
     document.getElementById('sidebarClassesCount').textContent = `${state.classes.length.toLocaleString('fa-IR')} کلاس`;
     document.getElementById('sidebarClassesBadge').textContent = state.classes.length.toLocaleString('fa-IR');
