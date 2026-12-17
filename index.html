@@ -189,7 +189,7 @@
         <input id="newManagerPhone" type="text" dir="ltr" placeholder="شماره تماس مدیر" required class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-left" />
         <input id="newSchoolCap" type="number" placeholder="ظرفیت همزمان" value="300" required class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
         <button type="submit" class="sm:col-span-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-sm transition">
-          + افزودن مدرسه با اشتراک ۳۰ روزه
+          + (که جای تایپ داشته باشه)افزودن مدرسه با اشتراک هر تعدادروزه
         </button>
       </form>
     </div>
@@ -206,12 +206,6 @@
   </div>
   <!-- ۲. داشبورد اصلی -->
   <div id="dashboardView" class="hidden min-h-screen flex flex-col">
-    <div id="superAdminImpersonateBar" class="hidden bg-indigo-950 border-b border-cyan-500/40 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-      <span id="impersonateSchoolLabel" class="text-cyan-200 font-bold">در حال مشاهده پنل مدرسه</span>
-      <button onclick="returnToSuperAdmin()" class="bg-cyan-600 hover:bg-cyan-500 text-white px-3.5 py-1.5 rounded-xl font-bold">
-        ↩ بازگشت به پنل کل
-      </button>
-    </div>
     <header class="glass-card border-b border-slate-800/80 px-5 py-2.5 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30">
       <div class="flex items-center gap-3">
         <button id="sidebarToggleBtn" onclick="toggleSidebar()" class="hidden bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 p-2.5 rounded-xl text-xs transition" title="باز/بسته کردن منو">
@@ -1572,8 +1566,7 @@
 
   function quickFill(id, pass) { document.getElementById('loginId').value = id; document.getElementById('loginPass').value = pass; }
 
-  function handleLoginSubmit() {
- const toEnDigits = (s) => String(s || '')
+  function handleLoginSubmit() const toEnDigits = (s) => String(s || '')
     .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
     .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
   const normalizeUser = (s) => toEnDigits(s).trim().toLowerCase().replace(/\s+/g, ' ');
@@ -1632,8 +1625,6 @@
     if (!s) return;
     isSuperAdminSession = true;
     document.getElementById('superAdminView').classList.add('hidden');
-    document.getElementById('superAdminImpersonateBar').classList.remove('hidden');
-    document.getElementById('impersonateSchoolLabel').textContent = `در حال مشاهده پنل مدرسه: ${s.name} (مدیر: ${s.manager})`;
     SUBSCRIPTION_CONFIG.totalCapacity = s.capacity;
     SUBSCRIPTION_CONFIG.remainingDays = s.daysLeft;
     loginSuccess({ phoneNumber: s.managerPhone, fullName: s.manager, role: 'ADMIN', password: '123456', permissions: { addClass: true, viewReports: true, viewMembersProfile: true, addStaff: true, enterLiveClass: true } });
@@ -1642,17 +1633,8 @@
   function openMainSchoolFromAdmin() {
     isSuperAdminSession = true;
     document.getElementById('superAdminView').classList.add('hidden');
-    document.getElementById('superAdminImpersonateBar').classList.remove('hidden');
-    document.getElementById('impersonateSchoolLabel').textContent = 'در حال مشاهده پنل مدرسه پیش‌فرض به عنوان ادمین کل';
     const mainAdmin = staffByPhone.get('09120000001');
     if (mainAdmin) loginSuccess(mainAdmin);
-  }
-
-  function returnToSuperAdmin() {
-    document.getElementById('dashboardView').classList.add('hidden');
-    document.getElementById('superAdminImpersonateBar').classList.add('hidden');
-    document.getElementById('superAdminView').classList.remove('hidden');
-    renderSuperAdminLists();
   }
 
   function handleLoginSubmit() {
@@ -1673,7 +1655,7 @@
       return;
     }
 
-    // ۲. ورود مدیران مدارسی که در پنل ادمین کل اضافه شده‌اند (نام یا شماره تماس مدیر)
+    // ۲. ورود مدیران مدارس اضافه‌شده (نام یا شماره تماس مدیر)
     const foundSchool = schools.find(s => normalizePass(s.managerPhone) === idDigits || normalizeUser(s.manager) === idNorm);
     if (foundSchool && (pass === '123456' || pass === normalizePass(foundSchool.managerPhone))) {
       isSuperAdminSession = false;
@@ -1701,12 +1683,12 @@
     if (/^\d{9,10}$/.test(idDigits)) {
       const normCode = idDigits.padStart(10, '0');
       const student = studentByNationalCode.get(normCode);
-      if (!student || student.password !== pass) { errBox.textContent = 'کد ملی یافت نشد یا رمز عبور اشتباه است.'; errBox.classList.remove('hidden'); return; }
+      if (!student || student.password !== pass) { errBox.textContent = 'کد ملی یافت نشد یا رمز عبور اشتباه است (ابتدا فایل اکسل سیدا را بارگذاری کنید).'; errBox.classList.remove('hidden'); return; }
       loginSuccess(student);
       return;
     }
 
-    errBox.textContent = 'شناسه کاربری یا رمز عبور صحیح نیست.';
+    errBox.textContent = 'شناسه باید کد ملی ۱۰ رقمی یا شماره موبایل ۱۱ رقمی باشد.';
     errBox.classList.remove('hidden');
   }
 
@@ -1761,7 +1743,7 @@
     sb.classList.toggle('flex', sidebarVisible);
   }
 
-  function logout() {
+ function logout() {
     currentUser = null;
     ['dashboardView', 'liveRoomView', 'classHubModal', 'hubSectionPopupModal', 'studentSectionPopupModal', 'notificationsPopupModal']
       .forEach(id => document.getElementById(id).classList.add('hidden'));
@@ -1771,13 +1753,12 @@
   function switchAdminTab(tabName) {
     if (tabName === 'attendance' && !hasPermission('viewReports')) return showToast('دسترسی دیدن گزارشات برای شما فعال نشده است.', 'error');
     if (tabName === 'staff' && !hasPermission('addStaff')) return showToast('دسترسی افزودن معاون/معلم برای شما فعال نشده است.', 'error');
-function logout() {
-    currentUser = null;
-    isSuperAdminSession = false;
-    ['dashboardView', 'superAdminView', 'superAdminImpersonateBar', 'liveRoomView', 'classHubModal', 'hubSectionPopupModal', 'studentSectionPopupModal', 'notificationsPopupModal']
-      .forEach(id => document.getElementById(id).classList.add('hidden'));
-    document.getElementById('loginView').classList.remove('hidden');
-  }
+
+    ['overview', 'monitor', 'staff', 'attendance', 'archives'].forEach(t => {
+      const el = document.getElementById(`adminTab-${t}`);
+      const btn = document.getElementById(`tabBtn-${t}`);
+      if (el) el.classList.toggle('hidden', t !== tabName);
+      if (btn) {
         btn.classList.toggle('bg-indigo-600', t === tabName);
         btn.classList.toggle('text-white', t === tabName);
         btn.classList.toggle('font-bold', t === tabName);
