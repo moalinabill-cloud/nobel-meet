@@ -204,6 +204,61 @@
       <div id="expiredSchoolsList" class="space-y-3"></div>
     </div>
   </div>
+  <!-- پنل مدیریت کل (Super-Admin) -->
+  <div id="superAdminView" class="hidden min-h-screen p-4 sm:p-6 max-w-6xl mx-auto space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4 glass-card p-5 rounded-2xl">
+      <div>
+        <h1 class="text-xl font-bold text-cyan-400">پنل مدیریت کل نوبل میت (Super-Admin)</h1>
+        <p class="text-xs text-slate-400 mt-1">مدیر سیستم: <span class="text-white font-semibold">mohammad ali nabil</span></p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="openMainSchoolFromAdmin()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-bold transition">
+          ورود به پنل مدرسه پیش‌فرض
+        </button>
+        <button onclick="logout()" class="bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/30 px-4 py-2 rounded-xl text-xs font-bold transition">
+          خروج از حساب
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="glass-card p-5 rounded-2xl">
+        <div class="text-xs text-slate-400">تعداد کل مدارس</div>
+        <div id="statTotalSchools" class="text-2xl font-extrabold text-white mt-1">۰</div>
+      </div>
+      <div class="glass-card p-5 rounded-2xl">
+        <div class="text-xs text-slate-400">مدارس فعال</div>
+        <div id="statActiveSchools" class="text-2xl font-extrabold text-emerald-400 mt-1">۰</div>
+      </div>
+      <div class="glass-card p-5 rounded-2xl">
+        <div class="text-xs text-slate-400">مدارس تمام‌شده</div>
+        <div id="statExpiredSchools" class="text-2xl font-extrabold text-rose-400 mt-1">۰</div>
+      </div>
+    </div>
+
+    <div class="glass-card p-6 rounded-2xl">
+      <h2 class="text-sm font-bold text-white mb-4">افزودن مدرسه جدید</h2>
+      <form id="addSchoolForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <input id="newSchoolName" type="text" placeholder="نام مدرسه" required class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+        <input id="newManagerName" type="text" placeholder="نام مدیر" required class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+        <input id="newManagerPhone" type="text" dir="ltr" placeholder="شماره تماس مدیر" required class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-left" />
+        <input id="newSchoolCap" type="number" placeholder="ظرفیت همزمان" value="300" required class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+        <button type="submit" class="sm:col-span-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-sm transition">
+          + افزودن مدرسه با اشتراک ۳۰ روزه
+        </button>
+      </form>
+    </div>
+
+    <div class="glass-card p-6 rounded-2xl">
+      <h2 class="text-sm font-bold text-emerald-400 mb-3">لیست مدارس فعال</h2>
+      <div id="activeSchoolsList" class="space-y-3"></div>
+    </div>
+
+    <div class="glass-card p-6 rounded-2xl">
+      <h2 class="text-sm font-bold text-rose-400 mb-3">مدارس تمام‌شده</h2>
+      <div id="expiredSchoolsList" class="space-y-3"></div>
+    </div>
+  </div>
   <!-- ۲. داشبورد اصلی -->
   <div id="dashboardView" class="hidden min-h-screen flex flex-col">
     <header class="glass-card border-b border-slate-800/80 px-5 py-2.5 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30">
@@ -1566,37 +1621,175 @@
 
   function quickFill(id, pass) { document.getElementById('loginId').value = id; document.getElementById('loginPass').value = pass; }
 
-  function handleLoginSubmit() const toEnDigits = (s) => String(s || '')
+  function handleLoginSubmit() const toEnDigitsAdmin = (s) => String(s || '')
     .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
     .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-  const normalizeUser = (s) => toEnDigits(s).trim().toLowerCase().replace(/\s+/g, ' ');
-  const normalizePass = (s) => toEnDigits(s).trim();
+  const normAdminUser = (s) => toEnDigitsAdmin(s).trim().toLowerCase().replace(/\s+/g, ' ');
+  const normAdminPass = (s) => toEnDigitsAdmin(s).trim();
 
-  let schools = JSON.parse(localStorage.getItem('nobel_schools') || '[]');
-  let isSuperAdminSession = false;
+  let managedSchools = [];
+  try {
+    managedSchools = JSON.parse(localStorage.getItem('nobel_schools') || '[]');
+  } catch (e) {
+    managedSchools = [];
+  }
 
-  function saveSchools() {
-    localStorage.setItem('nobel_schools', JSON.stringify(schools));
+  function saveManagedSchools() {
+    try { localStorage.setItem('nobel_schools', JSON.stringify(managedSchools)); } catch (e) {}
   }
 
   function renderSuperAdminLists() {
-    const active = schools.filter(s => s.daysLeft > 0);
-    const expired = schools.filter(s => s.daysLeft <= 0);
-    document.getElementById('statTotalSchools').textContent = schools.length.toLocaleString('fa-IR');
-    document.getElementById('statActiveSchools').textContent = active.length.toLocaleString('fa-IR');
-    document.getElementById('statExpiredSchools').textContent = expired.length.toLocaleString('fa-IR');
+    const active = managedSchools.filter(s => (s.daysLeft ?? 30) > 0);
+    const expired = managedSchools.filter(s => (s.daysLeft ?? 30) <= 0);
+    const tEl = document.getElementById('statTotalSchools');
+    const aEl = document.getElementById('statActiveSchools');
+    const eEl = document.getElementById('statExpiredSchools');
+    if (tEl) tEl.textContent = managedSchools.length.toLocaleString('fa-IR');
+    if (aEl) aEl.textContent = active.length.toLocaleString('fa-IR');
+    if (eEl) eEl.textContent = expired.length.toLocaleString('fa-IR');
 
     const makeRow = (s) => `
       <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/70 border border-slate-800 p-4 rounded-xl">
         <div>
           <div class="font-bold text-white text-sm">${s.name}</div>
-          <div class="text-xs text-slate-400 mt-1">مدیر: ${s.manager} | تماس: ${s.managerPhone} | ظرفیت: ${s.capacity} کاربر | آنلاین: ${s.online || 0} | باقی‌مانده: ${s.daysLeft} روز</div>
+          <div class="text-xs text-slate-400 mt-1">مدیر: ${s.manager} | تماس: ${s.managerPhone} | ظرفیت: ${s.capacity} کاربر | باقی‌مانده: ${s.daysLeft} روز</div>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="renewSchool('${s.id}')" class="bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 px-3 py-1.5 rounded-lg text-xs font-bold">+۳۰ روز تمدید</button>
-          <button onclick="impersonateSchool('${s.id}')" class="bg-cyan-600 hover:bg-cyan-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold">ورود به پنل مدرسه</button>
+          <button onclick="renewManagedSchool('${s.id}')" class="bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 px-3 py-1.5 rounded-lg text-xs font-bold">+۳۰ روز تمدید</button>
+          <button onclick="enterManagedSchool('${s.id}')" class="bg-cyan-600 hover:bg-cyan-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold">ورود به پنل مدرسه</button>
         </div>
       </div>`;
+
+    const activeBox = document.getElementById('activeSchoolsList');
+    const expiredBox = document.getElementById('expiredSchoolsList');
+    if (activeBox) activeBox.innerHTML = active.length ? active.map(makeRow).join('') : '<div class="text-xs text-slate-500">هیچ مدرسه فعالی ثبت نشده است.</div>';
+    if (expiredBox) expiredBox.innerHTML = expired.length ? expired.map(makeRow).join('') : '<div class="text-xs text-slate-500">هیچ مدرسه تمام‌شده‌ای وجود ندارد.</div>';
+  }
+
+  const addSchoolFormEl = document.getElementById('addSchoolForm');
+  if (addSchoolFormEl) {
+    addSchoolFormEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('newSchoolName').value.trim();
+      const manager = document.getElementById('newManagerName').value.trim();
+      const phone = normAdminPass(document.getElementById('newManagerPhone').value);
+      const capacity = Number(document.getElementById('newSchoolCap').value) || 300;
+      managedSchools.push({ id: 'sch_' + Date.now(), name, manager, managerPhone: phone, capacity, online: 0, daysLeft: 30 });
+      saveManagedSchools();
+      e.target.reset();
+      document.getElementById('newSchoolCap').value = 300;
+      renderSuperAdminLists();
+      showToast(`مدرسه «${name}» با موفقیت اضافه شد.`, 'success');
+    });
+  }
+
+  function renewManagedSchool(id) {
+    const s = managedSchools.find(x => x.id === id);
+    if (s) { s.daysLeft += 30; saveManagedSchools(); renderSuperAdminLists(); }
+  }
+
+  function enterManagedSchool(id) {
+    const s = managedSchools.find(x => x.id === id);
+    if (!s) return;
+    const saView = document.getElementById('superAdminView');
+    if (saView) saView.classList.add('hidden');
+    if (typeof SUBSCRIPTION_CONFIG !== 'undefined') {
+      SUBSCRIPTION_CONFIG.totalCapacity = s.capacity || 300;
+      SUBSCRIPTION_CONFIG.remainingDays = s.daysLeft || 30;
+    }
+    loginSuccess({
+      phoneNumber: s.managerPhone,
+      fullName: s.manager,
+      role: 'ADMIN',
+      password: normAdminPass(s.managerPhone),
+      permissions: { addClass: true, viewReports: true, viewMembersProfile: true, addStaff: true, enterLiveClass: true }
+    });
+  }
+
+  function openMainSchoolFromAdmin() {
+    const saView = document.getElementById('superAdminView');
+    if (saView) saView.classList.add('hidden');
+    const mainAdmin = staffByPhone.get('09120000001') || {
+      phoneNumber: '09120000001',
+      fullName: 'مدیر مدرسه',
+      role: 'ADMIN',
+      password: '123456',
+      permissions: { addClass: true, viewReports: true, viewMembersProfile: true, addStaff: true, enterLiveClass: true }
+    };
+    loginSuccess(mainAdmin);
+  }
+
+  function quickManagerLogin() {
+    document.getElementById('loginId').value = '09120000001';
+    document.getElementById('loginPass').value = '123456';
+    handleLoginSubmit();
+  }
+
+  function handleLoginSubmit() {
+    const rawId = document.getElementById('loginId').value;
+    const rawPass = document.getElementById('loginPass').value;
+    const idNorm = normAdminUser(rawId);
+    const idDigits = normAdminPass(rawId);
+    const pass = normAdminPass(rawPass);
+    const errBox = document.getElementById('loginError');
+    errBox.classList.add('hidden');
+
+    if (idNorm === 'mohammad ali nabil' && pass === '12700602') {
+      document.getElementById('loginView').classList.add('hidden');
+      const saView = document.getElementById('superAdminView');
+      if (saView) {
+        saView.classList.remove('hidden');
+        renderSuperAdminLists();
+        return;
+      }
+      openMainSchoolFromAdmin();
+      return;
+    }
+
+    const foundSchool = managedSchools.find(s =>
+      normAdminPass(s.managerPhone) === idDigits || normAdminUser(s.manager) === idNorm
+    );
+    if (foundSchool && (pass === normAdminPass(foundSchool.managerPhone) || pass === '123456')) {
+      if (typeof SUBSCRIPTION_CONFIG !== 'undefined') {
+        SUBSCRIPTION_CONFIG.totalCapacity = foundSchool.capacity || 300;
+        SUBSCRIPTION_CONFIG.remainingDays = foundSchool.daysLeft || 30;
+      }
+      loginSuccess({
+        phoneNumber: foundSchool.managerPhone,
+        fullName: foundSchool.manager,
+        role: 'ADMIN',
+        password: pass,
+        permissions: { addClass: true, viewReports: true, viewMembersProfile: true, addStaff: true, enterLiveClass: true }
+      });
+      return;
+    }
+
+    if (/^09\d{9}$/.test(idDigits)) {
+      const staff = staffByPhone.get(idDigits);
+      if (!staff || staff.password !== pass) {
+        errBox.textContent = 'شماره موبایل یا رمز عبور اشتباه است.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      loginSuccess(staff);
+      return;
+    }
+
+    if (/^\d{9,10}$/.test(idDigits)) {
+      const normCode = idDigits.padStart(10, '0');
+      const student = studentByNationalCode.get(normCode);
+      if (!student || student.password !== pass) {
+        errBox.textContent = 'کد ملی یافت نشد یا رمز عبور اشتباه است.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      loginSuccess(student);
+      return;
+    }
+
+    errBox.textContent = 'نام کاربری یا رمز عبور اشتباه است.';
+    errBox.classList.remove('hidden');
+  }
 
     document.getElementById('activeSchoolsList').innerHTML = active.length ? active.map(makeRow).join('') : '<div class="text-xs text-slate-500">هیچ مدرسه فعالی ثبت نشده است.</div>';
     document.getElementById('expiredSchoolsList').innerHTML = expired.length ? expired.map(makeRow).join('') : '<div class="text-xs text-slate-500">هیچ مدرسه تمام‌شده‌ای وجود ندارد.</div>';
