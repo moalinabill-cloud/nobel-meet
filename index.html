@@ -1452,7 +1452,7 @@
   }
   function loadFallbackMemory() {
     staffByPhone.set('09120000001', {
-      phoneNumber: '09120000001', fullName: 'مدیر مدرسه', role: 'ADMIN', password: '123456',
+      directManagerLogin()
       permissions: { addClass: true, viewReports: true, viewMembersProfile: true, addStaff: true, enterLiveClass: true }
     });
     staffByPhone.set('09120000002', { phoneNumber: '09120000002', fullName: 'دبیر ریاضی', role: 'TEACHER', password: '123456' });
@@ -1604,7 +1604,23 @@
       if (rules.staffPass && document.getElementById('ruleStaffPass')) document.getElementById('ruleStaffPass').value = rules.staffPass;
     } catch (e) {}
   }
-
+function directManagerLogin() {
+    const errBox = document.getElementById('loginError');
+    if (errBox) errBox.classList.add('hidden');
+    loginSuccess({
+      phoneNumber: '09120000001',
+      fullName: 'مدیر مدرسه',
+      role: 'ADMIN',
+      password: '123456',
+      permissions: {
+        addClass: true,
+        viewReports: true,
+        viewMembersProfile: true,
+        addStaff: true,
+        enterLiveClass: true
+      }
+    });
+  }
   function handleLoginSubmit() {
     const rawId = document.getElementById('loginId').value;
     const rawPass = document.getElementById('loginPass').value;
