@@ -119,15 +119,15 @@
         <p class="text-xs font-medium text-slate-400 mt-2">نوبل میت | سامانه آموزش آنلاین</p>
       </div>
 
-      <form id="loginForm" class="space-y-4">
+      <form id="loginForm" autocomplete="off" class="space-y-4">
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1.5">شناسه کاربری (دانش‌آموز: کد ملی ۱۰ رقمی | پرسنل مدرسه: شماره موبایل)</label>
-          <input id="loginId" type="text" dir="ltr" placeholder="کد ملی یا شماره موبایل" required
+          <input id="loginId" type="text" dir="ltr" placeholder="کد ملی یا شماره موبایل" required autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" name="nobel_user_x"
             class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-4 py-3 text-left text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-400 transition" />
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1.5">رمز عبور (پیش‌فرض دانش‌آموزان: کد ملی)</label>
-          <input id="loginPass" type="password" dir="ltr" placeholder="••••••••" required
+          <input id="loginPass" type="password" dir="ltr" placeholder="••••••••" required autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" name="nobel_pass_x"
             class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-4 py-3 text-left text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-400 transition" />
         </div>
         <div id="loginError" class="hidden text-xs text-red-400 bg-red-950/50 border border-red-900/60 p-3 rounded-xl"></div>
