@@ -122,7 +122,7 @@
       <form id="loginForm" autocomplete="off" class="space-y-4">
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1.5">شناسه کاربری (دانش‌آموز: کد ملی ۱۰ رقمی | پرسنل مدرسه: شماره موبایل)</label>
-          <input id="loginId" type="text" dir="ltr" placeholder="کد ملی یا شماره موبایل" required autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" name="nobel_user_x"
+          <button type="button" onclick="directManagerLogin()" class="bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-800/60 text-emerald-300 py-2.5 px-3 rounded-xl font-medium transition">
             class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-4 py-3 text-left text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-400 transition" />
         </div>
         <div>
@@ -1452,7 +1452,10 @@
   }
   function loadFallbackMemory() {
     staffByPhone.set('09120000001', {
-      directManagerLogin()
+      phoneNumber: '09120000001',
+      fullName: 'مدیر مدرسه',
+      role: 'ADMIN',
+      password: '123456',
       permissions: { addClass: true, viewReports: true, viewMembersProfile: true, addStaff: true, enterLiveClass: true }
     });
     staffByPhone.set('09120000002', { phoneNumber: '09120000002', fullName: 'دبیر ریاضی', role: 'TEACHER', password: '123456' });
@@ -1662,6 +1665,16 @@ function directManagerLogin() {
     if (/^09\d{9}$/.test(id)) {
       const staff = staffByPhone.get(id);
       if (!staff || staff.password !== pass) { errBox.textContent = 'شماره موبایل یا رمز عبور اشتباه است.'; errBox.classList.remove('hidden'); return; }
+      loginSuccess(staff);
+    } else if (/^\d{9,10}$/.test(id)) {
+      const normCode = id.padStart(10, '0');
+      const student = studentByNationalCode.get(normCode);
+      if (!student || student.password !== pass) { errBox.textContent = 'کد ملی یافت نشد یا رمز عبور اشتباه است (ابتدا فایل اکسل سیدا را بارگذاری کنید).'; errBox.classList.remove('hidden'); return; }
+      loginSuccess(student);
+    } else {
+      errBox.textContent = 'شناسه باید کد ملی ۱۰ رقمی یا شماره موبایل ۱۱ رقمی باشد.'; errBox.classList.remove('hidden');
+    }
+  }errBox.classList.remove('hidden'); return; }
       loginSuccess(staff);
     } else if (/^\d{9,10}$/.test(id)) {
       const normCode = id.padStart(10, '0');
