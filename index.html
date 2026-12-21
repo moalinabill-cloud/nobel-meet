@@ -248,6 +248,9 @@
               <span>👥 مدیریت پرسنل</span>
               <span id="sidebarStaffBadge" class="bg-indigo-950 text-cyan-300 px-2 py-0.5 rounded-full text-[10px]">۲</span>
             </button>
+            <button onclick="switchAdminTab('accessRules')" id="tabBtn-accessRules" class="admin-tab-btn w-full text-right px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800/70 transition flex items-center justify-between">
+              <span>🔐 ورود کاربران و لینک‌ها</span>
+            </button>
           </div>
         </div>
 
@@ -536,7 +539,32 @@
             </table>
           </div>
         </div>
-
+<!-- تب راهنمای ورود کاربران و لینک‌های اختصاصی کلاس‌ها -->
+        <div id="adminTab-accessRules" class="hidden glass-card rounded-2xl p-5 space-y-5">
+          <div>
+            <h2 class="font-bold text-base text-cyan-400">🔐 نحوه ورود کاربران و لینک‌های اختصاصی کلاس‌ها</h2>
+            <p class="text-xs text-slate-400 mt-1">دانش‌آموزان، معلمین و معاونین از طریق این صفحه و لینک‌ها وارد سامانه می‌شوند.</p>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
+              <h3 class="font-bold text-emerald-400">🎓 ورود دانش‌آموزان</h3>
+              <p class="text-slate-300">نام کاربری: <b>کد ملی ۱۰ رقمی</b></p>
+              <p class="text-slate-300">رمز عبور: <b>کد ملی ۱۰ رقمی</b></p>
+              <p class="text-[11px] text-slate-400">نکته: ابتدا فایل اکسل سیدا را در پیشخوان بارگذاری کنید تا اکانت دانش‌آموزان ساخته شود.</p>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
+              <h3 class="font-bold text-amber-400">🛡️ ورود معلمین و معاونین</h3>
+              <p class="text-slate-300">نام کاربری: <b>شماره موبایل ۱۱ رقمی</b></p>
+              <p class="text-slate-300">رمز عبور پیش‌فرض: <b>123456</b></p>
+              <p class="text-[11px] text-slate-400">برای افزودن یا ویرایش دسترسی پرسنل، به تب «مدیریت پرسنل» بروید.</p>
+            </div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs">
+            <h3 class="font-bold text-cyan-300">🔗 لینک ورود اختصاصی کلاس‌ها</h3>
+            <p class="text-[11px] text-slate-400">روی دکمه کپی کنار هر کلاس کلیک کنید و لینک را برای دانش‌آموزان آن کلاس بفرستید:</p>
+            <div id="accessRulesLinksList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-2"></div>
+          </div>
+        </div>
         <!-- تب آرشیو -->
         <div id="adminTab-archives" class="hidden glass-card rounded-2xl p-5 space-y-4">
           <h2 class="font-bold text-base text-amber-400">آرشیو ویدیوهای ضبط‌شده و جزوه‌های هوش مصنوعی</h2>
@@ -1603,7 +1631,7 @@ if (pendingClass) {
     if (tabName === 'attendance' && !hasPermission('viewReports')) return showToast('دسترسی دیدن گزارشات برای شما فعال نشده است.', 'error');
     if (tabName === 'staff' && !hasPermission('addStaff')) return showToast('دسترسی افزودن معاون/معلم برای شما فعال نشده است.', 'error');
 
-    ['overview', 'monitor', 'staff', 'attendance', 'archives'].forEach(t => {
+   ['overview', 'monitor', 'staff', 'accessRules', 'attendance', 'archives'].forEach(t => {
       const el = document.getElementById(`adminTab-${t}`);
       const btn = document.getElementById(`tabBtn-${t}`);
       if (el) el.classList.toggle('hidden', t !== tabName);
@@ -1617,6 +1645,13 @@ if (pendingClass) {
     if (tabName === 'staff') { renderStaffClassCheckboxes(); renderAllStaffList(); }
     if (tabName === 'attendance') renderAttendanceTable();
     if (tabName === 'archives') renderArchivesGrid();
+    if (tabName === 'accessRules') {
+      const box = document.getElementById('accessRulesLinksList');
+      if (box) box.innerHTML = coursesMemory.map(c => {
+        const lnk = c.joinLink || `${location.origin}${location.pathname}#join/${encodeURIComponent(c.className)}`;
+        return `<div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2"><span class="font-bold text-slate-200">${c.className}</span><button type="button" data-link="${lnk}" onclick="navigator.clipboard.writeText(this.dataset.link); showToast('لینک کلاس ${c.className} کپی شد','success')" class="bg-indigo-600 hover:bg-indigo-500 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">کپی لینک</button></div>`;
+      }).join('');
+    }
   }
 
   function renderBoardsMonitorGrid() {
