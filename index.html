@@ -139,8 +139,7 @@
       <div class="mt-6 pt-5 border-t border-slate-800/80">
         <p class="text-[11px] text-slate-400 mb-2.5 text-center">ورود سریع جهت تست (کلیک کنید):</p>
         <div class="grid grid-cols-2 gap-2.5 text-xs">
-          <button type="button" onclick="quickFill('09120000001', '123456')" class="bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-800/60 text-emerald-300 py-2.5 px-3 rounded-xl font-medium transition">
-            مدیر مدرسه
+  <button type="button" onclick="directManagerLogin()" class="bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-800/60 text-emerald-300 py-2.5 px-3 rounded-xl font-medium transition">ه
           </button>
           <button type="button" onclick="quickFill('09120000002', '123456')" class="bg-indigo-950/60 hover:bg-indigo-900/60 border border-indigo-800/60 text-indigo-300 py-2.5 px-3 rounded-xl font-medium transition">
             دبیر نمونه (کلاس ۸۰۵)
@@ -1563,7 +1562,18 @@
   }
 
   function quickFill(id, pass) { document.getElementById('loginId').value = id; document.getElementById('loginPass').value = pass; }
-
+function directManagerLogin() {
+    const errBox = document.getElementById('loginError');
+    if (errBox) errBox.classList.add('hidden');
+    loginSuccess({
+      phoneNumber: '09120000001',
+      fullName: 'مدیر مدرسه',
+      role: 'ADMIN',
+      password: '123456',
+      permissions: { addClass: true, viewReports: true, viewMembersProfile: true, addStaff: true, enterLiveClass: true }
+    });
+  }
+  
   function handleLoginSubmit() {
     const id = document.getElementById('loginId').value.trim();
     const pass = document.getElementById('loginPass').value.trim();
@@ -1692,6 +1702,7 @@ function saveAccessRules() {
 if (tabName === 'accessRules') {
   loadAccessRulesToForm();
   const box = document.getElementById('accessRulesLinksList');
+  if (box) box.innerHTML = coursesMemory.map(c => {
         const lnk = c.joinLink || `${location.origin}${location.pathname}#join/${encodeURIComponent(c.className)}`;
         return `<div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2"><span class="font-bold text-slate-200">${c.className}</span><button type="button" data-link="${lnk}" onclick="navigator.clipboard.writeText(this.dataset.link); showToast('لینک کلاس ${c.className} کپی شد','success')" class="bg-indigo-600 hover:bg-indigo-500 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">کپی لینک</button></div>`;
       }).join('');
