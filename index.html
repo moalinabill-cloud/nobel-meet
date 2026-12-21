@@ -1574,6 +1574,15 @@
 
     updateStatsHeader(); updateUnreadNotifBadge(); await renderCoursesGrid(); renderArchivesGrid();
     showToast(`خوش آمدید، ${user.fullName}`, 'info');
+    const pendingClass = sessionStorage.getItem('nobel_pending_join_class');
+if (pendingClass) {
+  sessionStorage.removeItem('nobel_pending_join_class');
+  const targetCls = coursesMemory.find(c => c.className === pendingClass);
+  if (targetCls) {
+    if (user.role === 'STUDENT') studentEnterLiveClass();
+    else openClassHub(targetCls.id);
+  }
+}
   }
 
   function toggleSidebar() {
@@ -1651,7 +1660,8 @@
     const className = document.getElementById('newClsCode').value.trim();
     if (!className) return showToast('کد کلاس را وارد کنید.', 'error');
     if (coursesMemory.some(c => c.className === className)) return showToast('این کلاس قبلاً ثبت شده است.', 'error');
-    const newCls = { id: `cls-${className}`, title: `کلاس ${className} (پایه ${gradeLevel})`, gradeLevel, className, teachers: [] };
+    const joinLink = `${location.origin}${location.pathname}#join/${encodeURIComponent(className)}`;
+const newCls = { id: `cls-${className}`, title: `کلاس ${className} (پایه ${gradeLevel})`, gradeLevel, className, joinLink, teachers: [] };
     coursesMemory.push(newCls);
     if (db) { try { db.transaction('courses', 'readwrite').objectStore('courses').put(newCls); } catch (e) {} }
     document.getElementById('newClsCode').value = '';
@@ -2191,6 +2201,13 @@
       const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
       for (const sheetName of wb.SheetNames) {
         const cleanSheet = String(sheetName).trim();
+        if (!coursesMemory.some(c => c.className === cleanSheet)) {
+  const gradeLvl = cleanSheet.startsWith('7') ? 'هفتم' : cleanSheet.startsWith('8') ? 'هشتم' : cleanSheet.startsWith('9') ? 'نهم' : 'متوسطه اول';
+  const joinLink = `${location.origin}${location.pathname}#join/${encodeURIComponent(cleanSheet)}`;
+  const autoCls = { id: `cls-${cleanSheet}`, title: `کلاس ${cleanSheet} (پایه ${gradeLvl})`, gradeLevel: gradeLvl, className: cleanSheet, joinLink, teachers: [] };
+  coursesMemory.push(autoCls);
+  if (db) { try { db.transaction('courses', 'readwrite').objectStore('courses').put(autoCls); } catch (e) {} }
+}
         const gradeLevel = cleanSheet.startsWith('7') ? 'هفتم' : cleanSheet.startsWith('8') ? 'هشتم' : cleanSheet.startsWith('9') ? 'نهم' : 'متوسطه اول';
         for (const row of XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1 })) {
           if (!row || row.length < 4) continue;
@@ -2315,7 +2332,10 @@
           const stuCount = allStudentsCache.filter(s => s.className === c.className).length;
           const presentCount = attendanceRecords.filter(r => r.roomId === c.id && r.role === 'STUDENT').length;
           const attPct = stuCount ? Math.round((presentCount / stuCount) * 100) : 0;
-          return `<div class="glass-card rounded-2xl p-5 flex flex-col justify-between hover:border-cyan-500/60 transition shadow-lg"><div><div class="flex items-center justify-between"><span class="text-[11px] bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded-full font-medium">${c.gradeLevel} | کلاس ${c.className}</span><span class="text-[11px] text-slate-400">${stuCount.toLocaleString('fa-IR')} دانش‌آموز</span></div><h3 class="font-extrabold text-base mt-3 text-white">${c.title}</h3><p class="text-xs text-slate-400 mt-1.5 line-clamp-1">دبیران: <span class="text-slate-200">${tList}</span></p><div class="mt-3 pt-3 border-t border-slate-800/80 space-y-1"><div class="flex justify-between text-[11px]"><span class="text-slate-400">مشارکت کلاسی:</span><span class="text-emerald-400 font-bold">${attPct.toLocaleString('fa-IR')}٪</span></div><div class="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden"><div class="bg-gradient-to-l from-emerald-500 to-cyan-500 h-1.5" style="width:${attPct}%"></div></div></div></div><div class="mt-4"><button onclick="openClassHub('${c.id}')" class="w-full bg-gradient-to-l from-indigo-600 to-cyan-600 hover:brightness-110 text-white py-2.5 rounded-xl text-xs font-bold transition">📂 ورود به پنل کلاس</button></div></div>`;
+          return `<div class="glass-card rounded-2xl p-5 flex flex-col justify-between hover:border-cyan-500/60 transition shadow-lg"><div><div class="flex items-center justify-between"><span class="text-[11px] bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded-full font-medium">${c.gradeLevel} | کلاس ${c.className}</span><span class="text-[11px] text-slate-400">${stuCount.toLocaleString('fa-IR')} دانش‌آموز</span></div><h3 class="font-extrabold text-base mt-3 text-white">${c.title}</h3><p class="text-xs text-slate-400 mt-1.5 line-clamp-1">دبیران: <span class="text-slate-200">${tList}</span></p><div class="mt-3 pt-3 border-t border-slate-800/80 space-y-1"><div class="flex justify-between text-[11px]"><span class="text-slate-400">مشارکت کلاسی:</span><span class="text-emerald-400 font-bold">${attPct.toLocaleString('fa-IR')}٪</span></div><div class="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden"><div class="bg-gradient-to-l from-emerald-500 to-cyan-500 h-1.5" style="width:${attPct}%"></div></div></div></div><div class="mt-4"><button onclick="openClassHub('${c.id}')" class="w-full bg-gradient-to-l from-indigo-600 to-cyan-600 hover:brightness-110 text-white py-2.5 rounded-xl text-xs font-bold transition">📂 ورود به پنل کلاس</button><div class="mt-2 flex items-center gap-1.5 text-[10px] bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5">
+  <span class="truncate text-cyan-300" dir="ltr">${c.joinLink || `${location.origin}${location.pathname}#join/${encodeURIComponent(c.className)}`}</span>
+  <button type="button" data-link="${c.joinLink || `${location.origin}${location.pathname}#join/${encodeURIComponent(c.className)}`}" onclick="navigator.clipboard.writeText(this.dataset.link); showToast('لینک کلاس کپی شد','success')" class="shrink-0 bg-slate-800 hover:bg-slate-700 px-2 py-0.5 rounded text-white">کپی</button>
+</div></div></div>`;
         }).join('')
       : `<div class="col-span-full glass-card rounded-2xl p-8 text-center text-xs text-slate-400">کلاسی یافت نشد.</div>`;
   }
@@ -3008,6 +3028,12 @@
     await seedDefaultData();
     await hydrateMemoryIndexes();
     updateUnreadNotifBadge();
+    const joinMatch = location.hash.match(/^#join\/(.+)$/);
+if (joinMatch) {
+  const targetClassName = decodeURIComponent(joinMatch[1]);
+  sessionStorage.setItem('nobel_pending_join_class', targetClassName);
+  showToast(`برای ورود به کلاس ${targetClassName} ابتدا وارد حساب خود شوید.`, 'info');
+}
   })();
 </script>
 </body>
