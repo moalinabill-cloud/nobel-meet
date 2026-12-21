@@ -119,15 +119,15 @@
         <p class="text-xs font-medium text-slate-400 mt-2">نوبل میت | سامانه آموزش آنلاین</p>
       </div>
 
-      <form id="loginForm" autocomplete="off" class="space-y-4">
+      <form id="loginForm" class="space-y-4">
         <div>
-          <input id="loginId" type="text" dir="ltr" placeholder="کد ملی یا شماره موبایل" required autocomplete="off" class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-4 py-3 text-left text-sm" />
-          <button type="button" onclick="directManagerLogin()" class="bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-800/60 text-emerald-300 py-2.5 px-3 rounded-xl font-medium transition">
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">شناسه کاربری (دانش‌آموز: کد ملی ۱۰ رقمی | پرسنل مدرسه: شماره موبایل)</label>
+          <input id="loginId" type="text" dir="ltr" placeholder="کد ملی یا شماره موبایل" required
             class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-4 py-3 text-left text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-400 transition" />
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1.5">رمز عبور (پیش‌فرض دانش‌آموزان: کد ملی)</label>
-          <input id="loginPass" type="password" dir="ltr" placeholder="••••••••" required autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" name="nobel_pass_x"
+          <input id="loginPass" type="password" dir="ltr" placeholder="••••••••" required
             class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-4 py-3 text-left text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-400 transition" />
         </div>
         <div id="loginError" class="hidden text-xs text-red-400 bg-red-950/50 border border-red-900/60 p-3 rounded-xl"></div>
@@ -138,74 +138,18 @@
 
       <div class="mt-6 pt-5 border-t border-slate-800/80">
         <p class="text-[11px] text-slate-400 mb-2.5 text-center">ورود سریع جهت تست (کلیک کنید):</p>
-        <div class="mt-6 pt-5 border-t border-slate-800/80">
-        <p class="text-[11px] text-slate-400 mb-2.5 text-center">ورود سریع جهت تست (کلیک کنید):</p>
         <div class="grid grid-cols-2 gap-2.5 text-xs">
-          <button type="button" onclick="directManagerLogin()" class="bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-800/60 text-emerald-300 py-2.5 px-3 rounded-xl font-medium transition">
+          <button type="button" onclick="quickFill('09120000001', '123456')" class="bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-800/60 text-emerald-300 py-2.5 px-3 rounded-xl font-medium transition">
             مدیر مدرسه
           </button>
-          <button type="button" onclick="directTeacherLogin()" class="bg-indigo-950/60 hover:bg-indigo-900/60 border border-indigo-800/60 text-indigo-300 py-2.5 px-3 rounded-xl font-medium transition">
+          <button type="button" onclick="quickFill('09120000002', '123456')" class="bg-indigo-950/60 hover:bg-indigo-900/60 border border-indigo-800/60 text-indigo-300 py-2.5 px-3 rounded-xl font-medium transition">
             دبیر نمونه (کلاس ۸۰۵)
           </button>
         </div>
       </div>
-        
-<!-- پنل مدیریت کل (Super-Admin) -->
-  <div id="superAdminView" class="hidden min-h-screen p-4 sm:p-6 max-w-6xl mx-auto space-y-6">
-    <div class="flex flex-wrap items-center justify-between gap-4 glass-card p-5 rounded-2xl">
-      <div>
-        <h1 class="text-xl font-bold text-cyan-400">پنل مدیریت کل نوبل میت (Super-Admin)</h1>
-        <p class="text-xs text-slate-400 mt-1">مدیر سیستم: <span class="text-white font-semibold">mohammad ali nabil</span></p>
-      </div>
-      <div class="flex gap-2">
-        <button onclick="openMainSchoolFromAdmin()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-bold transition">
-          ورود به پنل مدرسه پیش‌فرض
-        </button>
-        <button onclick="logout()" class="bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/30 px-4 py-2 rounded-xl text-xs font-bold transition">
-          خروج از حساب
-        </button>
-      </div>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <div class="glass-card p-5 rounded-2xl">
-        <div class="text-xs text-slate-400">تعداد کل مدارس</div>
-        <div id="statTotalSchools" class="text-2xl font-extrabold text-white mt-1">۰</div>
-      </div>
-      <div class="glass-card p-5 rounded-2xl">
-        <div class="text-xs text-slate-400">مدارس فعال</div>
-        <div id="statActiveSchools" class="text-2xl font-extrabold text-emerald-400 mt-1">۰</div>
-      </div>
-      <div class="glass-card p-5 rounded-2xl">
-        <div class="text-xs text-slate-400">مدارس تمام‌شده</div>
-        <div id="statExpiredSchools" class="text-2xl font-extrabold text-rose-400 mt-1">۰</div>
-      </div>
-    </div>
-
-    <div class="glass-card p-6 rounded-2xl">
-      <h2 class="text-sm font-bold text-white mb-4">افزودن مدرسه جدید</h2>
-      <form id="addSchoolForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <input id="newSchoolName" type="text" placeholder="نام مدرسه (فارسی یا انگلیسی)" required class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
-        <input id="newManagerName" type="text" placeholder="نام مدیر" required class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
-        <input id="newManagerPhone" type="text" dir="ltr" placeholder="شماره تماس مدیر" required class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-left" />
-        <input id="newSchoolCap" type="number" placeholder="ظرفیت همزمان" value="300" required class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
-        <button type="submit" class="sm:col-span-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-sm transition">
-          + افزودن مدرسه با اشتراک ۳۰ روزه
-        </button>
-      </form>
-    </div>
-
-    <div class="glass-card p-6 rounded-2xl">
-      <h2 class="text-sm font-bold text-emerald-400 mb-3">لیست مدارس فعال</h2>
-      <div id="activeSchoolsList" class="space-y-3"></div>
-    </div>
-
-    <div class="glass-card p-6 rounded-2xl">
-      <h2 class="text-sm font-bold text-rose-400 mb-3">مدارس تمام‌شده</h2>
-      <div id="expiredSchoolsList" class="space-y-3"></div>
     </div>
   </div>
-  
+
   <!-- ۲. داشبورد اصلی -->
   <div id="dashboardView" class="hidden min-h-screen flex flex-col">
     <header class="glass-card border-b border-slate-800/80 px-5 py-2.5 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30">
@@ -304,9 +248,6 @@
               <span>👥 مدیریت پرسنل</span>
               <span id="sidebarStaffBadge" class="bg-indigo-950 text-cyan-300 px-2 py-0.5 rounded-full text-[10px]">۲</span>
             </button>
-            <button onclick="switchAdminTab('accessRules')" id="tabBtn-accessRules" class="admin-tab-btn w-full text-right px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800/70 transition flex items-center justify-between">
-  <span>🔐 ورود بقیه (قوانین و لینک‌ها)</span>
-</button>
           </div>
         </div>
 
@@ -595,22 +536,7 @@
             </table>
           </div>
         </div>
-<div id="adminTab-accessRules" class="hidden glass-card rounded-2xl p-5 space-y-5">
-  <h2 class="font-bold text-base text-cyan-400">تنظیم نحوه ورود بقیه کاربران (دانش‌آموزان، معلمین و معاونین)</h2>
-  <div class="grid md:grid-cols-2 gap-4 text-xs">
-    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
-      <h3 class="font-bold text-emerald-400">ورود دانش‌آموزان</h3>
-      <input id="ruleStudentUser" type="text" value="نام و نام خانوادگی" placeholder="نام کاربری (مثلاً: نام و نام خانوادگی)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-      <input id="ruleStudentPass" type="text" value="کد ملی" placeholder="رمز عبور (مثلاً: کد ملی)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-    </div>
-    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
-      <h3 class="font-bold text-amber-400">ورود معلمین و معاونین</h3>
-      <input id="ruleStaffUser" type="text" value="نام و نام خانوادگی" placeholder="نام کاربری (مثلاً: نام و نام خانوادگی)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-      <input id="ruleStaffPass" type="text" value="شماره همراه" placeholder="رمز عبور (مثلاً: شماره همراه)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-    </div>
-  </div>
-  <button onclick="saveAccessRules()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 rounded-xl text-xs font-bold">ذخیره قوانین ورود</button>
-</div>
+
         <!-- تب آرشیو -->
         <div id="adminTab-archives" class="hidden glass-card rounded-2xl p-5 space-y-4">
           <h2 class="font-bold text-base text-amber-400">آرشیو ویدیوهای ضبط‌شده و جزوه‌های هوش مصنوعی</h2>
@@ -1449,14 +1375,23 @@
   }
 
   function buildDefaultFifteenClasses() {
-    return [];
+    const grades = [{ prefix: '7', label: 'هفتم' }, { prefix: '8', label: 'هشتم' }, { prefix: '9', label: 'نهم' }];
+    const list = [];
+    for (const g of grades) {
+      for (let num = 1; num <= 5; num++) {
+        const clsCode = `${g.prefix}0${num}`;
+        list.push({
+          id: `cls-${clsCode}`, title: `کلاس ${clsCode} (پایه ${g.label})`, gradeLevel: g.label, className: clsCode,
+          teachers: clsCode === '805' ? [{ phoneNumber: '09120000002', fullName: 'دبیر ریاضی', subject: 'ریاضی' }] : []
+        });
+      }
+    }
+    return list;
   }
+
   function loadFallbackMemory() {
     staffByPhone.set('09120000001', {
-      phoneNumber: '09120000001',
-      fullName: 'مدیر مدرسه',
-      role: 'ADMIN',
-      password: '123456',
+      phoneNumber: '09120000001', fullName: 'مدیر مدرسه', role: 'ADMIN', password: '123456',
       permissions: { addClass: true, viewReports: true, viewMembersProfile: true, addStaff: true, enterLiveClass: true }
     });
     staffByPhone.set('09120000002', { phoneNumber: '09120000002', fullName: 'دبیر ریاضی', role: 'TEACHER', password: '123456' });
@@ -1577,105 +1512,15 @@
 
   function quickFill(id, pass) { document.getElementById('loginId').value = id; document.getElementById('loginPass').value = pass; }
 
- const toEnDigits = (s) => String(s || '')
-    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
-    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-  const normUser = (s) => toEnDigits(s).trim().toLowerCase().replace(/\s+/g, ' ');
-  const normPass = (s) => toEnDigits(s).trim();
-
-  let schools = [];
-  try { schools = JSON.parse(localStorage.getItem('nobel_schools') || '[]'); } catch (e) { schools = []; }
-  function saveSchools() { try { localStorage.setItem('nobel_schools', JSON.stringify(schools)); } catch (e) {} }
-
-  function saveAccessRules() {
-    const rules = {
-      studentUser: document.getElementById('ruleStudentUser')?.value.trim() || '',
-      studentPass: document.getElementById('ruleStudentPass')?.value.trim() || '',
-      staffUser: document.getElementById('ruleStaffUser')?.value.trim() || '',
-      staffPass: document.getElementById('ruleStaffPass')?.value.trim() || ''
-    };
-    localStorage.setItem('nobel_access_rules', JSON.stringify(rules));
-    showToast('قوانین ورود کاربران ذخیره شد.', 'success');
-  }
-
-  function loadAccessRulesToForm() {
-    try {
-      const rules = JSON.parse(localStorage.getItem('nobel_access_rules') || 'null');
-      if (!rules) return;
-      if (rules.studentUser && document.getElementById('ruleStudentUser')) document.getElementById('ruleStudentUser').value = rules.studentUser;
-      if (rules.studentPass && document.getElementById('ruleStudentPass')) document.getElementById('ruleStudentPass').value = rules.studentPass;
-      if (rules.staffUser && document.getElementById('ruleStaffUser')) document.getElementById('ruleStaffUser').value = rules.staffUser;
-      if (rules.staffPass && document.getElementById('ruleStaffPass')) document.getElementById('ruleStaffPass').value = rules.staffPass;
-    } catch (e) {}
-  }
-function directManagerLogin() {
-    const errBox = document.getElementById('loginError');
-    if (errBox) errBox.classList.add('hidden');
-    loginSuccess({
-      phoneNumber: '09120000001',
-      fullName: 'مدیر مدرسه',
-      role: 'ADMIN',
-      password: '123456',
-      permissions: {
-        addClass: true,
-        viewReports: true,
-        viewMembersProfile: true,
-        addStaff: true,
-        enterLiveClass: true
-      }
-    });
-  }
   function handleLoginSubmit() {
-    const rawId = document.getElementById('loginId').value;
-    const rawPass = document.getElementById('loginPass').value;
-    const idNorm = normUser(rawId);
-    const idDigits = normPass(rawId);
-    const pass = normPass(rawPass);
+    const id = document.getElementById('loginId').value.trim();
+    const pass = document.getElementById('loginPass').value.trim();
     const errBox = document.getElementById('loginError');
     errBox.classList.add('hidden');
-
-    if (idNorm === 'mohammad ali nabil' && pass === '12700602') {
-      document.getElementById('loginView').classList.add('hidden');
-      const saView = document.getElementById('superAdminView');
-      if (saView) saView.classList.remove('hidden');
-      return;
-    }
-
-    const foundSchool = schools.find(s => normUser(s.manager) === idNorm || normPass(s.managerPhone) === idDigits);
-    if (foundSchool && (pass === normPass(foundSchool.managerPhone) || pass === '123456')) {
-      loginSuccess({ phoneNumber: foundSchool.managerPhone, fullName: foundSchool.manager, role: 'ADMIN', password: pass, permissions: { addClass: true, viewReports: true, viewMembersProfile: true, addStaff: true, enterLiveClass: true } });
-      return;
-    }
-
-    const foundStaff = Array.from(staffByPhone.values()).find(st => normPass(st.phoneNumber) === idDigits || normUser(st.fullName) === idNorm);
-    if (foundStaff && (pass === normPass(foundStaff.phoneNumber) || pass === foundStaff.password)) {
-      loginSuccess(foundStaff);
-      return;
-    }
-
-    const foundStudent = allStudentsCache.find(st => normPass(st.nationalCode) === idDigits || normUser(st.fullName) === idNorm);
-    if (foundStudent && (pass === normPass(foundStudent.nationalCode) || pass === foundStudent.password)) {
-      loginSuccess(foundStudent);
-      return;
-    }
-
-    errBox.textContent = 'نام کاربری یا رمز عبور اشتباه است.';
-    errBox.classList.remove('hidden');
-  }
 
     if (/^09\d{9}$/.test(id)) {
       const staff = staffByPhone.get(id);
       if (!staff || staff.password !== pass) { errBox.textContent = 'شماره موبایل یا رمز عبور اشتباه است.'; errBox.classList.remove('hidden'); return; }
-      loginSuccess(staff);
-    } else if (/^\d{9,10}$/.test(id)) {
-      const normCode = id.padStart(10, '0');
-      const student = studentByNationalCode.get(normCode);
-      if (!student || student.password !== pass) { errBox.textContent = 'کد ملی یافت نشد یا رمز عبور اشتباه است (ابتدا فایل اکسل سیدا را بارگذاری کنید).'; errBox.classList.remove('hidden'); return; }
-      loginSuccess(student);
-    } else {
-      errBox.textContent = 'شناسه باید کد ملی ۱۰ رقمی یا شماره موبایل ۱۱ رقمی باشد.'; errBox.classList.remove('hidden');
-    }
-  }errBox.classList.remove('hidden'); return; }
       loginSuccess(staff);
     } else if (/^\d{9,10}$/.test(id)) {
       const normCode = id.padStart(10, '0');
@@ -1738,18 +1583,18 @@ function directManagerLogin() {
     sb.classList.toggle('flex', sidebarVisible);
   }
 
- function logout() {
+  function logout() {
     currentUser = null;
-    ['dashboardView', 'superAdminView', 'liveRoomView', 'classHubModal', 'hubSectionPopupModal', 'studentSectionPopupModal', 'notificationsPopupModal']
-      .forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); });
+    ['dashboardView', 'liveRoomView', 'classHubModal', 'hubSectionPopupModal', 'studentSectionPopupModal', 'notificationsPopupModal']
+      .forEach(id => document.getElementById(id).classList.add('hidden'));
     document.getElementById('loginView').classList.remove('hidden');
-    const f = document.getElementById('loginForm'); if (f) f.reset();
   }
+
   function switchAdminTab(tabName) {
     if (tabName === 'attendance' && !hasPermission('viewReports')) return showToast('دسترسی دیدن گزارشات برای شما فعال نشده است.', 'error');
     if (tabName === 'staff' && !hasPermission('addStaff')) return showToast('دسترسی افزودن معاون/معلم برای شما فعال نشده است.', 'error');
 
-['overview', 'monitor', 'staff', 'accessRules', 'attendance', 'archives'].forEach(t => {
+    ['overview', 'monitor', 'staff', 'attendance', 'archives'].forEach(t => {
       const el = document.getElementById(`adminTab-${t}`);
       const btn = document.getElementById(`tabBtn-${t}`);
       if (el) el.classList.toggle('hidden', t !== tabName);
@@ -2346,23 +2191,6 @@ function directManagerLogin() {
       const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
       for (const sheetName of wb.SheetNames) {
         const cleanSheet = String(sheetName).trim();
-        const slugSchool = (document.getElementById('newSchoolName')?.value || 'school')
-          .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'school';
-        const slugClass = cleanSheet.toLowerCase().replace(/[^a-z0-9]+/g, '-') || ('cls' + Date.now());
-        if (!coursesMemory.some(c => c.className === cleanSheet)) {
-          const uniqueToken = Math.random().toString(36).slice(2, 6);
-          const joinLink = `${location.origin}${location.pathname}#join/nobelmeet-${slugSchool}-${slugClass}-${uniqueToken}`;
-          const newCls = {
-            id: `cls-${cleanSheet}`,
-            title: `کلاس ${cleanSheet}`,
-            gradeLevel: cleanSheet,
-            className: cleanSheet,
-            joinLink,
-            teachers: []
-          };
-          coursesMemory.push(newCls);
-          if (db) { try { db.transaction('courses', 'readwrite').objectStore('courses').put(newCls); } catch (e) {} }
-        }
         const gradeLevel = cleanSheet.startsWith('7') ? 'هفتم' : cleanSheet.startsWith('8') ? 'هشتم' : cleanSheet.startsWith('9') ? 'نهم' : 'متوسطه اول';
         for (const row of XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1 })) {
           if (!row || row.length < 4) continue;
@@ -2487,7 +2315,7 @@ function directManagerLogin() {
           const stuCount = allStudentsCache.filter(s => s.className === c.className).length;
           const presentCount = attendanceRecords.filter(r => r.roomId === c.id && r.role === 'STUDENT').length;
           const attPct = stuCount ? Math.round((presentCount / stuCount) * 100) : 0;
-          return `<div class="glass-card rounded-2xl p-5 flex flex-col justify-between hover:border-cyan-500/60 transition shadow-lg"><div><div class="flex items-center justify-between"><span class="text-[11px] bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded-full font-medium">${c.gradeLevel} | کلاس ${c.className}</span><span class="text-[11px] text-slate-400">${stuCount.toLocaleString('fa-IR')} دانش‌آموز</span></div><h3 class="font-extrabold text-base mt-3 text-white">${c.title}</h3><p class="text-xs text-slate-400 mt-1.5 line-clamp-1">دبیران: <span class="text-slate-200">${tList}</span></p><div class="mt-3 pt-3 border-t border-slate-800/80 space-y-1"><div class="flex justify-between text-[11px]"><span class="text-slate-400">مشارکت کلاسی:</span><span class="text-emerald-400 font-bold">${attPct.toLocaleString('fa-IR')}٪</span></div><div class="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden"><div class="bg-gradient-to-l from-emerald-500 to-cyan-500 h-1.5" style="width:${attPct}%"></div></div></div></div><div class="mt-4"><button onclick="openClassHub('${c.id}')" class="w-full bg-gradient-to-l from-indigo-600 to-cyan-600 hover:brightness-110 text-white py-2.5 rounded-xl text-xs font-bold transition">📂 ورود به پنل کلاس</button>${c.joinLink ? `<div class="mt-2 flex items-center gap-1.5 text-[10px] bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5"><span class="truncate text-cyan-300" dir="ltr">${c.joinLink}</span><button type="button" data-link="${c.joinLink}" onclick="navigator.clipboard.writeText(this.dataset.link); showToast('لینک کلاس کپی شد','success')" class="shrink-0 bg-slate-800 hover:bg-slate-700 px-2 py-0.5 rounded text-white">کپی</button></div>` : ''}</div></div>`;
+          return `<div class="glass-card rounded-2xl p-5 flex flex-col justify-between hover:border-cyan-500/60 transition shadow-lg"><div><div class="flex items-center justify-between"><span class="text-[11px] bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded-full font-medium">${c.gradeLevel} | کلاس ${c.className}</span><span class="text-[11px] text-slate-400">${stuCount.toLocaleString('fa-IR')} دانش‌آموز</span></div><h3 class="font-extrabold text-base mt-3 text-white">${c.title}</h3><p class="text-xs text-slate-400 mt-1.5 line-clamp-1">دبیران: <span class="text-slate-200">${tList}</span></p><div class="mt-3 pt-3 border-t border-slate-800/80 space-y-1"><div class="flex justify-between text-[11px]"><span class="text-slate-400">مشارکت کلاسی:</span><span class="text-emerald-400 font-bold">${attPct.toLocaleString('fa-IR')}٪</span></div><div class="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden"><div class="bg-gradient-to-l from-emerald-500 to-cyan-500 h-1.5" style="width:${attPct}%"></div></div></div></div><div class="mt-4"><button onclick="openClassHub('${c.id}')" class="w-full bg-gradient-to-l from-indigo-600 to-cyan-600 hover:brightness-110 text-white py-2.5 rounded-xl text-xs font-bold transition">📂 ورود به پنل کلاس</button></div></div>`;
         }).join('')
       : `<div class="col-span-full glass-card rounded-2xl p-8 text-center text-xs text-slate-400">کلاسی یافت نشد.</div>`;
   }
