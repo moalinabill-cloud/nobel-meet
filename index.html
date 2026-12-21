@@ -1695,45 +1695,44 @@ function directManagerLogin() {
   document.getElementById('loginForm').addEventListener('submit', (e) => { e.preventDefault(); handleLoginSubmit(); });
 
   async function loginSuccess(user) {
-    currentUser = user;
-    document.getElementById('loginView').classList.add('hidden');
-    document.getElementById('dashboardView').classList.remove('hidden');
-    document.getElementById('userNameDisplay').textContent = user.fullName;
-
-    const isManager = (user.role === 'ADMIN' || user.role === 'VICE');
-    const roleNames = { ADMIN: 'مدیر مدرسه', VICE: 'معاون مدرسه', TEACHER: 'دبیر', STUDENT: `دانش‌آموز (${user.gradeLevel} - کلاس ${user.className})` };
-    document.getElementById('roleBadge').textContent = roleNames[user.role] || 'دانش‌آموز';
-
-    document.getElementById('studentProfileHeaderBtn').classList.toggle('hidden', user.role !== 'STUDENT');
+  document.getElementById('studentProfileHeaderBtn').classList.toggle('hidden', user.role !== 'STUDENT');
     document.getElementById('studentHomeHub').classList.toggle('hidden', user.role !== 'STUDENT');
     document.getElementById('teacherHomeHub').classList.toggle('hidden', user.role !== 'TEACHER');
     document.getElementById('viceHomeHub').classList.toggle('hidden', user.role !== 'VICE');
-document.getElementById('staffCoursesContainer').classList.toggle('hidden', user.role !== 'ADMIN');
-    document.getElementById('gradeFilterTabs').classList.toggle('hidden', !isManager);
+    document.getElementById('staffCoursesContainer').classList.toggle('hidden', user.role !== 'ADMIN');
+    document.getElementById('gradeFilterTabs').classList.toggle('hidden', user.role !== 'ADMIN');
+    document.getElementById('adminToolsSection').classList.toggle('hidden', user.role !== 'ADMIN');
+    document.getElementById('sidebarToggleBtn').classList.toggle('hidden', user.role !== 'ADMIN');
+    document.getElementById('managementSidebar').classList.add('hidden');
+    document.getElementById('managementSidebar').classList.remove('flex');
 
-    if (isManager) {
+    if (user.role === 'ADMIN') {
       document.getElementById('sidebarToggleBtn').classList.remove('hidden');
       document.getElementById('managementSidebar').classList.remove('hidden');
       document.getElementById('managementSidebar').classList.add('flex');
-      document.getElementById('adminToolsSection').classList.remove('hidden');
-
-      document.getElementById('addClassFormBox').classList.toggle('hidden', !hasPermission('addClass'));
-      document.getElementById('tabBtn-attendance').classList.toggle('hidden', !hasPermission('viewReports'));
-      document.getElementById('tabBtn-staff').classList.toggle('hidden', !hasPermission('addStaff'));
-
+      document.getElementById('addClassFormBox').classList.remove('hidden');
+      document.getElementById('tabBtn-attendance').classList.remove('hidden');
+      document.getElementById('tabBtn-staff').classList.remove('hidden');
       document.getElementById('coursesSectionTitle').textContent = `مدیریت ${coursesMemory.length.toLocaleString('fa-IR')} کلاس مدرسه`;
       switchAdminTab('overview');
       populateFilters(); refreshAllReports(); renderStaffClassCheckboxes(); renderAllStaffList();
-    } else {
-      document.getElementById('sidebarToggleBtn').classList.add('hidden');
-      document.getElementById('managementSidebar').classList.add('hidden');
-      document.getElementById('managementSidebar').classList.remove('flex');
-      document.getElementById('adminToolsSection').classList.add('hidden');
-      switchAdminTab('overview');
-      if (user.role === 'TEACHER') document.getElementById('coursesSectionTitle').textContent = 'کلاس‌های اختصاص‌داده‌شده به شما';
-      else document.getElementById('studentWelcomeBanner').textContent = `سلام ${user.fullName} 👋 (کلاس ${user.className})`;
+    } else if (user.role === 'VICE') {
+      document.getElementById('viceWelcomeBanner').textContent = `نام معاون: ${user.fullName}`;
+      document.getElementById('viceActiveClassSelect').innerHTML =
+        coursesMemory.map(c => `<option value="${c.id}">${c.title}</option>`).join('');
+      document.getElementById('viceCardLive').classList.toggle('hidden', !hasPermission('enterLiveClass'));
+      document.getElementById('viceCardMembers').classList.toggle('hidden', !hasPermission('viewMembersProfile'));
+      const hasAnyExtra = hasPermission('addClass') || hasPermission('viewReports') || hasPermission('addStaff');
+      document.getElementById('viceCardMore').classList.toggle('hidden', !hasAnyExtra);
+      document.getElementById('sidebarToggleBtn').classList.toggle('hidden', !hasAnyExtra);
+    } else if (user.role === 'TEACHER') {
+      document.getElementById('teacherWelcomeBanner').textContent = `نام معلم: ${user.fullName}`;
+      const myClasses = coursesMemory.filter(c => (c.teachers || []).some(t => t.phoneNumber === user.phoneNumber));
+      document.getElementById('teacherActiveClassSelect').innerHTML =
+        myClasses.map(c => `<option value="${c.id}">${c.title}</option>`).join('');
+    } else if (user.role === 'STUDENT') {
+      document.getElementById('studentWelcomeBanner').textContent = `سلام ${user.fullName} 👋 (کلاس ${user.className})`;
     }
-
     updateStatsHeader(); updateUnreadNotifBadge(); await renderCoursesGrid(); renderArchivesGrid();
     showToast(`خوش آمدید، ${user.fullName}`, 'info');
     const pendingClass = sessionStorage.getItem('nobel_pending_join_class');
