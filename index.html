@@ -1638,27 +1638,60 @@ function directManagerLogin() {
       permissions: { addClass: true, viewReports: true, viewMembersProfile: true, addStaff: true, enterLiveClass: true }
     });
   }
-  
   function handleLoginSubmit() {
     const id = document.getElementById('loginId').value.trim();
     const pass = document.getElementById('loginPass').value.trim();
     const errBox = document.getElementById('loginError');
     errBox.classList.add('hidden');
 
-    if (/^09\d{9}$/.test(id)) {
-      const staff = staffByPhone.get(id);
-      if (!staff || staff.password !== pass) { errBox.textContent = 'شماره موبایل یا رمز عبور اشتباه است.'; errBox.classList.remove('hidden'); return; }
-      loginSuccess(staff);
-    } else if (/^\d{9,10}$/.test(id)) {
-      const normCode = id.padStart(10, '0');
-      const student = studentByNationalCode.get(normCode);
-      if (!student || student.password !== pass) { errBox.textContent = 'کد ملی یافت نشد یا رمز عبور اشتباه است (ابتدا فایل اکسل سیدا را بارگذاری کنید).'; errBox.classList.remove('hidden'); return; }
-      loginSuccess(student);
-    } else {
-      errBox.textContent = 'شناسه باید کد ملی ۱۰ رقمی یا شماره موبایل ۱۱ رقمی باشد.'; errBox.classList.remove('hidden');
-    }
-  }
+    let rules = { studentUser: 'کد ملی', studentPass: 'کد ملی', staffUser: 'شماره موبایل', staffPass: '123456' };
+    try {
+      const saved = JSON.parse(localStorage.getItem('nobel_access_rules') || 'null');
+      if (saved) rules = { ...rules, ...saved };
+    } catch (e) {}
 
+    const norm = (v) => String(v || '').trim().toLowerCase();
+    const normCode = (v) => String(v || '').replace(/\.0$/, '').trim().padStart(10, '0');
+
+    // ۱. بررسی ورود پرسنل (مدیر، معاون، معلم) بر اساس قوانین مدیر
+    for (const staff of staffByPhone.values()) {
+      const idMatches =
+        norm(id) === norm(staff.phoneNumber) ||
+        norm(id) === norm(staff.fullName) ||
+        (rules.staffUser.includes('نام') && norm(id) === norm(staff.fullName));
+
+      const passMatches =
+        norm(pass) === norm(staff.password) ||
+        norm(pass) === norm(staff.phoneNumber) ||
+        (rules.staffPass.includes('شماره') && norm(pass) === norm(staff.phoneNumber));
+
+      if (idMatches && passMatches) {
+        return loginSuccess(staff);
+      }
+    }
+
+    // ۲. بررسی ورود دانش‌آموز بر اساس قوانین مدیر
+    for (const student of studentByNationalCode.values()) {
+      const idMatches =
+        norm(id) === norm(student.nationalCode) ||
+        (/^\d{9,10}$/.test(id) && normCode(id) === student.nationalCode) ||
+        norm(id) === norm(student.fullName) ||
+        (rules.studentUser.includes('نام') && norm(id) === norm(student.fullName));
+
+      const passMatches =
+        norm(pass) === norm(student.password) ||
+        (/^\d{9,10}$/.test(pass) && normCode(pass) === student.nationalCode) ||
+        norm(pass) === norm(student.nationalCode) ||
+        (rules.studentPass.includes('کد ملی') && (/^\d{9,10}$/.test(pass) && normCode(pass) === student.nationalCode));
+
+      if (idMatches && passMatches) {
+        return loginSuccess(student);
+      }
+    }
+
+    errBox.textContent = `ورود ناموفق! قانون فعلی مدیر — دانش‌آموز: (${rules.studentUser} / ${rules.studentPass}) | پرسنل: (${rules.staffUser} / ${rules.staffPass})`;
+    errBox.classList.remove('hidden');
+  }
   document.getElementById('loginForm').addEventListener('submit', (e) => { e.preventDefault(); handleLoginSubmit(); });
 
   async function loginSuccess(user) {
@@ -3185,6 +3218,14 @@ const newCls = { id: `cls-${className}`, title: `کلاس ${className} (پایه
     await seedDefaultData();
     await hydrateMemoryIndexes();
     updateUnreadNotifBadge();
+    try {
+      const r = JSON.parse(localStorage.getItem('nobel_access_rules') || 'null');
+      if (r) {
+        const labels = document.querySelectorAll('#loginForm label');
+        if (labels[0]) labels[0].textContent = `شناسه کاربری (دانش‌آموز: ${r.studentUser || 'کد ملی'} | پرسنل: ${r.staffUser || 'شماره موبایل'})`;
+        if (labels[1]) labels[1].textContent = `رمز عبور (دانش‌آموز: ${r.studentPass || 'کد ملی'} | پرسنل: ${r.staffPass || 'رمز تعریف‌شده'})`;
+      }
+    } catch (e) {}
     const joinMatch = location.hash.match(/^#join\/(.+)$/);
 if (joinMatch) {
   const targetClassName = decodeURIComponent(joinMatch[1]);
