@@ -539,32 +539,56 @@
             </table>
           </div>
         </div>
-<!-- تب راهنمای ورود کاربران و لینک‌های اختصاصی کلاس‌ها -->
+<!-- تب راهنمای ورود کاربران و لینک‌های اختصاصی (مناسب مدارس و آموزشگاه‌ها) -->
         <div id="adminTab-accessRules" class="hidden glass-card rounded-2xl p-5 space-y-5">
           <div>
-            <h2 class="font-bold text-base text-cyan-400">🔐 نحوه ورود کاربران و لینک‌های اختصاصی کلاس‌ها</h2>
-            <p class="text-xs text-slate-400 mt-1">دانش‌آموزان، معلمین و معاونین از طریق این صفحه و لینک‌ها وارد سامانه می‌شوند.</p>
+            <h2 class="font-bold text-base text-cyan-400">🔐 تنظیم قوانین ورود کاربران و لینک‌های اختصاصی</h2>
+            <p class="text-xs text-slate-400 mt-1">مناسب مدارس و آموزشگاه‌های مختلف (زبان، موسیقی، کنکور و...) — خودتان مشخص کنید کاربران با چه شناسه و رمزی وارد شوند.</p>
           </div>
+
           <div class="grid md:grid-cols-2 gap-4 text-xs">
-            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
-              <h3 class="font-bold text-emerald-400">🎓 ورود دانش‌آموزان</h3>
-              <p class="text-slate-300">نام کاربری: <b>کد ملی ۱۰ رقمی</b></p>
-              <p class="text-slate-300">رمز عبور: <b>کد ملی ۱۰ رقمی</b></p>
-              <p class="text-[11px] text-slate-400">نکته: ابتدا فایل اکسل سیدا را در پیشخوان بارگذاری کنید تا اکانت دانش‌آموزان ساخته شود.</p>
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+              <h3 class="font-bold text-emerald-400">🎓 قوانین ورود فراگیران / دانش‌آموزان</h3>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">فیلد نام کاربری (مثلاً: کد ملی، نام و نام خانوادگی، ایمیل یا شماره عضویت):</label>
+                <input id="ruleStudentUser" type="text" value="کد ملی یا نام کاربری دلخواه"
+                  class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-100" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">فیلد رمز عبور (مثلاً: کد ملی، شماره موبایل یا رمز ثابت دلخواه):</label>
+                <input id="ruleStudentPass" type="text" value="کد ملی یا رمز عبور اختصاصی"
+                  class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-100" />
+              </div>
             </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
-              <h3 class="font-bold text-amber-400">🛡️ ورود معلمین و معاونین</h3>
-              <p class="text-slate-300">نام کاربری: <b>شماره موبایل ۱۱ رقمی</b></p>
-              <p class="text-slate-300">رمز عبور پیش‌فرض: <b>123456</b></p>
-              <p class="text-[11px] text-slate-400">برای افزودن یا ویرایش دسترسی پرسنل، به تب «مدیریت پرسنل» بروید.</p>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+              <h3 class="font-bold text-amber-400">🛡️ قوانین ورود اساتید، معلمین و مدیران</h3>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">فیلد نام کاربری (مثلاً: شماره موبایل، ایمیل یا کد پرسنلی):</label>
+                <input id="ruleStaffUser" type="text" value="شماره موبایل یا نام کاربری"
+                  class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-100" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">فیلد رمز عبور (مثلاً: رمز عبور اختصاصی یا 123456):</label>
+                <input id="ruleStaffPass" type="text" value="رمز عبور تعریف‌شده"
+                  class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-100" />
+              </div>
             </div>
           </div>
+
+          <div class="flex justify-end">
+            <button type="button" onclick="saveAccessRules()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition">
+              ذخیره قوانین ورود
+            </button>
+          </div>
+
           <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs">
             <h3 class="font-bold text-cyan-300">🔗 لینک ورود اختصاصی کلاس‌ها</h3>
-            <p class="text-[11px] text-slate-400">روی دکمه کپی کنار هر کلاس کلیک کنید و لینک را برای دانش‌آموزان آن کلاس بفرستید:</p>
+            <p class="text-[11px] text-slate-400">روی دکمه کپی کنار هر کلاس کلیک کنید و لینک را برای فراگیران آن کلاس بفرستید:</p>
             <div id="accessRulesLinksList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-2"></div>
           </div>
         </div>
+       
         <!-- تب آرشیو -->
         <div id="adminTab-archives" class="hidden glass-card rounded-2xl p-5 space-y-4">
           <h2 class="font-bold text-base text-amber-400">آرشیو ویدیوهای ضبط‌شده و جزوه‌های هوش مصنوعی</h2>
@@ -1626,7 +1650,27 @@ if (pendingClass) {
       .forEach(id => document.getElementById(id).classList.add('hidden'));
     document.getElementById('loginView').classList.remove('hidden');
   }
+function saveAccessRules() {
+    const rules = {
+      studentUser: document.getElementById('ruleStudentUser')?.value.trim() || '',
+      studentPass: document.getElementById('ruleStudentPass')?.value.trim() || '',
+      staffUser: document.getElementById('ruleStaffUser')?.value.trim() || '',
+      staffPass: document.getElementById('ruleStaffPass')?.value.trim() || ''
+    };
+    localStorage.setItem('nobel_access_rules', JSON.stringify(rules));
+    showToast('قوانین ورود کاربران با موفقیت ذخیره شد.', 'success');
+  }
 
+  function loadAccessRulesToForm() {
+    try {
+      const rules = JSON.parse(localStorage.getItem('nobel_access_rules') || 'null');
+      if (!rules) return;
+      if (rules.studentUser && document.getElementById('ruleStudentUser')) document.getElementById('ruleStudentUser').value = rules.studentUser;
+      if (rules.studentPass && document.getElementById('ruleStudentPass')) document.getElementById('ruleStudentPass').value = rules.studentPass;
+      if (rules.staffUser && document.getElementById('ruleStaffUser')) document.getElementById('ruleStaffUser').value = rules.staffUser;
+      if (rules.staffPass && document.getElementById('ruleStaffPass')) document.getElementById('ruleStaffPass').value = rules.staffPass;
+    } catch (e) {}
+  }
   function switchAdminTab(tabName) {
     if (tabName === 'attendance' && !hasPermission('viewReports')) return showToast('دسترسی دیدن گزارشات برای شما فعال نشده است.', 'error');
     if (tabName === 'staff' && !hasPermission('addStaff')) return showToast('دسترسی افزودن معاون/معلم برای شما فعال نشده است.', 'error');
@@ -1645,9 +1689,9 @@ if (pendingClass) {
     if (tabName === 'staff') { renderStaffClassCheckboxes(); renderAllStaffList(); }
     if (tabName === 'attendance') renderAttendanceTable();
     if (tabName === 'archives') renderArchivesGrid();
-    if (tabName === 'accessRules') {
-      const box = document.getElementById('accessRulesLinksList');
-      if (box) box.innerHTML = coursesMemory.map(c => {
+if (tabName === 'accessRules') {
+  loadAccessRulesToForm();
+  const box = document.getElementById('accessRulesLinksList');
         const lnk = c.joinLink || `${location.origin}${location.pathname}#join/${encodeURIComponent(c.className)}`;
         return `<div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2"><span class="font-bold text-slate-200">${c.className}</span><button type="button" data-link="${lnk}" onclick="navigator.clipboard.writeText(this.dataset.link); showToast('لینک کلاس ${c.className} کپی شد','success')" class="bg-indigo-600 hover:bg-indigo-500 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">کپی لینک</button></div>`;
       }).join('');
