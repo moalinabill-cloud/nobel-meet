@@ -393,7 +393,72 @@
               </button>
             </div>
           </div>
+<!-- پنل اختصاصی معلم (مطابق طراحی شما) -->
+          <div id="teacherHomeHub" class="hidden space-y-6">
+            <div class="bg-gradient-to-l from-indigo-950/80 via-slate-900 to-cyan-950/60 border border-cyan-800/40 rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 id="teacherWelcomeBanner" class="font-extrabold text-xl text-white">نام معلم</h2>
+                <p class="text-xs text-cyan-300 mt-1">کلاس‌های اختصاص‌داده‌شده به شما:</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="text-xs text-slate-300">کلاس فعال:</label>
+                <select id="teacherActiveClassSelect" onchange="updateTeacherHubLinks()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"></select>
+              </div>
+            </div>
 
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <button onclick="openTeacherHubAction('live')" class="glass-card hover:bg-cyan-950/40 border-2 border-slate-800 hover:border-cyan-500 rounded-3xl p-6 text-right transition flex flex-col gap-3">
+                <span class="text-3xl">🎥</span>
+                <h3 class="font-extrabold text-lg text-cyan-300">کلاس زنده</h3>
+              </button>
+              <button onclick="openTeacherHubAction('exams')" class="glass-card hover:bg-amber-950/40 border-2 border-slate-800 hover:border-amber-500 rounded-3xl p-6 text-right transition flex flex-col gap-3">
+                <span class="text-3xl">📝</span>
+                <h3 class="font-extrabold text-lg text-amber-300">آزمون‌ها</h3>
+              </button>
+              <button onclick="openTeacherHubAction('resources')" class="glass-card hover:bg-emerald-950/40 border-2 border-slate-800 hover:border-emerald-500 rounded-3xl p-6 text-right transition flex flex-col gap-3">
+                <span class="text-3xl">📚</span>
+                <h3 class="font-extrabold text-lg text-emerald-300">منابع و جزوات</h3>
+              </button>
+              <button onclick="openTeacherHubAction('gradebook')" class="glass-card hover:bg-purple-950/40 border-2 border-slate-800 hover:border-purple-500 rounded-3xl p-6 text-right transition flex flex-col gap-3">
+                <span class="text-3xl">📒</span>
+                <h3 class="font-extrabold text-lg text-purple-300">دفتر نمره</h3>
+              </button>
+            </div>
+          </div>
+
+          <!-- پنل اختصاصی معاون (بر اساس دسترسی‌های مدیر) -->
+          <div id="viceHomeHub" class="hidden space-y-6">
+            <div class="bg-gradient-to-l from-emerald-950/80 via-slate-900 to-indigo-950/60 border border-emerald-800/40 rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 id="viceWelcomeBanner" class="font-extrabold text-xl text-white">نام معاون</h2>
+                <p class="text-xs text-emerald-300 mt-1">امکانات نمایش‌داده‌شده بستگی به دسترسی‌های مدیر دارد.</p>
+              </div>
+              <select id="viceActiveClassSelect" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"></select>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              <button id="viceCardLive" onclick="openViceHubAction('live')" class="glass-card hover:bg-cyan-950/40 border-2 border-slate-800 hover:border-cyan-500 rounded-3xl p-5 text-right transition flex flex-col gap-2">
+                <span class="text-3xl">🎥</span>
+                <h3 class="font-extrabold text-base text-cyan-300">کلاس زنده</h3>
+              </button>
+              <button onclick="openViceHubAction('exams')" class="glass-card hover:bg-amber-950/40 border-2 border-slate-800 hover:border-amber-500 rounded-3xl p-5 text-right transition flex flex-col gap-2">
+                <span class="text-3xl">📝</span>
+                <h3 class="font-extrabold text-base text-amber-300">آزمون‌ها</h3>
+              </button>
+              <button onclick="openViceHubAction('resources')" class="glass-card hover:bg-emerald-950/40 border-2 border-slate-800 hover:border-emerald-500 rounded-3xl p-5 text-right transition flex flex-col gap-2">
+                <span class="text-3xl">📚</span>
+                <h3 class="font-extrabold text-base text-emerald-300">منابع و جزوات</h3>
+              </button>
+              <button id="viceCardMembers" onclick="openViceHubAction('members')" class="glass-card hover:bg-sky-950/40 border-2 border-slate-800 hover:border-sky-500 rounded-3xl p-5 text-right transition flex flex-col gap-2">
+                <span class="text-3xl">👥</span>
+                <h3 class="font-extrabold text-base text-sky-300">نفرات</h3>
+              </button>
+              <button id="viceCardMore" onclick="document.getElementById('sidebarToggleBtn').click()" class="glass-card hover:bg-slate-800 border-2 border-slate-800 hover:border-slate-500 rounded-3xl p-5 text-right transition flex flex-col gap-2">
+                <span class="text-3xl">⋯</span>
+                <h3 class="font-extrabold text-base text-slate-200">سایر امکانات</h3>
+              </button>
+            </div>
+          </div>
           <div id="staffCoursesContainer">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <h2 class="font-bold text-lg" id="coursesSectionTitle">کلاس‌های درسی</h2>
@@ -1608,7 +1673,9 @@ function directManagerLogin() {
 
     document.getElementById('studentProfileHeaderBtn').classList.toggle('hidden', user.role !== 'STUDENT');
     document.getElementById('studentHomeHub').classList.toggle('hidden', user.role !== 'STUDENT');
-    document.getElementById('staffCoursesContainer').classList.toggle('hidden', user.role === 'STUDENT');
+    document.getElementById('teacherHomeHub').classList.toggle('hidden', user.role !== 'TEACHER');
+    document.getElementById('viceHomeHub').classList.toggle('hidden', user.role !== 'VICE');
+document.getElementById('staffCoursesContainer').classList.toggle('hidden', user.role !== 'ADMIN');
     document.getElementById('gradeFilterTabs').classList.toggle('hidden', !isManager);
 
     if (isManager) {
